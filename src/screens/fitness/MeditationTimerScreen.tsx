@@ -6,6 +6,9 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../theme';
 import AppScreen from '../../components/common/AppScreen';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import { IconBadge } from '../../components/ui';
 import { getMeditationCue, MEDITATION_TECHNIQUES } from '../../data/guidedSessionContent';
 
@@ -19,7 +22,15 @@ export default function MeditationTimerScreen() {
   const [elapsed, setElapsed] = useState(0);
   const [complete, setComplete] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { recordModule } = useRecordWellnessAction();
   const total = duration * 60;
+
+  // A full session counts towards the wellness score (once per day).
+  useEffect(() => {
+    if (!complete) return;
+    recordModule('meditation').then(setAward).catch(() => {});
+  }, [complete, recordModule]);
   const remaining = Math.max(0, total - elapsed);
   const progress = total > 0 ? elapsed / total : 0;
 
@@ -58,6 +69,7 @@ export default function MeditationTimerScreen() {
     setRunning(false);
     setElapsed(0);
     setComplete(false);
+    setAward(null);
   };
 
   return (
@@ -133,6 +145,7 @@ export default function MeditationTimerScreen() {
             </Text>
           </View>
         )}
+        {complete && <ScoreGainBanner award={award} />}
 
         <View style={styles.controls}>
           {!complete ? (

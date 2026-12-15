@@ -8,6 +8,10 @@ import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from
 import { useAppStore } from '../../store';
 import { checkInService } from '../../services/checkInService';
 import { gamificationService } from '../../services/gamificationService';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import { CHECKIN_CATEGORIES } from '../../services/scoreRules';
+import type { ScoreAward } from '../../services/scoreEngine';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
 import type { MoodLevel } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 
@@ -41,6 +45,8 @@ export default function CheckInScreen() {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { record } = useRecordWellnessAction();
 
   useEffect(() => {
     if (!user) return;
@@ -70,8 +76,15 @@ export default function CheckInScreen() {
       ]);
       setCheckInMeta({ streak, hasCheckedInToday: checkedIn, todaysCheckIn });
       gamificationService.evaluateAchievements(user.uid).catch(() => {});
+      // Checking in counts towards the wellness score (once per day).
+      const checkInAward = await record({
+        source: 'checkin',
+        sourceId: 'daily',
+        category: CHECKIN_CATEGORIES[0],
+      }).catch(() => null);
+      setAward(checkInAward && checkInAward.points > 0 ? checkInAward : null);
       setSaved(true);
-      setTimeout(() => navigation.goBack(), 1200);
+      setTimeout(() => navigation.goBack(), checkInAward && checkInAward.points > 0 ? 2000 : 1200);
     } finally {
       setSaving(false);
     }
@@ -82,6 +95,11 @@ export default function CheckInScreen() {
       <AppScreen style={[styles.safe, styles.centered]}>
         <Text style={styles.savedEmoji}>✅</Text>
         <Text style={styles.savedTitle}>Check-in saved!</Text>
+        {award ? (
+          <View style={{ marginTop: Spacing.lg, alignSelf: 'stretch', paddingHorizontal: Spacing.xl }}>
+            <ScoreGainBanner award={award} />
+          </View>
+        ) : null}
       </AppScreen>
     );
   }

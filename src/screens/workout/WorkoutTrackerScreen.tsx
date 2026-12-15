@@ -10,6 +10,7 @@ import { AppCard } from '../../components/ui';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { Screen } from '../../navigation/screenNames';
 import { WORKOUTS, EXERCISES, type Workout, type Exercise } from '../../data/workouts';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 
 export default function WorkoutTrackerScreen() {
   const navigation = useNavigation<any>();
@@ -24,6 +25,7 @@ export default function WorkoutTrackerScreen() {
   const [isWorkoutComplete, setIsWorkoutComplete] = useState(false);
   const [workoutStartTime] = useState(Date.now());
   const [completedExercises, setCompletedExercises] = useState<string[]>([]);
+  const { record } = useRecordWellnessAction();
   
   const progressAnim = useRef(new Animated.Value(0)).current;
   const restTimerRef = useRef<NodeJS.Timeout>();
@@ -87,13 +89,20 @@ export default function WorkoutTrackerScreen() {
     }
   };
 
-  const completeWorkout = () => {
+  const completeWorkout = async () => {
     setIsWorkoutComplete(true);
     const workoutDuration = Math.floor((Date.now() - workoutStartTime) / 1000 / 60);
-    
+
+    // A finished workout counts towards the Fitness score (once per day).
+    const award = await record({ source: 'module', sourceId: 'workout-library', category: 'fitness' }).catch(() => null);
+    const scoreLine =
+      award && award.points > 0 && award.score
+        ? `\n\n+${award.points.toFixed(2)} Fitness · wellness score ${award.score.overall.toFixed(1)}`
+        : '';
+
     Alert.alert(
       'Workout Complete! 🎉',
-      `Great job! You completed ${workout.name} in ${workoutDuration} minutes.\n\nCalories burned: ~${workout.calories}`,
+      `Great job! You completed ${workout.name} in ${workoutDuration} minutes.\n\nCalories burned: ~${workout.calories}${scoreLine}`,
       [
         { text: 'View Summary', onPress: () => navigation.goBack() },
         { text: 'Start Another', onPress: () => navigation.navigate(Screen.workoutHub) },

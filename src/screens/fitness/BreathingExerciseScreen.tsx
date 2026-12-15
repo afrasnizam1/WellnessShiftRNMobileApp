@@ -19,6 +19,9 @@ import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../theme';
 import AppScreen from '../../components/common/AppScreen';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import {
   BREATHING_COACHING,
   BREATHING_TECHNIQUES,
@@ -35,6 +38,8 @@ export default function BreathingExerciseScreen() {
   const [countdown, setCountdown] = useState(0);
   const [cycles, setCycles] = useState(0);
   const [totalCycles] = useState(4);
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { recordModule } = useRecordWellnessAction();
   const animScale = useRef(new RNAnimated.Value(1)).current;
   const animOpacity = useRef(new RNAnimated.Value(0.6)).current;
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -144,6 +149,8 @@ export default function BreathingExerciseScreen() {
     if (running.current) {
       setPhase('idle');
       running.current = false;
+      // Finished every cycle: counts towards the wellness score.
+      recordModule('breathing').then(setAward).catch(() => {});
     }
   };
 
@@ -231,6 +238,7 @@ export default function BreathingExerciseScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <ScoreGainBanner award={award} />
           <View style={styles.whyCard}>
             <Text style={styles.whyEyebrow}>Why it matters</Text>
             <Text style={styles.whyTitle}>Breathing is a remote control for your nervous system</Text>

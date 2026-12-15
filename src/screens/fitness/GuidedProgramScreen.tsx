@@ -6,6 +6,7 @@ import type { FitnessModule } from '../../types';
 import { getGuidedProgram } from '../../data/guidedProgramContent';
 import AppScreen from '../../components/common/AppScreen';
 import MindfulnessToolkit from '../../components/fitness/MindfulnessToolkit';
+import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 
 export default function GuidedProgramScreen() {
   const navigation = useNavigation<any>();
@@ -73,6 +74,8 @@ export default function GuidedProgramScreen() {
             </View>
           ))}
         </View>
+
+        <ModuleCompleteButton moduleId={module.id} label="I've done this session" />
 
         <View style={{ height: Spacing.xl }} />
       </ScrollView>

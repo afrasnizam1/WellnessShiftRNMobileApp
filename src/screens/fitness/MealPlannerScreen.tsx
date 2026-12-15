@@ -13,6 +13,7 @@ import {
   getMealById, type WeekPlan,
 } from '../../data/mealPlannerData';
 import AppScreen from '../../components/common/AppScreen';
+import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 import { Screen } from '../../navigation/screenNames';
 
 const STORAGE_KEY = 'wellnessShift.mealPlanWeek';
@@ -173,6 +174,8 @@ export default function MealPlannerScreen() {
               </View>
             ))}
           </AppCard>
+
+          <ModuleCompleteButton moduleId="meal-planner" label="I've planned my meals" />
 
           <View style={{ height: Spacing.xl }} />
         </ScrollView>

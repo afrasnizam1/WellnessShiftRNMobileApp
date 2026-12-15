@@ -76,6 +76,12 @@ service cloud.firestore {
         allow write: if isOwner(userId);
       }
 
+      // One doc per day: which actions earned wellness score points (scoreEngine.ts).
+      match /scoreLedger/{dayId} {
+        allow read: if isOwner(userId) || isClinicianForPatient(userId);
+        allow write: if isOwner(userId);
+      }
+
       match /dailyPlans/{planId} {
         allow read, write: if isOwner(userId);
       }

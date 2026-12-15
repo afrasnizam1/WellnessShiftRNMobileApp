@@ -18,6 +18,7 @@ interface Props {
   carePlan: CarePlan | null;
   onCheckIn: () => void;
   onCarePlan: () => void;
+  onWalk?: () => void;
 }
 
 export default function NextBestActions({
@@ -25,6 +26,7 @@ export default function NextBestActions({
   carePlan,
   onCheckIn,
   onCarePlan,
+  onWalk,
 }: Props) {
   const actions: NextBestAction[] = [];
   const steps = activity?.steps ?? 0;
@@ -32,9 +34,10 @@ export default function NextBestActions({
   if (steps < 6000) {
     actions.push({
       title: 'Take a 10-minute walk',
-      subtitle: 'Boost steps and energy today',
+      subtitle: 'Boost steps and your Fitness score',
       icon: 'walk-outline',
       color: Colors.info,
+      onPress: onWalk,
     });
   }
 

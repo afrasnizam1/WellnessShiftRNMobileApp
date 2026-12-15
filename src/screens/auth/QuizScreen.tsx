@@ -8,6 +8,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES } from '../../theme';
 import { useAppStore } from '../../store';
 import { wellnessService, userService } from '../../services/firebase';
+import { scoreEngine } from '../../services/scoreEngine';
 import { ensureAuthReadyForUid } from '../../services/firebaseReady';
 import { onboardingStorage } from '../../services/onboardingStorage';
 import AppScreen from '../../components/common/AppScreen';
@@ -195,6 +196,8 @@ export default function QuizScreen() {
     try {
       await ensureAuthReadyForUid(user.uid);
       await wellnessService.saveScore(user.uid, score);
+      // A (re)taken quiz becomes the new floor that inactive areas drift back to.
+      await scoreEngine.setBaseline(user.uid, score);
       await userService.updateProfile(user.uid, profilePatch);
     } catch (error) {
       console.warn('[QuizScreen] persistResults remote failed:', error);

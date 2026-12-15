@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
-import { planService, wellnessScoreService } from '../../services/firebase';
+import { planService } from '../../services/firebase';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import { navigateToLinkedModule } from '../../utils/fitnessNavigation';
 import type { DailyTask } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
@@ -12,6 +13,7 @@ export default function TaskDetailScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, dailyPlan, markTaskComplete, setWellnessScore } = useAppStore();
+  const { record: recordWellnessAction } = useRecordWellnessAction();
   const task: DailyTask = route.params?.task;
   if (!task) return null;
   const cat = WELLNESS_CATEGORIES.find((c) => c.key === task.category);
@@ -20,11 +22,12 @@ export default function TaskDetailScreen() {
     if (!user || !dailyPlan) return;
     markTaskComplete(task.id);
     await planService.updateTaskStatus(user.uid, dailyPlan.date, task.id, 'complete');
-    const updatedScore = await wellnessScoreService.applyTaskCompletionBoost(
-      user.uid,
-      task.category,
-      task.scoreBoost
-    );
+    const updatedScore = (await recordWellnessAction({
+      source: 'task',
+      sourceId: task.id,
+      category: task.category,
+      basePoints: task.scoreBoost,
+    }))?.score ?? null;
     if (updatedScore) setWellnessScore(updatedScore);
     navigation.goBack();
   };

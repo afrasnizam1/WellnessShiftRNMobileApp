@@ -59,10 +59,11 @@ import {
   wellnessService,
   carePlanService,
   planService,
-  wellnessScoreService,
   userService,
 } from '../../services/firebase';
 import { checkInService } from '../../services/checkInService';
+import { scoreEngine } from '../../services/scoreEngine';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import { onboardingStorage } from '../../services/onboardingStorage';
 import type { AppPurpose } from '../../types/onboardingPrefs';
 import { format } from 'date-fns';
@@ -74,6 +75,7 @@ const CATEGORY_LIST_ANALYTICS = { screen: CSQ_SCREEN, chart: 'Category List' } a
 
 export default function HomeScreen() {
   const navigation = useNavigation<any>();
+  const { record: recordWellnessAction } = useRecordWellnessAction();
   const {
     user,
     wellnessScore,
@@ -254,8 +256,20 @@ export default function HomeScreen() {
   const initHome = useCallback(async () => {
     await syncHealthKit({ force: true, applyLifestyle: true });
     await loadCheckInMeta();
-    const score = await fetchLatestScore();
+    let score = await fetchLatestScore();
     const currentUser = useAppStore.getState().user;
+    if (currentUser && score) {
+      // Neglected areas drift back towards the quiz baseline (at most once a day).
+      const decayed = await scoreEngine.runDailyDecay(currentUser.uid);
+      if (decayed) {
+        score = decayed;
+        setWellnessScore(decayed);
+      }
+      scoreEngine
+        .getTodaysActionKeys(currentUser.uid)
+        .then((keys) => useAppStore.getState().setTodaysScoreActions(keys))
+        .catch(() => {});
+    }
     const currentCarePlan = useAppStore.getState().carePlan;
     if (currentUser && score) {
       const plan = await getOrGeneratePlan(
@@ -270,7 +284,7 @@ export default function HomeScreen() {
       );
       setDailyPlan(plan);
     }
-  }, [syncHealthKit, loadCheckInMeta, fetchLatestScore, setDailyPlan]);
+  }, [syncHealthKit, loadCheckInMeta, fetchLatestScore, setDailyPlan, setWellnessScore]);
 
   useEffect(() => {
     if (!user?.uid) return;
@@ -442,11 +456,12 @@ export default function HomeScreen() {
     markTaskComplete(taskId);
     await planService.updateTaskStatus(user.uid, dailyPlan.date, taskId, 'complete');
 
-    const updatedScore = await wellnessScoreService.applyTaskCompletionBoost(
-      user.uid,
-      task.category,
-      task.scoreBoost
-    );
+    const updatedScore = (await recordWellnessAction({
+      source: 'task',
+      sourceId: task.id,
+      category: task.category,
+      basePoints: task.scoreBoost,
+    }))?.score ?? null;
     if (updatedScore) {
       setWellnessScore(updatedScore);
     }
@@ -461,11 +476,7 @@ export default function HomeScreen() {
     setGymVisit(visited);
     await planService.updateGymVisit(user.uid, dailyPlan.date, visited);
     if (visited) {
-      const updatedScore = await wellnessScoreService.applyTaskCompletionBoost(
-        user.uid,
-        'fitness',
-        0.2
-      );
+      const updatedScore = (await recordWellnessAction({ source: 'gym', sourceId: 'visit', category: 'fitness' }))?.score ?? null;
       if (updatedScore) setWellnessScore(updatedScore);
       gamificationService.recordEvent(user.uid, 'gymVisits').catch(() => {});
     }
@@ -816,7 +827,8 @@ export default function HomeScreen() {
             activity={activity}
             carePlan={carePlan}
             onCheckIn={() => navigation.navigate(Screen.dailyCheckIn)}
-              onCarePlan={() => navigation.navigate(Screen.tabMyCare, { screen: Screen.carePlan })}
+            onCarePlan={() => navigation.navigate(Screen.tabMyCare, { screen: Screen.carePlan })}
+            onWalk={() => navigateToLinkedModule(navigation, 'walking-running')}
           />
         )}
 

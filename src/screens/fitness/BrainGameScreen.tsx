@@ -10,6 +10,9 @@ import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from
 import AppScreen from '../../components/common/AppScreen';
 import { useAppStore } from '../../store';
 import { gamificationService } from '../../services/gamificationService';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import {
   type BrainGameId,
   BRAIN_GAMES,
@@ -1273,6 +1276,16 @@ export default function BrainGameScreen() {
   );
   const [totalScore, setTotalScore] = useState(0);
   const recordedSession = useRef(false);
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const awardedGame = useRef<GameId | null>(null);
+  const { recordModule } = useRecordWellnessAction();
+
+  // A game session worth 50+ points counts towards the wellness score (once per game per day).
+  useEffect(() => {
+    if (!activeGame || totalScore < 50 || awardedGame.current === activeGame) return;
+    awardedGame.current = activeGame;
+    recordModule(activeGame).then(setAward).catch(() => {});
+  }, [activeGame, totalScore, recordModule]);
 
   const addScore = (s: number) => {
     setTotalScore((prev) => {
@@ -1289,11 +1302,15 @@ export default function BrainGameScreen() {
     setActiveGame(null);
     setTotalScore(0);
     recordedSession.current = false;
+    awardedGame.current = null;
+    setAward(null);
   };
 
   const startGame = (id: GameId) => {
     setTotalScore(0);
     recordedSession.current = false;
+    awardedGame.current = null;
+    setAward(null);
     setActiveGame(id);
   };
 
@@ -1375,6 +1392,7 @@ export default function BrainGameScreen() {
               <Text style={styles.tipText}>💡 {activeInfo.sessionTip}</Text>
             </View>
           ) : null}
+          <ScoreGainBanner award={award} />
           {renderGame()}
         </ScrollView>
       )}

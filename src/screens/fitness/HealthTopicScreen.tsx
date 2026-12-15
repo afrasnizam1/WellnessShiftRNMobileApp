@@ -17,6 +17,7 @@ import { FITNESS_MODULES } from '../../data/fitnessData';
 import { HEALTH_TOPIC_ALIASES } from '../../data/healthTopicContent';
 import { getRichHealthEducation } from '../../data/healthEducationResolver';
 import { AppCard, IconBadge, SectionHeader } from '../../components/ui';
+import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 import AppScreen from '../../components/common/AppScreen';
 import { navigateToFitnessModule } from '../../utils/fitnessModuleRouter';
 import FlexibilityCheck from '../../components/fitness/FlexibilityCheck';
@@ -180,6 +181,8 @@ export default function HealthTopicScreen() {
               <Text style={styles.tipBody}>{tip.body}</Text>
             </AppCard>
           ))}
+
+          {module ? <ModuleCompleteButton moduleId={module.id} label="I've read this" /> : null}
 
           {relatedModules.length > 0 ? (
             <View style={styles.section}>

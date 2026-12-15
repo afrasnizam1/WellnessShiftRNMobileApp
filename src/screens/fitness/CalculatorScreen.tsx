@@ -6,6 +6,9 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { resolveCalculatorId } from '../../utils/fitnessModuleRouter';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import AppScreen from '../../components/common/AppScreen';
 
 // ─── Calculator logic ────────────────────────────────────────────────────────
@@ -337,6 +340,8 @@ export default function CalculatorScreen() {
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [results, setResults] = useState<{ label: string; value: string; desc: string }[]>([]);
   const [calculated, setCalculated] = useState(false);
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { recordModule } = useRecordWellnessAction();
 
   const handleCalculate = () => {
     const nums: Record<string, number> = {};
@@ -347,6 +352,8 @@ export default function CalculatorScreen() {
     }
     setResults(calc.calculate(nums));
     setCalculated(true);
+    // Working out your numbers counts towards the wellness score (once per day).
+    recordModule(calcId).then(setAward).catch(() => {});
   };
 
   return (
@@ -395,6 +402,8 @@ export default function CalculatorScreen() {
               <Text style={styles.calcBtnText}>Calculate</Text>
             </TouchableOpacity>
           </View>
+
+          {calculated && <ScoreGainBanner award={award} />}
 
           {calculated && results.length > 0 && (
             <View style={styles.resultsCard}>
