@@ -323,7 +323,7 @@ function BodyHudCard({
             />
           </View>
           {/* Always-visible overall wellness score (the sphere's centre cycles through facts). */}
-          <View style={[styles.scoreBadge, portal && { left: undefined, alignSelf: 'center', alignItems: 'center', top: portalD * 0.07 }]} pointerEvents="none" testID="body_hud_overall_score">
+          <View style={[styles.scoreBadge, portal && { left: undefined, alignSelf: 'center', alignItems: 'center', top: portalD * 0.04 }]} pointerEvents="none" testID="body_hud_overall_score">
             <Text style={styles.scoreBadgeLabel}>WELLNESS SCORE</Text>
             <View style={styles.scoreBadgeRow}>
               <Text style={styles.scoreBadgeValue}>{hasScore ? overall.toFixed(1) : '—'}</Text>
@@ -486,21 +486,21 @@ const styles = StyleSheet.create({
   modeDot: { width: 7, height: 7, borderRadius: 4 },
   scoreBadge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: 'rgba(20, 8, 30, 0.62)',
-    borderWidth: 1,
+    top: 4,
+    left: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 9,
+    backgroundColor: 'rgba(20, 8, 30, 0.5)',
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255, 255, 255, 0.14)',
     zIndex: 5,
   },
-  scoreBadgeLabel: { color: 'rgba(255,255,255,0.62)', fontSize: 9.5, fontWeight: '700', letterSpacing: 1 },
-  scoreBadgeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 1 },
-  scoreBadgeValue: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
-  scoreBadgeOf: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '600' },
-  scoreBadgeDelta: { fontSize: 11, fontWeight: '700', marginLeft: 2, fontVariant: ['tabular-nums'] },
+  scoreBadgeLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 7.5, fontWeight: '700', letterSpacing: 0.8 },
+  scoreBadgeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
+  scoreBadgeValue: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  scoreBadgeOf: { color: 'rgba(255,255,255,0.6)', fontSize: 9, fontWeight: '600' },
+  scoreBadgeDelta: { fontSize: 9, fontWeight: '700', marginLeft: 1, fontVariant: ['tabular-nums'] },
 
   modeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   // Sits straight on the dark top of Home: no box of its own.
