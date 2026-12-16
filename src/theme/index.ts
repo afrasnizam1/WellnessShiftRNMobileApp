@@ -214,6 +214,7 @@ export const WELLNESS_CATEGORIES = [
 
 export { TAB_ICONS, CATEGORY_IONICONS, IconSize, categoryIonIcon } from './icons';
 export { fitnessModuleIonIcon } from './fitnessModuleIcons';
+export { useResponsive, responsiveFor, type Responsive } from './responsive';
 export type { IoniconName } from './icons';
 
 /** Base under every screen when the Starlight design covers the whole app. */

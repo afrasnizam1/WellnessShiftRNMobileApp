@@ -12,7 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import Video from 'react-native-video';
-import { Colors, Typography, Spacing, Shadow } from '../../theme';
+import { Colors, Typography, Spacing, Shadow, useResponsive } from '../../theme';
 import { BrandButton, AnimatedPressable } from '../../components/ui';
 import WellnessShiftLogoBadge from '../../components/auth/WellnessShiftLogoBadge';
 import OnboardingFilm from '../../components/onboarding/OnboardingFilm';
@@ -56,6 +56,10 @@ const SCENE_MS = 2800;
 type Stage = 'hold' | 'breath' | 'welcome';
 
 export default function IntroVideoScreen() {
+  // Short phones (iPhone SE/8): shrink the hero art so text + footer still fit.
+  const rs = useResponsive();
+  const orbScale = rs.pick(0.74, 1);
+  const logoDiameter = rs.pick(140, 188);
   const navigation = useNavigation<any>();
   const { user, setUser, hasSeenIntro } = useAppStore();
   const [finishing, setFinishing] = useState(false);
@@ -412,7 +416,7 @@ export default function IntroVideoScreen() {
           ) : null}
         </View>
 
-        <View style={styles.stage}>
+        <View style={[styles.stage, rs.isCompact && { paddingBottom: Spacing.md, gap: Spacing.xs }]}>
           {stage === 'breath' ? (
             <>
               <Text style={styles.prompt}>
@@ -424,7 +428,8 @@ export default function IntroVideoScreen() {
                   : 'Gently release, then we’ll begin'}
               </Text>
 
-              <View style={styles.orbStage}>
+              <View style={{ width: 260 * orbScale, height: 260 * orbScale, marginTop: rs.pick(Spacing.xs, Spacing.md), marginBottom: Spacing.sm, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={[styles.orbStage, { marginTop: 0, marginBottom: 0, transform: [{ scale: orbScale }] }]}>
                 <Animated.View
                   style={[
                     styles.ringOuter,
@@ -445,6 +450,7 @@ export default function IntroVideoScreen() {
                   />
                 </Animated.View>
               </View>
+              </View>
 
               <Text style={styles.countdown}>{secondsLeft}</Text>
               <Text style={styles.sub}>
@@ -453,9 +459,9 @@ export default function IntroVideoScreen() {
             </>
           ) : showCinematic ? (
             <>
-              <Animated.View style={[styles.logoStage, { opacity: glow, transform: [{ scale: orb }] }]}>
-                <View style={styles.ring} />
-                <WellnessShiftLogoBadge diameter={188} />
+              <Animated.View style={[styles.logoStage, rs.isCompact && { marginTop: 0 }, { opacity: glow, transform: [{ scale: orb }] }]}>
+                <View style={[styles.ring, rs.isCompact && { width: 176, height: 176, borderRadius: 88 }]} />
+                <WellnessShiftLogoBadge diameter={logoDiameter} />
               </Animated.View>
               <Animated.View style={{ opacity: fade, transform: [{ translateY: rise }] }}>
                 <Text style={styles.title}>{scene.title}</Text>

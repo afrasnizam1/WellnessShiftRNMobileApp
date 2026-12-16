@@ -322,6 +322,19 @@ function BodyHudCard({
               explodeKey={explodeKey}
             />
           </View>
+          {/* Always-visible overall wellness score (the sphere's centre cycles through facts). */}
+          <View style={[styles.scoreBadge, portal && { left: undefined, alignSelf: 'center', alignItems: 'center', top: portalD * 0.07 }]} pointerEvents="none" testID="body_hud_overall_score">
+            <Text style={styles.scoreBadgeLabel}>WELLNESS SCORE</Text>
+            <View style={styles.scoreBadgeRow}>
+              <Text style={styles.scoreBadgeValue}>{hasScore ? overall.toFixed(1) : '—'}</Text>
+              <Text style={styles.scoreBadgeOf}>/ 10</Text>
+              {hasScore && delta != null && Math.abs(delta) >= 0.05 ? (
+                <Text style={[styles.scoreBadgeDelta, { color: delta > 0 ? '#5BE3A8' : '#FF8A8A' }]}>
+                  {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}
+                </Text>
+              ) : null}
+            </View>
+          </View>
           {training || activeMode ? (
             <View style={styles.modeBadge} pointerEvents="none" accessibilityLabel={training ? 'Training mode' : 'Active'}>
               <View style={[styles.modeDot, { backgroundColor: training ? '#FF4D6D' : '#3DCCF5' }]} />
@@ -471,6 +484,24 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   modeDot: { width: 7, height: 7, borderRadius: 4 },
+  scoreBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: 'rgba(20, 8, 30, 0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    zIndex: 5,
+  },
+  scoreBadgeLabel: { color: 'rgba(255,255,255,0.62)', fontSize: 9.5, fontWeight: '700', letterSpacing: 1 },
+  scoreBadgeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 1 },
+  scoreBadgeValue: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
+  scoreBadgeOf: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '600' },
+  scoreBadgeDelta: { fontSize: 11, fontWeight: '700', marginLeft: 2, fontVariant: ['tabular-nums'] },
+
   modeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   // Sits straight on the dark top of Home: no box of its own.
   card: {
