@@ -12,25 +12,29 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		244888DE59A94F288F359EF5 /* Brain_hologram.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2CAA1FF37D604B4FB13E859E /* Brain_hologram.usdz */; };
-		32E7E5A2695D4E479A81044B /* Free_Pack_-_Human_Skeleton.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 92365BDCFF204E38BFE64CB5 /* Free_Pack_-_Human_Skeleton.usdz */; };
-		51E9A9487F704C5CA0B917F3 /* Realistic_Human_Stomach.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 60D52A471CB54787AD9C88FA /* Realistic_Human_Stomach.usdz */; };
+		244888DE59A94F288F359EF5 /* Brain_hologram.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2CAA1FF37D604B4FB13E859E /* Brain_hologram.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
+		32E7E5A2695D4E479A81044B /* Free_Pack_-_Human_Skeleton.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 92365BDCFF204E38BFE64CB5 /* Free_Pack_-_Human_Skeleton.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
+		44FE7BB8A18D405A971EBA9A /* Figtree-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E07F761817D3E409CCE886FD /* Figtree-Italic.ttf */; };
+		51E9A9487F704C5CA0B917F3 /* Realistic_Human_Stomach.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 60D52A471CB54787AD9C88FA /* Realistic_Human_Stomach.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
 		60F48CAE15C5D8256BEFB67A /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635E3F11CB88C507A706CD95 /* ExpoModulesProvider.swift */; };
-		7B40C67A97FE4B748FF21186 /* Beating-heart.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0D2A309BA9DC4672B9651C9C /* Beating-heart.usdz */; };
-		8185BB10D62441769B3F61F0 /* Struktur_Paru-Paru_Manusia_3D_Model.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 90BBBF7293E849CF96FE0A29 /* Struktur_Paru-Paru_Manusia_3D_Model.usdz */; };
+		775B5AD7AF3A91F1EC60C5D2 /* Figtree-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E0D3FC401B6BE382A5DA0EF6 /* Figtree-Regular.ttf */; };
+		7B40C67A97FE4B748FF21186 /* Beating-heart.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0D2A309BA9DC4672B9651C9C /* Beating-heart.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
+		8185BB10D62441769B3F61F0 /* Struktur_Paru-Paru_Manusia_3D_Model.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 90BBBF7293E849CF96FE0A29 /* Struktur_Paru-Paru_Manusia_3D_Model.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		8F95EF4C055FFA027D24EABD /* Pods_WellnessShift_WellnessShiftTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8589FC914B7DB8DBB099648B /* Pods_WellnessShift_WellnessShiftTests.framework */; };
-		976F94AD270D49CFBD9D48DA /* Ecorche_-_Anatomy_study.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 8E4526D9085B4941AA53A266 /* Ecorche_-_Anatomy_study.usdz */; };
+		976F94AD270D49CFBD9D48DA /* Ecorche_-_Anatomy_study.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 8E4526D9085B4941AA53A266 /* Ecorche_-_Anatomy_study.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
+		9D00A7FCCE4D2385DA83CF2D /* Figtree-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 51102CE1CA7027C6179CE1D9 /* Figtree-Medium.ttf */; };
 		9F41C407FF3A9AD39C28D35E /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 164A75F119B0E809EC77E38B /* ExpoModulesProvider.swift */; };
-		A1B2C3D401234567890AB01 /* AnatomyViewerModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D401234567890AB11 /* AnatomyViewerModule.swift */; };
-		A1B2C3D401234567890AB02 /* AnatomyViewerModule.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D401234567890AB12 /* AnatomyViewerModule.m */; };
-		A42D098067BA44E3A3A349FD /* adult_heart_and_lungs.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F85599496DA34BB7A79F8995 /* adult_heart_and_lungs.usdz */; };
+		A42D098067BA44E3A3A349FD /* adult_heart_and_lungs.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F85599496DA34BB7A79F8995 /* adult_heart_and_lungs.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
+		A6CC3C534A6721F80A2B17C8 /* Figtree-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CD02A77A0431E2A6E81FBE96 /* Figtree-SemiBold.ttf */; };
 		AD0403F0E0AB494697D3BBCB /* HologramSceneViewManager.m in Sources */ = {isa = PBXBuildFile; fileRef = A59F15143F8446B3AEAAA405 /* HologramSceneViewManager.m */; };
+		AE17BDCDC95941E43B17D5BF /* Figtree-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD3723197D4F96E1C35B6754 /* Figtree-Bold.ttf */; };
 		B2C3D4E501234567890AB01 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B2C3D4E501234567890AB11 /* GoogleService-Info.plist */; };
+		B64C827EC2AB90DE7473D1BD /* Figtree-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB4E41E1373FAE23A2CEF4FA /* Figtree-ExtraBold.ttf */; };
 		E29AC42157CF130F2221E98A /* Pods_WellnessShift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB72FE7F2A67408F122A1CD3 /* Pods_WellnessShift.framework */; };
-		EB085E64278244DBB14DDF5E /* adult_heart_and_bronchial_airways.usdz in Resources */ = {isa = PBXBuildFile; fileRef = A92FD7AF12154101BDFD3623 /* adult_heart_and_bronchial_airways.usdz */; };
+		EB085E64278244DBB14DDF5E /* adult_heart_and_bronchial_airways.usdz in Resources */ = {isa = PBXBuildFile; fileRef = A92FD7AF12154101BDFD3623 /* adult_heart_and_bronchial_airways.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
 		F9FED6CCF0DA48B48001E35A /* HologramSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 826D6846970B489AA7ED0EBB /* HologramSceneView.swift */; };
-		FCA0DF149DA646E49C4A99A0 /* Male_Full_Body_Ecorche.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 51D67845B51E4E10B8021BBB /* Male_Full_Body_Ecorche.usdz */; };
+		FCA0DF149DA646E49C4A99A0 /* Male_Full_Body_Ecorche.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 51D67845B51E4E10B8021BBB /* Male_Full_Body_Ecorche.usdz */; settings = {ASSET_TAGS = (holograms_large, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +62,7 @@
 		164A75F119B0E809EC77E38B /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-WellnessShift/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		2CAA1FF37D604B4FB13E859E /* Brain_hologram.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = Brain_hologram.usdz; path = WellnessShift/Models/Brain_hologram.usdz; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-WellnessShift.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-WellnessShift.debug.xcconfig"; path = "Target Support Files/Pods-WellnessShift/Pods-WellnessShift.debug.xcconfig"; sourceTree = "<group>"; };
+		51102CE1CA7027C6179CE1D9 /* Figtree-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-Medium.ttf"; path = "../assets/fonts/Figtree-Medium.ttf"; sourceTree = "<group>"; };
 		51D67845B51E4E10B8021BBB /* Male_Full_Body_Ecorche.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = Male_Full_Body_Ecorche.usdz; path = WellnessShift/Models/Male_Full_Body_Ecorche.usdz; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-WellnessShift.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-WellnessShift.release.xcconfig"; path = "Target Support Files/Pods-WellnessShift/Pods-WellnessShift.release.xcconfig"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-WellnessShift-WellnessShiftTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-WellnessShift-WellnessShiftTests.debug.xcconfig"; path = "Target Support Files/Pods-WellnessShift-WellnessShiftTests/Pods-WellnessShift-WellnessShiftTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -70,14 +75,17 @@
 		8E4526D9085B4941AA53A266 /* Ecorche_-_Anatomy_study.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Ecorche_-_Anatomy_study.usdz"; path = "WellnessShift/Models/Ecorche_-_Anatomy_study.usdz"; sourceTree = "<group>"; };
 		90BBBF7293E849CF96FE0A29 /* Struktur_Paru-Paru_Manusia_3D_Model.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Struktur_Paru-Paru_Manusia_3D_Model.usdz"; path = "WellnessShift/Models/Struktur_Paru-Paru_Manusia_3D_Model.usdz"; sourceTree = "<group>"; };
 		92365BDCFF204E38BFE64CB5 /* Free_Pack_-_Human_Skeleton.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Free_Pack_-_Human_Skeleton.usdz"; path = "WellnessShift/Models/Free_Pack_-_Human_Skeleton.usdz"; sourceTree = "<group>"; };
-		A1B2C3D401234567890AB11 /* AnatomyViewerModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AnatomyViewerModule.swift; path = WellnessShift/AnatomyViewerModule.swift; sourceTree = "<group>"; };
-		A1B2C3D401234567890AB12 /* AnatomyViewerModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AnatomyViewerModule.m; path = WellnessShift/AnatomyViewerModule.m; sourceTree = "<group>"; };
 		A1B2C3D401234567890AB13 /* WellnessShift-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "WellnessShift-Bridging-Header.h"; path = "WellnessShift/WellnessShift-Bridging-Header.h"; sourceTree = "<group>"; };
 		A1B2C3D401234567890AB14 /* WellnessShift.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = WellnessShift.entitlements; path = WellnessShift/WellnessShift.entitlements; sourceTree = "<group>"; };
 		A59F15143F8446B3AEAAA405 /* HologramSceneViewManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = HologramSceneViewManager.m; path = WellnessShift/HologramSceneViewManager.m; sourceTree = "<group>"; };
 		A92FD7AF12154101BDFD3623 /* adult_heart_and_bronchial_airways.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = adult_heart_and_bronchial_airways.usdz; path = WellnessShift/Models/adult_heart_and_bronchial_airways.usdz; sourceTree = "<group>"; };
 		B2C3D4E501234567890AB11 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "WellnessShift/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		BB4E41E1373FAE23A2CEF4FA /* Figtree-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-ExtraBold.ttf"; path = "../assets/fonts/Figtree-ExtraBold.ttf"; sourceTree = "<group>"; };
 		BB72FE7F2A67408F122A1CD3 /* Pods_WellnessShift.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_WellnessShift.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD3723197D4F96E1C35B6754 /* Figtree-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-Bold.ttf"; path = "../assets/fonts/Figtree-Bold.ttf"; sourceTree = "<group>"; };
+		CD02A77A0431E2A6E81FBE96 /* Figtree-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-SemiBold.ttf"; path = "../assets/fonts/Figtree-SemiBold.ttf"; sourceTree = "<group>"; };
+		E07F761817D3E409CCE886FD /* Figtree-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-Italic.ttf"; path = "../assets/fonts/Figtree-Italic.ttf"; sourceTree = "<group>"; };
+		E0D3FC401B6BE382A5DA0EF6 /* Figtree-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Figtree-Regular.ttf"; path = "../assets/fonts/Figtree-Regular.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F85599496DA34BB7A79F8995 /* adult_heart_and_lungs.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; name = adult_heart_and_lungs.usdz; path = WellnessShift/Models/adult_heart_and_lungs.usdz; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -124,11 +132,9 @@
 			children = (
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
-				A1B2C3D401234567890AB11 /* AnatomyViewerModule.swift */,
 				826D6846970B489AA7ED0EBB /* HologramSceneView.swift */,
 				A59F15143F8446B3AEAAA405 /* HologramSceneViewManager.m */,
 				C0H0G000000000000000001 /* Models */,
-				A1B2C3D401234567890AB12 /* AnatomyViewerModule.m */,
 				A1B2C3D401234567890AB13 /* WellnessShift-Bridging-Header.h */,
 				A1B2C3D401234567890AB14 /* WellnessShift.entitlements */,
 				B2C3D4E501234567890AB11 /* GoogleService-Info.plist */,
@@ -137,6 +143,12 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 				014E06961306771AE2E3231B /* PrivacyInfo.xcprivacy */,
+				E0D3FC401B6BE382A5DA0EF6 /* Figtree-Regular.ttf */,
+				51102CE1CA7027C6179CE1D9 /* Figtree-Medium.ttf */,
+				CD02A77A0431E2A6E81FBE96 /* Figtree-SemiBold.ttf */,
+				BD3723197D4F96E1C35B6754 /* Figtree-Bold.ttf */,
+				BB4E41E1373FAE23A2CEF4FA /* Figtree-ExtraBold.ttf */,
+				E07F761817D3E409CCE886FD /* Figtree-Italic.ttf */,
 			);
 			name = WellnessShift;
 			sourceTree = "<group>";
@@ -340,6 +352,12 @@
 				B2C3D4E501234567890AB01 /* GoogleService-Info.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				05496C9A41587AF9A2C2CC8E /* PrivacyInfo.xcprivacy in Resources */,
+				775B5AD7AF3A91F1EC60C5D2 /* Figtree-Regular.ttf in Resources */,
+				9D00A7FCCE4D2385DA83CF2D /* Figtree-Medium.ttf in Resources */,
+				A6CC3C534A6721F80A2B17C8 /* Figtree-SemiBold.ttf in Resources */,
+				AE17BDCDC95941E43B17D5BF /* Figtree-Bold.ttf in Resources */,
+				B64C827EC2AB90DE7473D1BD /* Figtree-ExtraBold.ttf in Resources */,
+				44FE7BB8A18D405A971EBA9A /* Figtree-Italic.ttf in Resources */,
 				7B40C67A97FE4B748FF21186 /* Beating-heart.usdz in Resources */,
 				244888DE59A94F288F359EF5 /* Brain_hologram.usdz in Resources */,
 				976F94AD270D49CFBD9D48DA /* Ecorche_-_Anatomy_study.usdz in Resources */,
@@ -574,10 +592,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
-				A1B2C3D401234567890AB01 /* AnatomyViewerModule.swift in Sources */,
 				F9FED6CCF0DA48B48001E35A /* HologramSceneView.swift in Sources */,
 				AD0403F0E0AB494697D3BBCB /* HologramSceneViewManager.m in Sources */,
-				A1B2C3D401234567890AB02 /* AnatomyViewerModule.m in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
 				9F41C407FF3A9AD39C28D35E /* ExpoModulesProvider.swift in Sources */,
 			);

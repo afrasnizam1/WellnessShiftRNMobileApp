@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, Alert,
+  ScrollView, TextInput, Alert, Platform, ActivityIndicator,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -120,7 +120,7 @@ export default function SignInScreen() {
         // Keep the Firebase session so RootNavigator ensureProfile can recover;
         // only clear it when we know the account type is wrong.
         setFormError(
-          "Signed in, but couldn't load your profile yet. Wait a moment and try again — check Account Type if this keeps happening.",
+          "Signed in, but couldn't load your profile yet. Wait a moment and try again, check Account Type if this keeps happening.",
         );
         return;
       }
@@ -248,7 +248,7 @@ export default function SignInScreen() {
   if (mode === 'landing') {
     return (
       <AuthLandingScreen
-        primaryLabel="Sign In with Email"
+        primaryLabel="Continue with email"
         onPrimary={() => setMode('email')}
         onGoogle={googleConfigured ? handleGoogleSignIn : undefined}
         onApple={handleAppleSignIn}
@@ -257,224 +257,261 @@ export default function SignInScreen() {
         switchPrompt="Don't have an account?"
         switchAction="Sign Up"
         onSwitch={() => navigation.navigate(Screen.createAccount)}
-        googleLabel={googleConfigured ? 'Sign In with Google' : undefined}
-        appleLabel="Sign In with Apple"
+        googleLabel={googleConfigured ? 'Continue with Google' : undefined}
+        appleLabel="Continue with Apple"
         socialLoading={socialLoading}
         heroSlides={signInHeroSlides}
+        secondaryPrompt={{
+          prompt: 'Are you a clinician?',
+          action: 'Clinician sign in',
+          onPress: () => { setRole('clinician'); setMode('email'); },
+        }}
       />
     );
   }
 
+  const isClinician = role === 'clinician';
+
   return (
     <AuthFormHeader
-      title="Welcome Back"
+      title={isClinician ? 'Clinician sign in' : 'Welcome back'}
       subtitle={
-        role === 'clinician'
-          ? 'Sign in to your clinician portal'
-          : 'Sign in to continue your wellness journey'
+        isClinician
+          ? 'Sign in to your clinician portal.'
+          : 'Sign in to pick up where you left off.'
       }
       onBack={() => (route.params?.role ? leaveAuth() : setMode('landing'))}
-    >
-      <View style={styles.flex}>
-        <ScrollView
-          ref={scrollRef}
-          style={styles.flex}
-          contentContainerStyle={styles.formScroll}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          showsVerticalScrollIndicator={false}
-          nestedScrollEnabled
-        >
-          <SensitiveCSQMask>
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View style={[styles.cardIconWrap, styles.cardIconPurple]}>
-                  <Ionicons name="people" size={16} color={Colors.purple} />
-                </View>
-                <Text style={styles.cardHeaderText}>Account Type</Text>
-              </View>
-              <View style={styles.segmented}>
-                <TouchableOpacity
-                  style={[styles.segment, role === 'patient' && styles.segmentActive]}
-                  onPress={() => { setRole('patient'); clearFormError(); }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: role === 'patient' }}
-                >
-                  <Text style={[styles.segmentText, role === 'patient' && styles.segmentTextActive]}>Patient</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.segment, role === 'clinician' && styles.segmentActive]}
-                  onPress={() => { setRole('clinician'); clearFormError(); }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: role === 'clinician' }}
-                >
-                  <Text style={[styles.segmentText, role === 'clinician' && styles.segmentTextActive]}>Clinician</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View style={[styles.cardIconWrap, styles.cardIconBrand]}>
-                  <Ionicons name="lock-closed" size={16} color={Colors.brand} />
-                </View>
-                <Text style={styles.cardHeaderText}>Credentials</Text>
-              </View>
-              <View style={styles.fieldGap}>
-                <AppTextField
-                  label="Email"
-                  leftIcon="mail-outline"
-                  placeholder="your@email.com"
-                  placeholderTextColor={Colors.textSecondary}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onFocus={revealPassword}
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                  value={email}
-                  onChangeText={(v) => {
-                    setEmail(v);
-                    setErrors((e) => ({ ...e, email: undefined }));
-                    clearFormError();
-                  }}
-                  error={errors.email}
-                />
-                <AppTextField
-                  fieldRef={passwordRef}
-                  label="Password"
-                  leftIcon="lock-closed-outline"
-                  placeholder="••••••••"
-                  placeholderTextColor={Colors.textSecondary}
-                  secureToggle
-                  value={password}
-                  onChangeText={(v) => {
-                    setPassword(v);
-                    setErrors((e) => ({ ...e, password: undefined }));
-                    clearFormError();
-                  }}
-                  returnKeyType="done"
-                  onFocus={revealPassword}
-                  onSubmitEditing={handleSignIn}
-                  error={errors.password}
-                />
-              </View>
-            </View>
-
-            {formError ? (
-              <View style={styles.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                <Ionicons name="alert-circle" size={20} color={Colors.error} />
-                <Text style={styles.errorBannerText}>{formError}</Text>
-              </View>
-            ) : null}
-          </SensitiveCSQMask>
-
-          {/* BrandButton: solid base + absolute gradient + white label — Android-safe */}
-          <BrandButton
-            label="Sign In"
-            onPress={handleSignIn}
-            loading={loading}
-            disabled={!!socialLoading}
-            style={styles.submitWrap}
-          />
-
-          <TouchableOpacity style={styles.linkRow} onPress={handleForgotPassword}>
-            <Text style={styles.linkText}>Forgot Password?</Text>
-          </TouchableOpacity>
+      centered
+      footer={
+        <>
           <TouchableOpacity
             onPress={() => navigation.navigate(Screen.createAccount, { role })}
-            style={styles.switchRow}
+            style={styles.footerRow}
             accessibilityRole="button"
-            accessibilityLabel="Create account"
+            accessibilityLabel={isClinician ? 'Create a clinician account' : 'Create account'}
           >
-            <Text style={styles.switchPrompt}>Don't have an account? </Text>
-            <Text style={styles.switchLink}>Create Account</Text>
+            <Text style={styles.footerPrompt}>New to Wellness Shift? </Text>
+            <Text style={styles.footerLink}>{isClinician ? 'Create clinician account' : 'Create account'}</Text>
           </TouchableOpacity>
-        </ScrollView>
-      </View>
+          <TouchableOpacity
+            onPress={() => { setRole(isClinician ? 'patient' : 'clinician'); clearFormError(); }}
+            style={styles.footerRow}
+            accessibilityRole="button"
+          >
+            <Text style={styles.footerPromptSmall}>{isClinician ? 'Not a clinician? ' : 'Are you a clinician? '}</Text>
+            <Text style={styles.footerLinkSmall}>{isClinician ? 'Patient sign in' : 'Clinician sign in'}</Text>
+          </TouchableOpacity>
+        </>
+      }
+    >
+      <ScrollView
+        ref={scrollRef}
+        style={styles.formScrollView}
+        contentContainerStyle={styles.formScroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+      >
+        <SensitiveCSQMask>
+          <View style={styles.segmented}>
+            {(['patient', 'clinician'] as const).map((r) => (
+              <TouchableOpacity
+                key={r}
+                style={[styles.segment, role === r && styles.segmentActive]}
+                onPress={() => { setRole(r); clearFormError(); }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: role === r }}
+              >
+                <Ionicons
+                  name={r === 'patient' ? 'person-outline' : 'medkit-outline'}
+                  size={15}
+                  color={role === r ? Colors.text : Colors.textTertiary}
+                />
+                <Text style={[styles.segmentText, role === r && styles.segmentTextActive]}>
+                  {r === 'patient' ? 'Patient' : 'Clinician'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.fieldGap}>
+            <AppTextField
+              label="Email"
+              leftIcon="mail-outline"
+              placeholder="you@example.com"
+              placeholderTextColor={Colors.textTertiary}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onFocus={revealPassword}
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              value={email}
+              onChangeText={(v) => {
+                setEmail(v);
+                setErrors((e) => ({ ...e, email: undefined }));
+                clearFormError();
+              }}
+              error={errors.email}
+            />
+            <AppTextField
+              fieldRef={passwordRef}
+              label="Password"
+              leftIcon="lock-closed-outline"
+              placeholder="Your password"
+              placeholderTextColor={Colors.textTertiary}
+              secureToggle
+              value={password}
+              onChangeText={(v) => {
+                setPassword(v);
+                setErrors((e) => ({ ...e, password: undefined }));
+                clearFormError();
+              }}
+              returnKeyType="done"
+              onFocus={revealPassword}
+              onSubmitEditing={handleSignIn}
+              error={errors.password}
+            />
+          </View>
+
+          <TouchableOpacity style={styles.forgotRow} onPress={handleForgotPassword} hitSlop={8}>
+            <Text style={styles.forgotText}>Forgot password?</Text>
+          </TouchableOpacity>
+
+          {formError ? (
+            <View style={styles.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <Ionicons name="alert-circle" size={20} color={Colors.error} />
+              <Text style={styles.errorBannerText}>{formError}</Text>
+            </View>
+          ) : null}
+        </SensitiveCSQMask>
+
+        <BrandButton
+          label={isClinician ? 'Sign in to portal' : 'Sign in'}
+          onPress={handleSignIn}
+          loading={loading}
+          disabled={!!socialLoading}
+          style={styles.submitWrap}
+        />
+
+        {Platform.OS === 'ios' || googleConfigured ? (
+          <>
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>or</Text>
+              <View style={styles.orLine} />
+            </View>
+            <View style={styles.socialRow}>
+              {Platform.OS === 'ios' ? (
+                <TouchableOpacity
+                  style={[styles.socialBtn, styles.socialApple]}
+                  onPress={handleAppleSignIn}
+                  disabled={!!socialLoading || loading}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign in with Apple"
+                >
+                  {socialLoading === 'apple' ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-apple" size={19} color="#FFFFFF" />
+                      <Text style={[styles.socialText, { color: '#FFFFFF' }]}>Apple</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+              {googleConfigured ? (
+                <TouchableOpacity
+                  style={[styles.socialBtn, styles.socialGoogle]}
+                  onPress={handleGoogleSignIn}
+                  disabled={!!socialLoading || loading}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign in with Google"
+                >
+                  {socialLoading === 'google' ? (
+                    <ActivityIndicator color={Colors.text} />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-google" size={17} color="#4285F4" />
+                      <Text style={styles.socialText}>Google</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </>
+        ) : null}
+      </ScrollView>
     </AuthFormHeader>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  formScroll: {
-    flexGrow: 1,
-    paddingHorizontal: Spacing.base,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
-  },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.base,
-    marginBottom: Spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
-    ...Shadow.sm,
-  },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.md },
-  cardIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardIconPurple: { backgroundColor: Colors.primaryBg },
-  cardIconBrand: { backgroundColor: Colors.brandSubtle },
-  cardHeaderText: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  // Sizes to its content so the screen can centre it; scrolls if the screen is too small.
+  formScrollView: { flexGrow: 0, flexShrink: 1 },
+  formScroll: { paddingHorizontal: 24, paddingTop: 4, paddingBottom: 20 },
   segmented: {
     flexDirection: 'row',
-    backgroundColor: Colors.backgroundAlt,
-    borderRadius: Radius.xl,
+    backgroundColor: '#F4F5F8',
+    borderRadius: 16,
     padding: 4,
+    marginBottom: 20,
   },
   segment: {
     flex: 1,
-    paddingVertical: Spacing.sm,
+    flexDirection: 'row',
+    gap: 6,
+    height: 40,
     alignItems: 'center',
-    borderRadius: Radius.xl,
+    justifyContent: 'center',
+    borderRadius: 12,
   },
   segmentActive: {
-    backgroundColor: Colors.white,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(140, 89, 191, 0.28)',
-    ...Shadow.sm,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  segmentText: { fontSize: Typography.size.sm, color: Colors.textSecondary, fontWeight: '600' },
-  segmentTextActive: { color: Colors.purple, fontWeight: '700' },
-  fieldGap: { gap: Spacing.md },
+  segmentText: { fontSize: 14.5, color: Colors.textTertiary, fontWeight: '600' },
+  segmentTextActive: { color: Colors.text, fontWeight: '700' },
+  fieldGap: { gap: 14 },
+  forgotRow: { alignSelf: 'flex-end', marginTop: 10 },
+  forgotText: { fontSize: 14, color: Colors.primary, fontWeight: '600' },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: Spacing.sm,
+    gap: 8,
     backgroundColor: Colors.errorLight,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.error,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    marginBottom: Spacing.sm,
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 14,
   },
-  errorBannerText: {
+  errorBannerText: { flex: 1, fontSize: 14, color: Colors.error, fontWeight: '600', lineHeight: 20 },
+  submitWrap: { marginTop: 20 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginBottom: 14 },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: '#E3E5EA' },
+  orText: { color: Colors.textTertiary, fontSize: 13 },
+  socialRow: { flexDirection: 'row', gap: 10 },
+  socialBtn: {
     flex: 1,
-    fontSize: Typography.size.sm,
-    color: Colors.error,
-    fontWeight: '600',
-    lineHeight: 20,
-  },
-  submitWrap: { marginTop: Spacing.sm },
-  linkRow: { alignItems: 'center', marginTop: Spacing.md },
-  linkText: { fontSize: Typography.size.sm, color: Colors.purple, fontWeight: '600' },
-  switchRow: {
+    height: 50,
+    borderRadius: 25,
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.base,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.sm,
+    gap: 8,
   },
-  switchPrompt: { fontSize: Typography.size.sm, color: Colors.text },
-  switchLink: { fontSize: Typography.size.sm, color: Colors.purple, fontWeight: '700' },
+  socialApple: { backgroundColor: '#000000' },
+  socialGoogle: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3E5EA' },
+  socialText: { fontSize: 15, fontWeight: '600', color: Colors.text },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
+  footerPrompt: { fontSize: 15, color: Colors.textSecondary },
+  footerLink: { fontSize: 15, color: Colors.primary, fontWeight: '700' },
+  footerPromptSmall: { fontSize: 13.5, color: Colors.textSecondary },
+  footerLinkSmall: { fontSize: 13.5, color: Colors.primary, fontWeight: '700' },
 });

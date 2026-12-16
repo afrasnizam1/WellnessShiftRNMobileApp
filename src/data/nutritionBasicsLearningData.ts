@@ -68,12 +68,12 @@ export const NUTRITION_FOUNDATIONS: NutritionBasicItem[] = [
 export const SUPPLEMENT_TIMING = [
   { title: 'With food', body: 'Fat-soluble vitamins (A, D, E, K) and most minerals absorb better with meals.' },
   { title: 'Avoid empty stomach', body: 'Iron, zinc, and some B vitamins can cause nausea on an empty stomach.' },
-  { title: 'Morning', body: 'B vitamins and iron often suit morning — can be energising.' },
+  { title: 'Morning', body: 'B vitamins and iron often suit morning, can be energising.' },
   { title: 'Evening', body: 'Magnesium and some herbal supports may suit pre-bed (check labels).' },
 ];
 
 export const NUTRITION_HABITS = [
-  { title: 'Balance plate', body: 'Half vegetables, quarter protein, quarter whole grains — adjust portions for your goals.' },
+  { title: 'Balance plate', body: 'Half vegetables, quarter protein, quarter whole grains, adjust portions for your goals.' },
   { title: 'Meal timing', body: 'Regular meals prevent extreme hunger. Pre/post workout nutrition supports performance.' },
-  { title: 'Mindful eating', body: 'Phone away, sit down, taste your food — improves satisfaction with less overeating.' },
+  { title: 'Mindful eating', body: 'Phone away, sit down, taste your food, improves satisfaction with less overeating.' },
 ];

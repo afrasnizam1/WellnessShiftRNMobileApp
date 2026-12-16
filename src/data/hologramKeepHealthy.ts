@@ -6,7 +6,7 @@ const HEART: HologramKeepHealthyGuide = {
     'Your heart works every minute of the day. Keep blood pressure, cholesterol, and weight in a healthy range, move most days, and give it a calm night of sleep. Small daily habits protect it more than occasional intense effort.',
   foods: [
     'Oily fish such as salmon, sardines, or mackerel (omega-3s)',
-    'Leafy greens — spinach, kale, rocket',
+    'Leafy greens, spinach, kale, rocket',
     'Oats, barley, and other whole grains',
     'Berries, tomatoes, and colourful vegetables',
     'Nuts, seeds, extra-virgin olive oil, and avocado',
@@ -29,7 +29,7 @@ const HEART: HologramKeepHealthyGuide = {
     'Aim for 7–9 hours of sleep most nights',
     'Keep a wind-down hour without screens',
     'Use slow breathing or a short walk to settle stress',
-    'Take easy days after hard workouts — the heart recovers then',
+    'Take easy days after hard workouts, the heart recovers then',
   ],
 };
 
@@ -38,14 +38,14 @@ const HEART_LUNGS: HologramKeepHealthyGuide = {
   howToKeepHealthy:
     'The heart and lungs share one job: move oxygen. Clean air, steady cardio, and not smoking do more for this pair than any single food. Train them together with walking, cycling, or swimming, then let them recover overnight.',
   foods: [
-    'Antioxidant-rich fruit — berries, apples, citrus',
+    'Antioxidant-rich fruit, berries, apples, citrus',
     'Leafy greens and tomatoes (lycopene supports lung tissue)',
     'Oily fish and olive oil to ease inflammation',
     'Nuts, seeds, and whole grains',
     'Go easy on processed meat and very salty meals',
   ],
   fluids: [
-    'Water first — thin mucus and support circulation',
+    'Water first, thin mucus and support circulation',
     'Warm herbal teas if your chest feels tight or dry',
     'Green tea in moderation',
     'Avoid sugary sodas and excess alcohol',
@@ -59,7 +59,7 @@ const HEART_LUNGS: HologramKeepHealthyGuide = {
   rest: [
     'Sleep 7–9 hours in a room that is dark and not stuffy',
     'Keep airways clearer: no smoke, and ventilate cooking fumes',
-    'Rest after chest infections — return to exercise gradually',
+    'Rest after chest infections, return to exercise gradually',
     'Short outdoor breaks in cleaner air when you can',
   ],
 };
@@ -67,7 +67,7 @@ const HEART_LUNGS: HologramKeepHealthyGuide = {
 const BRAIN: HologramKeepHealthyGuide = {
   organName: 'Brain',
   howToKeepHealthy:
-    'The brain thrives on sleep, movement, and steady blood flow. What is good for the heart is usually good for the mind. Protect it from injury, keep learning, and do not skip rest — that is when memory consolidates.',
+    'The brain thrives on sleep, movement, and steady blood flow. What is good for the heart is usually good for the mind. Protect it from injury, keep learning, and do not skip rest, that is when memory consolidates.',
   foods: [
     'Oily fish, walnuts, and flax for omega-3s',
     'Leafy greens and colourful vegetables',
@@ -76,18 +76,18 @@ const BRAIN: HologramKeepHealthyGuide = {
     'Whole grains instead of sugar spikes',
   ],
   fluids: [
-    'Water regularly — even mild dehydration dulls focus',
+    'Water regularly, even mild dehydration dulls focus',
     'Tea or coffee earlier in the day, not late at night',
     'Limit energy drinks and heavy alcohol',
   ],
   exercise: [
-    'Daily walking — it raises blood flow to the brain',
+    'Daily walking, it raises blood flow to the brain',
     'Mix cardio with light strength 2 times a week',
     'Balance work (tai chi, yoga, or single-leg stands)',
     'Mental exercise: reading, puzzles, or learning a skill',
   ],
   rest: [
-    'Protect 7–9 hours of sleep — it is not optional for memory',
+    'Protect 7–9 hours of sleep, it is not optional for memory',
     'Keep a consistent bedtime, including weekends',
     'Take short breaks from screens during the day',
     'Use quiet time or breathing to lower stress load',
@@ -112,12 +112,12 @@ const LUNGS: HologramKeepHealthyGuide = {
   ],
   exercise: [
     'Brisk walking or cycling most days',
-    'Swimming — excellent for breath control',
+    'Swimming, excellent for breath control',
     'Pursed-lip and belly breathing practice',
     'Light upper-back and posture work so the chest can expand',
   ],
   rest: [
-    'Sleep with a clear airway — treat snoring or congestion',
+    'Sleep with a clear airway, treat snoring or congestion',
     'Rest fully when you have a chest cold',
     'Air the room; avoid smoke and strong fumes',
     'Pause outdoor hard exercise on high-pollution days',
@@ -149,7 +149,7 @@ const STOMACH: HologramKeepHealthyGuide = {
   rest: [
     'Leave 2–3 hours between the last meal and bed',
     'Sleep slightly elevated if you get night reflux',
-    'Eat in a calm setting — stress tightens the gut',
+    'Eat in a calm setting, stress tightens the gut',
     'Keep meal times roughly consistent',
   ],
 };
@@ -157,11 +157,11 @@ const STOMACH: HologramKeepHealthyGuide = {
 const BONES: HologramKeepHealthyGuide = {
   organName: 'Bones & skeleton',
   howToKeepHealthy:
-    'Bone is living tissue. It stays denser with impact and load — walking, stairs, and strength work — plus calcium, vitamin D, and protein. Smoking and heavy drinking work against it. Balance training now prevents falls later.',
+    'Bone is living tissue. It stays denser with impact and load, walking, stairs, and strength work, plus calcium, vitamin D, and protein. Smoking and heavy drinking work against it. Balance training now prevents falls later.',
   foods: [
     'Dairy or fortified plant milks for calcium',
     'Sardines, tofu, leafy greens, and almonds',
-    'Protein at each meal — fish, eggs, beans, yoghurt',
+    'Protein at each meal, fish, eggs, beans, yoghurt',
     'Vitamin D sources: oily fish, eggs, fortified foods',
     'Go easy on very salty processed food',
   ],
@@ -177,7 +177,7 @@ const BONES: HologramKeepHealthyGuide = {
     'Stairs instead of the lift when it is safe',
   ],
   rest: [
-    'Sleep 7–9 hours — bone remodelling happens at night',
+    'Sleep 7–9 hours, bone remodelling happens at night',
     'Rest a stressed joint, then return to gentle load',
     'Get outdoor daylight for vitamin D when you can',
     'Do not skip rest days after heavy lifting',
@@ -189,7 +189,7 @@ const MUSCLES: HologramKeepHealthyGuide = {
   howToKeepHealthy:
     'Muscle is built in training and repaired at rest. Combine strength work with everyday movement, eat enough protein, and drink water. Stretch what you load. Soreness that fades in a day or two is normal; sharp pain is a stop sign.',
   foods: [
-    'Protein at each meal — fish, chicken, eggs, yoghurt, beans, tofu',
+    'Protein at each meal, fish, chicken, eggs, yoghurt, beans, tofu',
     'Carbohydrates around training: oats, rice, fruit, potatoes',
     'Colourful vegetables for recovery',
     'Nuts and seeds for extra calories if you train hard',
@@ -204,7 +204,7 @@ const MUSCLES: HologramKeepHealthyGuide = {
     'Strength training 2–3 days a week, all major groups',
     'Daily walking plus one cardio session you enjoy',
     'Warm up 5 minutes; stretch after, not ice-cold',
-    'Progress slowly — add load when the last set feels solid',
+    'Progress slowly, add load when the last set feels solid',
   ],
   rest: [
     '48 hours before repeating the same intense muscle group',

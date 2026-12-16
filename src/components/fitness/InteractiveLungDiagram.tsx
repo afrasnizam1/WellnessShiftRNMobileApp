@@ -21,7 +21,7 @@ const REGIONS: Record<LungRegion, RegionCopy> = {
   alveoli: {
     id: 'alveoli',
     title: 'Alveoli',
-    body: 'The orange clusters are alveoli — tiny air sacs at the ends of the smallest airways. This is where oxygen passes into the blood. Adults have hundreds of millions of them.',
+    body: 'The orange clusters are alveoli, tiny air sacs at the ends of the smallest airways. This is where oxygen passes into the blood. Adults have hundreds of millions of them.',
   },
 };
 

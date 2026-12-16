@@ -1,3 +1,4 @@
+import { useHomeLook } from '../screens/home/homeLook';
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, StyleSheet, Platform } from 'react-native';
@@ -37,12 +38,15 @@ function TabIcon({ focused, icon, activeIcon, label }: { focused: boolean; icon:
 }
 
 export function ClinicianTabNavigator() {
+  // Starlight is Home-only for now, so the clinician tab bar stays light.
+  const look = useHomeLook();
+  const dark = false && look === 'glass';
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         sceneContainerStyle: styles.sceneWithTab,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: dark ? [styles.tabBar, styles.tabBarDark] : styles.tabBar,
         tabBarShowLabel: false,
       }}
     >
@@ -72,6 +76,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingBottom: TabBarMetrics.contentInset,
   },
+  tabBarDark: { backgroundColor: 'rgba(24,26,38,0.94)', borderColor: 'rgba(255,255,255,0.08)' },
   tabBar: {
     position: 'absolute',
     left: 16,

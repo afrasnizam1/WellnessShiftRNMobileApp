@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.lg,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.3,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     ...Shadow.sm,
   },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
   metaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   metaChip: {

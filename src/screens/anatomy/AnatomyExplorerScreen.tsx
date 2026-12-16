@@ -46,14 +46,14 @@ const ANATOMY_CATEGORIES = [
     name: 'Nervous System',
     description: 'Brain, spinal cord, and nerves',
     icon: 'flash-outline',
-    color: '#FFB800',
+    color: '#E8833A',
   },
   {
     id: 'respiratory',
     name: 'Respiratory System',
     description: 'Lungs and airways',
     icon: 'lungs-outline',
-    color: '#4ECDC4',
+    color: '#8B42A3',
   },
   {
     id: 'digestive',

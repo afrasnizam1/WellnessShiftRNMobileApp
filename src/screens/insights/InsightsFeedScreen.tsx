@@ -1,14 +1,15 @@
 // src/screens/insights/InsightsFeedScreen.tsx
+import { getEffectiveTier } from '../../services/iap';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Screen } from '../../navigation/screenNames';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Pressable,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors, Typography, Spacing, Radius, Gradients, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
-import { ScreenHeader, FilterChip, AnimatedPressable, CategoryIcon, BrandButton, IconBadge } from '../../components/ui';
+import { Colors, Typography, Spacing, Radius, Shadow, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
+import { AnimatedPressable } from '../../components/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../store';
 import { aiService, type AnalyticsAiSummary } from '../../services/ai';
@@ -81,7 +82,11 @@ export default function InsightsFeedScreen() {
       const generated = await aiService.generateInsights(score, activity, authorized);
       const merged = mergeCompletionState(generated, previous);
       setInsights(merged);
-      setExpandedIds(new Set(merged.map((i) => i.id)));
+      // Start tidy: only the top focus insight is open; the rest show a short preview.
+      const top = merged
+        .filter((i) => !i.isComplete)
+        .sort((x, y) => (x.categoryScore ?? 99) - (y.categoryScore ?? 99))[0];
+      setExpandedIds(new Set(top ? [top.id] : []));
       setLastRefreshed(new Date());
     } finally {
       setLoading(false);
@@ -127,9 +132,25 @@ export default function InsightsFeedScreen() {
     [insights, activeFilter]
   );
 
-  const filteredIds = useMemo(() => filtered.map((i) => i.id), [filtered]);
-  const allFilteredExpanded = filtered.length > 0 && filteredIds.every((id) => expandedIds.has(id));
-  const anyFilteredExpanded = filteredIds.some((id) => expandedIds.has(id));
+  // Insights grouped by wellness category, lowest score first, so focus areas lead.
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; color: string; score: number | null; items: AIInsight[] }>();
+    for (const insight of filtered) {
+      const cat = WELLNESS_CATEGORIES.find((c) => c.key === insight.linkedCategory);
+      const key = cat?.key ?? 'general';
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          label: cat?.label ?? 'General wellbeing',
+          color: cat?.color ?? Colors.primary,
+          score: insight.categoryScore ?? null,
+          items: [],
+        });
+      }
+      map.get(key)!.items.push(insight);
+    }
+    return [...map.values()].sort((a, b) => (a.score ?? 99) - (b.score ?? 99));
+  }, [filtered]);
 
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => {
@@ -140,64 +161,36 @@ export default function InsightsFeedScreen() {
     });
   };
 
-  const expandAll = () => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      filteredIds.forEach((id) => next.add(id));
-      return next;
-    });
-  };
-
-  const collapseAll = () => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      filteredIds.forEach((id) => next.delete(id));
-      return next;
-    });
-  };
-
   const completed = insights.filter((i) => i.isComplete).length;
   const total = insights.length;
   const personalizationNote = getInsightsPersonalizationNote(wellnessScore);
 
+  const tierIsFree = getEffectiveTier(subscriptionTier) === 'free';
+  const progressPct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
   return (
-    <AppScreen style={styles.safe}>
+    <AppScreen style={styles.safe} mesh={false} backgroundColor={Colors.backgroundAlt}>
       <View style={styles.header}>
-        <ScreenHeader
-          title="Wellness Coach"
-          subtitle={lastRefreshed
-            ? `Updated ${lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-            : 'Refreshes with today\'s activity and your assessment.'}
-          actions={[
-            { icon: 'refresh-outline', onPress: onRefresh },
-            { icon: 'chatbubble-ellipses-outline', onPress: () => navigation.navigate(Screen.aiHealthCoach) },
-          ]}
-        />
-
-        {total > 0 && (
-          <View style={styles.progressWrap}>
-            <View style={styles.progressBar}>
-              <LinearGradient
-                colors={[...Gradients.brand]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={[styles.progressFill, { width: `${(completed / total) * 100}%` }]}
-              />
-            </View>
-            <Text style={styles.progressText}>{completed}/{total} complete</Text>
+        <View style={styles.titleRow}>
+          <View style={styles.titleText}>
+            <Text style={styles.kicker}>YOUR WELLNESS COACH</Text>
+            <Text style={styles.headerTitle}>Coach</Text>
+            <Text style={styles.headerSub}>
+              {lastRefreshed
+                ? `Updated ${lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                : "Refreshes with today's activity"}
+            </Text>
           </View>
-        )}
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-          {FILTER_TABS.map((tab) => (
-            <FilterChip
-              key={tab.key}
-              label={tab.label}
-              active={activeFilter === tab.key}
-              onPress={() => setActiveFilter(tab.key)}
-            />
-          ))}
-        </ScrollView>
+          <Pressable
+            onPress={onRefresh}
+            style={styles.roundBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh insights"
+            hitSlop={6}
+          >
+            <Ionicons name="refresh" size={18} color={Colors.text} />
+          </Pressable>
+        </View>
       </View>
 
       {loading ? (
@@ -212,47 +205,92 @@ export default function InsightsFeedScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
+          {/* Hero: chat entry + today's progress */}
           <AnimatedPressable
-            style={styles.chatCTA}
             onPress={() => navigation.navigate(Screen.aiHealthCoach)}
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel="Chat with your Wellness Coach"
           >
-            <LinearGradient colors={[...Gradients.brand]} style={StyleSheet.absoluteFill} />
-            <View style={styles.chatCTAContent}>
-              <View style={styles.chatCTAIcon}>
-                <Ionicons name="sparkles" size={22} color={Colors.white} />
+            <LinearGradient
+              colors={['#8B42A3', '#C2448F', '#F56389']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.hero}
+            >
+              <View style={styles.heroGlowA} />
+              <View style={styles.heroGlowB} />
+              <View style={styles.heroTop}>
+                <View style={styles.heroAvatar}>
+                  <Ionicons name="sparkles" size={22} color={Colors.white} />
+                </View>
+                <View style={styles.heroPill}>
+                  <View style={styles.onlineDot} />
+                  <Text style={styles.heroPillText}>{tierIsFree ? '5 free messages a day' : 'Unlimited'}</Text>
+                </View>
               </View>
-              <View style={styles.chatCTAInfo}>
-                <Text style={styles.chatCTATitle}>Chat with Wellness Coach</Text>
-                <Text style={styles.chatCTASub}>
-                  {subscriptionTier === 'free'
-                    ? 'Free: 5 messages per day'
-                    : 'Unlimited — ask anything about your wellness'}
-                </Text>
+              <Text style={styles.heroTitle}>Ask your coach anything</Text>
+              <Text style={styles.heroSub}>Sleep, stress, food, movement. Guidance shaped by your scores.</Text>
+              <View style={styles.heroInput}>
+                <Text style={styles.heroInputText}>Type a question…</Text>
+                <View style={styles.heroSend}>
+                  <Ionicons name="arrow-up" size={16} color={Colors.primary} />
+                </View>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.85)" />
-            </View>
+            </LinearGradient>
           </AnimatedPressable>
 
-          <View style={styles.personalizationBanner}>
-            <Ionicons name="information-circle-outline" size={18} color={Colors.brand} />
-            <Text style={styles.personalizationText}>{personalizationNote}</Text>
-          </View>
-
-          <View style={styles.aiCard}>
-            <View style={styles.aiHeader}>
-              <IconBadge name="sparkles-outline" color={Colors.brand} size="sm" />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.aiTitle}>Coach summary</Text>
-                <Text style={styles.aiSub}>
-                  What’s going well vs what needs improvement — based on your scores, activity & habits.
+          {total > 0 && (
+            <View style={styles.statRow}>
+              <View style={styles.statCard}>
+                <Text style={styles.statValue}>
+                  {completed}
+                  <Text style={styles.statOf}>/{total}</Text>
+                </Text>
+                <Text style={styles.statLabel}>Insights done</Text>
+                <View style={styles.statTrack}>
+                  <LinearGradient
+                    colors={['#8B42A3', '#F56389']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={[styles.statFill, { width: `${Math.max(progressPct, 4)}%` }]}
+                  />
+                </View>
+              </View>
+              <View style={styles.statCard}>
+                <Text style={styles.statValue}>{groups.length}</Text>
+                <Text style={styles.statLabel}>Focus areas</Text>
+                <Text style={styles.statHint} numberOfLines={1}>
+                  {groups[0] ? `Start with ${groups[0].label.split(' ')[0]}` : 'All balanced'}
                 </Text>
               </View>
             </View>
-            <BrandButton
-              label={summarising ? 'Summarising…' : aiSummary ? 'Refresh summary' : 'Summarise with Coach'}
+          )}
+
+          {/* Your focus + the coach summary in one card. */}
+          <View style={styles.aiCard}>
+            <View style={styles.aiCardHead}>
+              <View style={styles.aiIcon}>
+                <Ionicons name="compass-outline" size={18} color={Colors.primary} />
+              </View>
+              <Text style={styles.aiCardTitle}>Your focus</Text>
+            </View>
+            <Text style={styles.personalizationText}>{personalizationNote}</Text>
+            <Pressable
               onPress={runAiSummary}
-              loading={summarising}
-            />
+              disabled={summarising}
+              style={({ pressed }) => [styles.summaryBtn, pressed && { opacity: 0.85 }]}
+              accessibilityRole="button"
+            >
+              {summarising ? (
+                <ActivityIndicator size="small" color={Colors.white} />
+              ) : (
+                <Ionicons name="sparkles" size={15} color={Colors.white} />
+              )}
+              <Text style={styles.summaryBtnText}>
+                {summarising ? 'Summarising…' : aiSummary ? 'Refresh summary' : 'Summarise with Coach'}
+              </Text>
+            </Pressable>
             {aiSummary ? (
               <View style={styles.aiResult}>
                 <Text style={styles.aiHeadline}>{aiSummary.headline}</Text>
@@ -283,65 +321,74 @@ export default function InsightsFeedScreen() {
             ) : null}
           </View>
 
-          {filtered.length > 0 && (
-            <View style={styles.expandRow}>
-              <Text style={styles.expandLabel}>
-                {filtered.length} insight{filtered.length !== 1 ? 's' : ''}
-                {activeFilter !== 'All' ? ` · ${activeFilter}` : ''}
-              </Text>
-              <View style={styles.expandActions}>
-                <TouchableOpacity
-                  style={[styles.expandBtn, allFilteredExpanded && styles.expandBtnActive]}
-                  onPress={expandAll}
-                  disabled={allFilteredExpanded}
-                >
-                  <Ionicons
-                    name="chevron-down-circle-outline"
-                    size={16}
-                    color={allFilteredExpanded ? Colors.textTertiary : Colors.brand}
-                  />
-                  <Text style={[styles.expandBtnText, allFilteredExpanded && styles.expandBtnTextMuted]}>
-                    Expand all
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.expandBtn, !anyFilteredExpanded && styles.expandBtnActive]}
-                  onPress={collapseAll}
-                  disabled={!anyFilteredExpanded}
-                >
-                  <Ionicons
-                    name="chevron-up-circle-outline"
-                    size={16}
-                    color={!anyFilteredExpanded ? Colors.textTertiary : Colors.brand}
-                  />
-                  <Text style={[styles.expandBtnText, !anyFilteredExpanded && styles.expandBtnTextMuted]}>
-                    Collapse all
-                  </Text>
-                </TouchableOpacity>
-              </View>
+          <View style={styles.listHead}>
+            <Text style={styles.listTitle}>Your insights</Text>
+            <View style={styles.countBadge}>
+              <Text style={styles.countBadgeText}>{filtered.length}</Text>
             </View>
-          )}
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterRow}
+            style={styles.bleed}
+          >
+            {FILTER_TABS.map((tab) => {
+              const active = activeFilter === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => setActiveFilter(tab.key)}
+                  style={[styles.chip, active && styles.chipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{tab.label}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
 
           {filtered.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>✅</Text>
-              <Text style={styles.emptyTitle}>All caught up!</Text>
+              <View style={styles.emptyIcon}>
+                <Ionicons name="checkmark-done" size={30} color={Colors.success} />
+              </View>
+              <Text style={styles.emptyTitle}>All caught up</Text>
               <Text style={styles.emptySub}>
                 No {activeFilter !== 'All' ? activeFilter.toLowerCase() : ''} insights right now.
               </Text>
             </View>
           ) : (
-            filtered.map((insight) => (
-              <InsightCard
-                key={insight.id}
-                insight={insight}
-                expanded={expandedIds.has(insight.id)}
-                onToggle={() => toggleExpanded(insight.id)}
-                onComplete={() => markInsightComplete(insight.id)}
-                onNavigate={() => navigation.navigate(Screen.insightDetail, { insight })}
-                onOpenModule={() => navigateToLinkedModule(navigation, insight.linkedModule)}
-              />
-            ))
+            <>
+              {groups.map((g) => (
+                <View key={g.key} style={styles.group}>
+                  <View style={styles.groupHead}>
+                    <View style={[styles.groupDot, { backgroundColor: g.color }]} />
+                    <Text style={styles.groupTitle}>{g.label}</Text>
+                    {g.score != null ? (
+                      <View style={[styles.groupScorePill, { backgroundColor: `${g.color}1F` }]}>
+                        <Text style={[styles.groupScore, { color: g.color }]}>
+                          {g.score.toFixed(1)}
+                          <Text style={styles.groupOf}> /10</Text>
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  {g.items.map((insight) => (
+                    <InsightCard
+                      key={insight.id}
+                      insight={insight}
+                      expanded={expandedIds.has(insight.id)}
+                      onToggle={() => toggleExpanded(insight.id)}
+                      onComplete={() => markInsightComplete(insight.id)}
+                      onNavigate={() => navigation.navigate(Screen.insightDetail, { insight })}
+                      onOpenModule={() => navigateToLinkedModule(navigation, insight.linkedModule)}
+                    />
+                  ))}
+                </View>
+              ))}
+            </>
           )}
         </ScrollView>
       )}
@@ -365,30 +412,32 @@ function InsightCard({
   return (
     <View style={[styles.insightCard, insight.isComplete && styles.insightCardDone]}>
       <TouchableOpacity style={styles.insightHeader} onPress={onToggle} activeOpacity={0.7}>
-        {cat ? (
-          <CategoryIcon categoryKey={cat.key as WellnessCategoryKey} color={cat.color} size="sm" />
-        ) : (
-          <View style={styles.insightIconWrap}>
-            <Ionicons name="bulb-outline" size={18} color={Colors.primary} />
-          </View>
-        )}
+        <View style={[styles.insightIconWrap, { backgroundColor: `${cat?.color ?? Colors.primary}1F` }]}>
+          <Ionicons
+            name={(insight.isComplete ? 'checkmark' : cat?.ionIcon ?? 'bulb-outline') as any}
+            size={18}
+            color={insight.isComplete ? Colors.success : cat?.color ?? Colors.primary}
+          />
+        </View>
         <View style={styles.insightMeta}>
+          <View style={styles.insightTags}>
+            <Text style={styles.insightType}>{insight.type}</Text>
+            <View style={[styles.sevPill, { backgroundColor: `${severityColor}1F` }]}>
+              <Text style={[styles.sevText, { color: severityColor }]}>{insight.severity}</Text>
+            </View>
+          </View>
           <Text style={[styles.insightTitle, insight.isComplete && styles.insightTitleDone]}>
             {insight.title}
           </Text>
-          <View style={styles.insightTags}>
-            <Text style={styles.insightType}>{insight.type}</Text>
-            <Text style={styles.tagDot}>•</Text>
-            <Text style={[styles.insightSeverity, { color: severityColor }]}>{insight.severity}</Text>
-            {insight.categoryScore != null && (
-              <>
-                <Text style={styles.tagDot}>•</Text>
-                <Text style={styles.insightScore}>{insight.categoryScore.toFixed(1)}/10</Text>
-              </>
-            )}
-          </View>
+          {!expanded ? (
+            <Text style={styles.insightPreview} numberOfLines={2}>
+              {insight.description}
+            </Text>
+          ) : null}
         </View>
-        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.textTertiary} />
+        <View style={styles.chevronWrap}>
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textSecondary} />
+        </View>
       </TouchableOpacity>
 
       {expanded && (
@@ -453,7 +502,7 @@ function InsightCard({
 
           {insight.tip ? (
             <View style={styles.tipBox}>
-              <Ionicons name="bulb-outline" size={16} color={Colors.brand} />
+              <Ionicons name="bulb-outline" size={16} color={Colors.primary} />
               <Text style={styles.tipText}>{insight.tip}</Text>
             </View>
           ) : null}
@@ -476,7 +525,11 @@ function InsightCard({
               onPress={onComplete}
               disabled={insight.isComplete}
             >
-              <Text style={styles.completeBtnIcon}>{insight.isComplete ? '✓' : '○'}</Text>
+              <Ionicons
+                name={insight.isComplete ? 'checkmark-circle' : 'ellipse-outline'}
+                size={16}
+                color={insight.isComplete ? Colors.success : Colors.white}
+              />
               <Text style={[styles.completeBtnText, insight.isComplete && { color: Colors.success }]}>
                 {insight.isComplete ? 'Completed' : 'Mark complete'}
               </Text>
@@ -489,231 +542,149 @@ function InsightCard({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    paddingHorizontal: Spacing.base,
-    paddingBottom: Spacing.md,
-    gap: Spacing.md,
+  safe: { flex: 1, backgroundColor: Colors.backgroundAlt },
+  header: { paddingHorizontal: Spacing.base, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  titleText: { flex: 1 },
+  kicker: { fontSize: Typography.size.xs, fontWeight: '700', letterSpacing: 1.2, color: Colors.primary, marginBottom: 2 },
+  headerTitle: { fontSize: Typography.size['2xl'], fontWeight: '700', color: Colors.text, letterSpacing: -0.6 },
+  headerSub: { fontSize: Typography.size.xs, color: Colors.textTertiary, fontWeight: '600', marginTop: 2 },
+  roundBtn: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.surface,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 4, ...Shadow.card,
   },
 
-  progressWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  progressBar: { flex: 1, height: 6, backgroundColor: 'rgba(118, 118, 128, 0.12)', borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 3 },
-  progressText: { fontSize: Typography.size.xs, color: Colors.textSecondary, minWidth: 60 },
-
-  filterRow: { paddingRight: Spacing.base },
-
   scroll: { flex: 1 },
-  scrollContent: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
+  scrollContent: { paddingHorizontal: Spacing.base, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
 
   loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
   loadingText: { fontSize: Typography.size.base, color: Colors.textSecondary },
 
-  personalizationBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-    backgroundColor: Colors.brandSubtle,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.brandMuted,
+  // Hero
+  hero: { borderRadius: Radius['2xl'], padding: Spacing.lg, overflow: 'hidden', gap: 6, ...Shadow.glow('#8B42A3') },
+  heroGlowA: { position: 'absolute', width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.12)', top: -80, right: -50 },
+  heroGlowB: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.08)', bottom: -50, left: -30 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  heroAvatar: {
+    width: 46, height: 46, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center',
   },
-  personalizationText: {
-    flex: 1,
-    fontSize: Typography.size.xs,
-    color: Colors.textSecondary,
-    lineHeight: 18,
+  heroPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 5,
   },
+  onlineDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#7CF5B0' },
+  heroPillText: { fontSize: 11, fontWeight: '700', color: Colors.white },
+  heroTitle: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.white, letterSpacing: -0.5 },
+  heroSub: { fontSize: Typography.size.sm, color: 'rgba(255,255,255,0.85)', lineHeight: 19 },
+  heroInput: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.white, borderRadius: Radius.pill,
+    paddingLeft: 16, paddingRight: 5, paddingVertical: 5, marginTop: 10,
+  },
+  heroInputText: { flex: 1, fontSize: Typography.size.sm, color: Colors.textTertiary },
+  heroSend: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
 
-  aiCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.base,
-    gap: Spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.brandMuted,
+  // Stats
+  statRow: { flexDirection: 'row', gap: 12 },
+  statCard: { flex: 1, backgroundColor: Colors.surface, borderRadius: Radius.xl, padding: Spacing.md, gap: 2, ...Shadow.card },
+  statValue: { fontSize: Typography.size['2xl'], fontWeight: '800', color: Colors.text, letterSpacing: -0.8 },
+  statOf: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.textTertiary },
+  statLabel: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.textSecondary },
+  statHint: { fontSize: Typography.size.xs, color: Colors.primary, fontWeight: '700', marginTop: 8 },
+  statTrack: { height: 6, borderRadius: 3, backgroundColor: Colors.backgroundAlt, overflow: 'hidden', marginTop: 10 },
+  statFill: { height: 6, borderRadius: 3 },
+
+  // Focus card
+  aiCard: { backgroundColor: Colors.surface, borderRadius: Radius['2xl'], padding: Spacing.lg, gap: Spacing.sm, ...Shadow.card },
+  aiCardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  aiIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  aiCardTitle: { fontSize: Typography.size.md, fontWeight: '800', color: Colors.text },
+  personalizationText: { fontSize: Typography.size.sm + 1, color: Colors.textSecondary, lineHeight: 21 },
+  summaryBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: Colors.text, borderRadius: Radius.pill, paddingVertical: 12, marginTop: 4,
   },
-  aiHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  aiTitle: { fontSize: Typography.size.base, fontWeight: '800', color: Colors.text },
-  aiSub: { fontSize: Typography.size.xs, color: Colors.textSecondary, lineHeight: 16, marginTop: 2 },
-  aiResult: { gap: Spacing.sm },
-  aiHeadline: {
-    fontSize: Typography.size.lg,
-    fontWeight: '800',
-    color: Colors.text,
-    letterSpacing: -0.3,
-  },
-  aiBody: {
-    fontSize: Typography.size.sm,
-    color: Colors.textSecondary,
-    lineHeight: 21,
-  },
+  summaryBtnText: { fontSize: Typography.size.sm, fontWeight: '800', color: Colors.white },
+  aiResult: { gap: Spacing.sm, marginTop: Spacing.xs, paddingTop: Spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  aiHeadline: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text, letterSpacing: -0.3 },
+  aiBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 21 },
   aiSection: { gap: Spacing.xs, marginTop: Spacing.xs },
-  aiSectionLabel: {
-    fontSize: Typography.size.xs,
-    fontWeight: '800',
-    color: Colors.text,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
+  aiSectionLabel: { fontSize: Typography.size.xs, fontWeight: '800', color: Colors.text, textTransform: 'uppercase', letterSpacing: 0.6 },
   aiBulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.xs },
   aiBullet: { flex: 1, fontSize: Typography.size.sm, color: Colors.text, lineHeight: 20 },
 
-  chatCTA: {
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-    minHeight: 80,
+  // Insights list
+  listHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: Spacing.sm },
+  listTitle: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text, letterSpacing: -0.4 },
+  countBadge: { backgroundColor: Colors.text, borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  countBadgeText: { fontSize: Typography.size.xs, fontWeight: '800', color: Colors.white },
+  bleed: { marginHorizontal: -Spacing.base, marginTop: -4 },
+  filterRow: { paddingHorizontal: Spacing.base, gap: 8 },
+  chip: {
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.pill, backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border,
   },
-  chatCTAContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.base,
-    gap: Spacing.md,
-  },
-  chatCTAIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chatCTAInfo: { flex: 1 },
-  chatCTATitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.white },
-  chatCTASub: { fontSize: Typography.size.xs, color: 'rgba(255,255,255,0.85)', marginTop: 2 },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  chipText: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.textSecondary },
+  chipTextActive: { color: Colors.white },
 
-  expandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-  },
-  expandLabel: {
-    flex: 1,
-    fontSize: Typography.size.xs,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  expandActions: { flexDirection: 'row', gap: Spacing.xs },
-  expandBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
-  },
-  expandBtnActive: { opacity: 0.55 },
-  expandBtnText: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.brand },
-  expandBtnTextMuted: { color: Colors.textTertiary },
+  group: { gap: 10 },
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: Spacing.sm },
+  groupDot: { width: 8, height: 8, borderRadius: 4 },
+  groupTitle: { flex: 1, fontSize: Typography.size.md, fontWeight: '800', color: Colors.text },
+  groupScorePill: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  groupScore: { fontSize: Typography.size.sm, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  groupOf: { fontSize: Typography.size.xs, fontWeight: '600', color: Colors.textTertiary },
 
-  insightCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-  },
-  insightCardDone: { opacity: 0.7 },
-  insightHeader: {
-    flexDirection: 'row', alignItems: 'center',
-    padding: Spacing.base, gap: Spacing.md,
-  },
-  insightIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  insightMeta: { flex: 1 },
-  insightTitle: { fontSize: Typography.size.base, fontWeight: '600', color: Colors.text },
+  insightCard: { backgroundColor: Colors.surface, borderRadius: Radius.xl, overflow: 'hidden', ...Shadow.card },
+  insightCardDone: { opacity: 0.65 },
+  insightHeader: { flexDirection: 'row', alignItems: 'flex-start', padding: Spacing.md, gap: 12 },
+  insightIconWrap: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  insightMeta: { flex: 1, gap: 4 },
+  insightTags: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  insightType: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.6 },
+  sevPill: { borderRadius: Radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
+  sevText: { fontSize: 10, fontWeight: '800' },
+  insightTitle: { fontSize: Typography.size.base + 1, fontWeight: '800', color: Colors.text, letterSpacing: -0.2 },
+  insightPreview: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 19 },
   insightTitleDone: { textDecorationLine: 'line-through', color: Colors.textSecondary },
-  insightTags: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, flexWrap: 'wrap' },
-  insightType: { fontSize: Typography.size.xs, color: Colors.textSecondary },
-  tagDot: { fontSize: Typography.size.xs, color: Colors.textTertiary },
-  insightSeverity: { fontSize: Typography.size.xs, fontWeight: '600' },
-  insightScore: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.text },
+  chevronWrap: { width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.backgroundAlt, alignItems: 'center', justifyContent: 'center' },
 
   insightBody: {
-    paddingHorizontal: Spacing.base,
-    paddingBottom: Spacing.base,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
-    gap: Spacing.md,
+    paddingHorizontal: Spacing.md, paddingBottom: Spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, gap: Spacing.md,
   },
-  insightDesc: {
-    fontSize: Typography.size.sm,
-    color: Colors.text,
-    lineHeight: 20,
-    paddingTop: Spacing.md,
-    fontWeight: '500',
-  },
+  insightDesc: { fontSize: Typography.size.sm, color: Colors.text, lineHeight: 20, paddingTop: Spacing.md, fontWeight: '500' },
   detailBlock: { gap: Spacing.xs },
-  detailLabel: {
-    fontSize: Typography.size.xs,
-    fontWeight: '800',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
+  detailLabel: { fontSize: Typography.size.xs, fontWeight: '800', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6 },
   detailText: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.md,
-    paddingVertical: Spacing.xs,
-  },
-  scorePill: {
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceSecondary,
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    minWidth: 88,
-  },
-  scorePillLabel: { fontSize: Typography.size.xs, color: Colors.textTertiary, fontWeight: '600' },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.md, paddingVertical: Spacing.xs },
+  scorePill: { alignItems: 'center', backgroundColor: Colors.backgroundAlt, borderRadius: Radius.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, minWidth: 88 },
+  scorePillLabel: { fontSize: Typography.size.xs, color: Colors.textTertiary, fontWeight: '700' },
   scorePillValue: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.text },
   bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, paddingTop: 2 },
   bulletDot: { width: 6, height: 6, borderRadius: 3, marginTop: 6 },
   bulletText: { flex: 1, fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, paddingTop: 4 },
-  stepNum: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: Colors.brandMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepNumText: { fontSize: Typography.size.xs, fontWeight: '800', color: Colors.brand },
+  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  stepNumText: { fontSize: Typography.size.xs, fontWeight: '800', color: Colors.primary },
   stepText: { flex: 1, fontSize: Typography.size.sm, color: Colors.text, lineHeight: 20 },
-  tipBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-    backgroundColor: Colors.brandSubtle,
-    borderRadius: Radius.md,
-    padding: Spacing.md,
-  },
-  tipText: { flex: 1, fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
+  tipBox: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, backgroundColor: Colors.primaryBg, borderRadius: Radius.lg, padding: Spacing.md },
+  tipText: { flex: 1, fontSize: Typography.size.sm, color: Colors.text, lineHeight: 20 },
 
-  insightFooter: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingTop: Spacing.xs },
+  insightFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: Spacing.xs, gap: Spacing.sm },
   insightLinks: { flex: 1, gap: 6 },
-  insightLink: { fontSize: Typography.size.sm, fontWeight: '600' },
-  moduleLink: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.primary },
-  completeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  completeBtnDone: {},
-  completeBtnIcon: { fontSize: 18, color: Colors.brand },
-  completeBtnText: { fontSize: Typography.size.sm, color: Colors.brand, fontWeight: '600' },
+  insightLink: { fontSize: Typography.size.sm, fontWeight: '700' },
+  moduleLink: { fontSize: Typography.size.sm, fontWeight: '800', color: Colors.primary },
+  completeBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.primary,
+    borderRadius: Radius.pill, paddingHorizontal: 14, paddingVertical: 9,
+  },
+  completeBtnDone: { backgroundColor: Colors.successLight },
+  completeBtnText: { fontSize: Typography.size.sm, color: Colors.white, fontWeight: '800' },
 
-  emptyState: { alignItems: 'center', paddingTop: Spacing['3xl'], gap: Spacing.md },
-  emptyEmoji: { fontSize: 48 },
-  emptyTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
+  emptyState: { alignItems: 'center', paddingTop: Spacing['2xl'], gap: Spacing.xs },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.successLight, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.xs },
+  emptyTitle: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text },
   emptySub: { fontSize: Typography.size.sm, color: Colors.textSecondary },
 });

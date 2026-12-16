@@ -8,7 +8,7 @@ import StepsMiniBars from './StepsMiniBars';
 import { healthKitService } from '../../services/healthkit';
 import { useAppStore } from '../../store';
 
-const ORANGE = '#FF9500';
+const ORANGE = '#E8833A';
 
 type Props = {
   onPress: () => void;
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: Typography.size.sm,
-    fontWeight: '600',
+    fontSize: Typography.size.md,
+    fontWeight: '700',
     color: Colors.text,
   },
   headerSpacer: { flex: 1 },

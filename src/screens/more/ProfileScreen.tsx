@@ -137,7 +137,7 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.avatarSection}>
           <LinearGradient colors={[...Gradients.brand]} style={styles.avatar}>
             <Text style={styles.avatarLetter}>{(name[0] || 'P').toUpperCase()}</Text>
@@ -208,7 +208,7 @@ export default function ProfileScreen() {
                 <Switch
                   value={analyticsEnabled}
                   onValueChange={handleAnalyticsToggle}
-                  trackColor={{ false: Colors.border, true: 'rgba(242, 77, 128, 0.35)' }}
+                  trackColor={{ false: Colors.border, true: 'rgba(245, 99, 137, 0.35)' }}
                   thumbColor={analyticsEnabled ? Colors.brand : Colors.textTertiary}
                 />
               )}
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   avatarHint: { fontSize: Typography.size.xs, color: Colors.textSecondary },
   fieldLabel: {
     fontSize: Typography.size.xs,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,

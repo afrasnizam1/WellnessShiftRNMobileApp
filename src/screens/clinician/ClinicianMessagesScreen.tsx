@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
   headerInfo: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   headerSub: { fontSize: Typography.size.xs, color: Colors.textSecondary },
   endBtn: {
     minWidth: 48,

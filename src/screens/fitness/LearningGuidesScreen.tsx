@@ -102,7 +102,7 @@ export default function LearningGuidesScreen() {
         ListHeaderComponent={
           searchQuery.trim() ? null : (
             <Text style={styles.intro}>
-              Browse all learning modules — nutrition, recovery, habits, and more.
+              Browse all learning modules, nutrition, recovery, habits, and more.
             </Text>
           )
         }

@@ -19,7 +19,7 @@ export default function RefineWellnessCard({ onStart, onLater }: Props) {
       <Text style={styles.title}>Want a more accurate wellness score and biological age?</Text>
       <Text style={styles.body}>
         Your current numbers come from 10 starter questions. Answer 10 more to refine every
-        category — sleep, stress, fitness, and the rest. That combined picture is what updates
+        category, sleep, stress, fitness, and the rest. That combined picture is what updates
         your wellness score and biological age.
       </Text>
       <AnimatedPressable
@@ -37,7 +37,7 @@ export default function RefineWellnessCard({ onStart, onLater }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Skip extra questions for now"
         >
-          <Text style={styles.later}>Skip for now — you can do this anytime</Text>
+          <Text style={styles.later}>Skip for now, you can do this anytime</Text>
         </AnimatedPressable>
       ) : null}
     </View>

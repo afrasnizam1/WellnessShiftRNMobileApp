@@ -49,7 +49,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
         id: 'excellent',
         text: 'Excellent',
         score: 5,
-        description: 'Steady, positive mood — I stay emotionally balanced most of the day',
+        description: 'Steady, positive mood, I stay emotionally balanced most of the day',
       },
       {
         id: 'good',
@@ -61,7 +61,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
         id: 'fair',
         text: 'Fair',
         score: 3,
-        description: 'Ups and downs — mood shifts but I manage okay',
+        description: 'Ups and downs, mood shifts but I manage okay',
       },
       {
         id: 'poor',
@@ -110,7 +110,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
         id: 'fair',
         text: 'Fair',
         score: 3,
-        description: 'Mixed habits — sometimes nourished, sometimes sluggish or unsatisfied',
+        description: 'Mixed habits, sometimes nourished, sometimes sluggish or unsatisfied',
       },
       {
         id: 'poor',
@@ -190,7 +190,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   {
     id: 'sleep_1',
     category: 'sleep',
-    question: 'Overall, how is your sleep — both how rested you feel and how many hours you typically get?',
+    question: 'Overall, how is your sleep, both how rested you feel and how many hours you typically get?',
     options: [
       {
         id: 'excellent',
@@ -208,7 +208,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
         id: 'fair',
         text: 'Fair',
         score: 3,
-        description: 'Around 6–7 hours or okay quality — room to improve',
+        description: 'Around 6–7 hours or okay quality, room to improve',
       },
       {
         id: 'poor',
@@ -303,7 +303,7 @@ export const WELLNESS_ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     category: 'stress',
     question: 'How often does stress show up as physical symptoms (tension, headaches, stomach upset)?',
     options: [
-      { id: 'never', text: 'Never', score: 5, description: 'Stress stays mental — body stays calm' },
+      { id: 'never', text: 'Never', score: 5, description: 'Stress stays mental, body stays calm' },
       { id: 'rarely', text: 'Rarely', score: 4, description: 'Occasional tension that passes quickly' },
       { id: 'sometimes', text: 'Sometimes', score: 3, description: 'Physical signs show up now and then' },
       { id: 'often', text: 'Often', score: 2, description: 'Body regularly carries my stress' },

@@ -20,6 +20,31 @@ export default function BodyMetricsScreen() {
   const { user, activity, setActivity, setWellnessScore } = useAppStore();
   const [refreshing, setRefreshing] = useState(false);
   const metrics = useMemo(() => computeBodyDayMetrics(activity), [activity]);
+  // Everything Apple Health gave us today (or the latest logged value for vitals).
+  const vitals = useMemo(() => {
+    if (!activity) return [];
+    const rows: { icon: string; label: string; value: string }[] = [];
+    const add = (show: unknown, icon: string, label: string, value: string) => {
+      if (show) rows.push({ icon, label, value });
+    };
+    add(activity.steps, 'footsteps-outline', 'Steps today', activity.steps.toLocaleString());
+    add(activity.distanceKm, 'map-outline', 'Distance', `${activity.distanceKm} km`);
+    add(activity.calories, 'flame-outline', 'Active energy', `${activity.calories} kcal`);
+    add(activity.exerciseMinutes, 'stopwatch-outline', 'Exercise', `${activity.exerciseMinutes} min`);
+    add(activity.flightsClimbed, 'trending-up-outline', 'Flights climbed', `${activity.flightsClimbed}`);
+    add(activity.heartRate, 'heart-outline', 'Heart rate (latest)', `${activity.heartRate} bpm`);
+    add(activity.restingHeartRate, 'heart-half-outline', 'Resting heart rate', `${activity.restingHeartRate} bpm`);
+    add(activity.hrvMs, 'pulse-outline', 'Heart rate variability', `${activity.hrvMs} ms`);
+    add(activity.sleepHours, 'moon-outline', 'Sleep last night', `${activity.sleepHours} h`);
+    add(activity.bloodOxygenPct, 'water-outline', 'Blood oxygen', `${activity.bloodOxygenPct}%`);
+    add(activity.respiratoryRate, 'leaf-outline', 'Respiratory rate', `${activity.respiratoryRate} /min`);
+    add(activity.bloodPressure, 'speedometer-outline', 'Blood pressure',
+      activity.bloodPressure ? `${activity.bloodPressure.systolic}/${activity.bloodPressure.diastolic} mmHg` : '');
+    add(activity.bloodGlucoseMmol, 'analytics-outline', 'Blood glucose', `${activity.bloodGlucoseMmol} mmol/L`);
+    add(activity.weightKg, 'barbell-outline', 'Weight', `${activity.weightKg} kg`);
+    add(activity.heightCm, 'resize-outline', 'Height', `${activity.heightCm} cm`);
+    return rows;
+  }, [activity]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -85,6 +110,24 @@ export default function BodyMetricsScreen() {
         </AppCard>
 
         <AppCard style={styles.card}>
+          <Text style={styles.cardTitle}>From Apple Health</Text>
+          {vitals.length ? (
+            vitals.map((v) => (
+              <View key={v.label} style={styles.vitalRow}>
+                <Ionicons name={v.icon} size={16} color={Colors.primary} />
+                <Text style={styles.vitalLabel}>{v.label}</Text>
+                <Text style={styles.vitalValue}>{v.value}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.cardBody}>
+              No readings yet. Connect Apple Health below, or check that Wellness Shift is allowed
+              to read your data in the Health app (Profile → Apps → Wellness Shift).
+            </Text>
+          )}
+        </AppCard>
+
+        <AppCard style={styles.card}>
           <Text style={styles.cardTitle}>Recovery</Text>
           <Text style={styles.cardBody}>{metrics.recoverySummary}</Text>
         </AppCard>
@@ -98,7 +141,7 @@ export default function BodyMetricsScreen() {
           <Text style={styles.cardTitle}>How this affects you</Text>
           <Text style={styles.cardBody}>
             Sleep and recovery update your sleep category. Strain nudges fitness. Together they
-            move your wellness score — and your biological age estimate on Home.
+            move your wellness score, and your biological age estimate on Home.
           </Text>
         </AppCard>
 
@@ -153,6 +196,16 @@ const styles = StyleSheet.create({
   sleepTitle: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text },
   sleepSub: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginTop: 2 },
   card: { gap: Spacing.xs },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '800', color: Colors.text },
+  vitalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingVertical: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.borderLight,
+  },
+  vitalLabel: { flex: 1, fontSize: Typography.size.sm, color: Colors.text },
+  vitalValue: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
 });

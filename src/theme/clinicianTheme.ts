@@ -5,7 +5,7 @@ import { Colors, Radius, Shadow, Spacing, Typography } from './index';
  * Prefer app canvas / hairline borders over heavy purple gradients or glow.
  */
 export const ClinicianTheme = {
-  gradient: ['#5C2D91', '#8C59BF', '#B07FE0'] as const,
+  gradient: ['#5C2D91', '#8B42A3', '#B07FE0'] as const,
   gradientSoft: ['#F0F2F8', '#F5F3F9', '#F8F7FB'] as const,
   accent: Colors.purple,
   accentDark: '#5C2D91',

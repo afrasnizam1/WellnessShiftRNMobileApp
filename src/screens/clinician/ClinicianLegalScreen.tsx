@@ -70,10 +70,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, backgroundColor: Colors.white, borderBottomWidth: 1, borderBottomColor: Colors.border },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md },
   card: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, ...Shadow.sm, gap: Spacing.sm },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   body: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
   link: { color: Colors.primary, fontWeight: '600', fontSize: Typography.size.sm, textAlign: 'center', paddingVertical: Spacing.sm },
 });

@@ -66,7 +66,6 @@ export const CSQ_LEAF_NAMES: Partial<Record<ScreenName, string>> = {
   [Screen.bodyMetrics]: 'Body Metrics',
   [Screen.healthRecords]: 'Health Records',
   [Screen.virtualTwin]: 'Virtual Twin',
-  [Screen.premiumShop]: 'Shop',
   [Screen.organHealthNutrition]: 'Organ Health',
 
   // AI Insights
@@ -85,6 +84,7 @@ export const CSQ_LEAF_NAMES: Partial<Record<ScreenName, string>> = {
   [Screen.moreMenu]: 'Menu',
   [Screen.myCare]: 'My Care',
   [Screen.connectClinician]: 'Connect Clinician',
+  [Screen.clinicianSharing]: 'Clinician Sharing',
   [Screen.contentLibrary]: 'Library',
   [Screen.profile]: 'Profile',
   [Screen.carePlan]: 'Care Plan',
@@ -92,7 +92,6 @@ export const CSQ_LEAF_NAMES: Partial<Record<ScreenName, string>> = {
   [Screen.programs]: 'Programs',
   [Screen.programDetail]: 'Program Detail',
   [Screen.achievements]: 'Achievements',
-  [Screen.coaching]: 'Coaching',
   [Screen.notifications]: 'Notifications',
   [Screen.subscription]: 'Subscription',
   [Screen.help]: 'Help',
@@ -101,12 +100,10 @@ export const CSQ_LEAF_NAMES: Partial<Record<ScreenName, string>> = {
   [Screen.aiDisclosure]: 'AI Disclosure',
   [Screen.healthDataDisclosure]: 'Health Data',
   [Screen.dataRights]: 'Data Rights',
-  [Screen.newsletter]: 'Newsletter',
   [Screen.menstrualCycle]: 'Cycle',
   [Screen.womensHealth]: 'For Women',
   [Screen.website]: 'Website',
   [Screen.blog]: 'Blog',
-  [Screen.forum]: 'Forum',
   [Screen.scanCustomPlan]: 'Import Plan',
 
   // Clinician

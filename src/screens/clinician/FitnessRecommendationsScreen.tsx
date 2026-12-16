@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { searchFitnessModules } from '../../data/fitnessSearch';
 import { Screen } from '../../navigation/screenNames';
 import {
   View,
@@ -27,15 +28,6 @@ import { resolveDisplayName } from '../../utils/greetingName';
 
 type Route = RouteProp<ClinicianStackParamList, typeof Screen.fitnessRecommendations>;
 
-function matchesQuery(m: FitnessModule, q: string): boolean {
-  return (
-    m.title.toLowerCase().includes(q) ||
-    m.subtitle.toLowerCase().includes(q) ||
-    m.id.toLowerCase().includes(q) ||
-    (m.exploreTags ?? []).some((t) => t.toLowerCase().includes(q)) ||
-    (m.domain ?? '').toLowerCase().includes(q)
-  );
-}
 
 export default function FitnessRecommendationsScreen() {
   const navigation = useNavigation<any>();
@@ -50,11 +42,10 @@ export default function FitnessRecommendationsScreen() {
   const patientName = resolveDisplayName(patient);
 
   const filteredGroups = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     if (!q) return FITNESS_DOMAIN_GROUPS;
-    return FITNESS_DOMAIN_GROUPS
-      .map((g) => ({ ...g, data: g.data.filter((m) => matchesQuery(m, q)) }))
-      .filter((g) => g.data.length > 0);
+    const hits = searchFitnessModules(q).map((r) => r.module);
+    return hits.length ? [{ title: 'Best matches', data: hits }] : [];
   }, [search]);
 
   const toggle = (id: string) => {
@@ -97,7 +88,7 @@ export default function FitnessRecommendationsScreen() {
         rightDisabled={saving}
       />
 
-      <ScrollView
+      <ScrollView automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}

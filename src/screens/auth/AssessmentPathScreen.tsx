@@ -72,7 +72,7 @@ export default function AssessmentPathScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Wellness assessment</Text>
         <Text style={styles.subtitle}>
-          20 questions across 10 categories — about 5 minutes. Your answers power your
+          20 questions across 10 categories, about 5 minutes. Your answers power your
           wellness score and personalised plan.
         </Text>
 
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardMeta: { fontSize: Typography.size.xs, color: Colors.primary, fontWeight: '600', marginTop: 2 },
   cardDetail: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
 });

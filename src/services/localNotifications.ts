@@ -199,13 +199,13 @@ export const localNotificationService = {
 
   scheduleGoalReminder: async (goal: string, hour = 18, minute = 0) => {
     const messages: Record<string, string> = {
-      sleep: 'Wind down soon — better sleep starts with a calm evening.',
+      sleep: 'Wind down soon, better sleep starts with a calm evening.',
       stress: 'Take a 2-minute breather to lower stress today.',
-      fitness: 'Move your body today — even a short walk counts.',
-      lose_weight: 'Small steps add up — log a meal and move today.',
-      gain_weight: 'Fuel your body well today — aim for a protein-rich meal.',
-      maintain_weight: 'Stay balanced today — mindful eating and movement.',
-      build_muscle: 'Strength time — even a short session builds muscle.',
+      fitness: 'Move your body today, even a short walk counts.',
+      lose_weight: 'Small steps add up, log a meal and move today.',
+      gain_weight: 'Fuel your body well today, aim for a protein-rich meal.',
+      maintain_weight: 'Stay balanced today, mindful eating and movement.',
+      build_muscle: 'Strength time, even a short session builds muscle.',
       nutrition: 'Fuel well today. Log one healthy meal.',
       mental: 'Check in with your mood. A small practice helps.',
       habits: 'Keep your habit streak alive today.',

@@ -11,7 +11,7 @@ const Stack = createNativeStackNavigator<AIInsightsStackParamList>();
 
 export default function AIInsightsStackNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }}>
       <Stack.Screen name={Screen.aiInsightsFeed} component={InsightsFeedScreen} />
       <Stack.Screen name={Screen.aiHealthCoach} component={AIChatScreen} />
       <Stack.Screen name={Screen.insightDetail} component={InsightDetailScreen} />

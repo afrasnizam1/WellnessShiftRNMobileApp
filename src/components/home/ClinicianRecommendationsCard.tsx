@@ -1,11 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius, Shadow, fitnessModuleIonIcon } from '../../theme';
-import { ANATOMY_MODULE_IMAGES } from '../../assets/anatomy';
 import type { FitnessHubRecommendation } from '../../types';
 import { FITNESS_MODULES } from '../../data/fitnessData';
-import FuturisticModuleGlyph, { hasFuturisticGlyph } from '../fitness/FuturisticModuleGlyph';
 
 interface Props {
   recommendation: FitnessHubRecommendation;
@@ -51,7 +49,6 @@ export default function ClinicianRecommendationsCard({
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row}>
         {recommendation.recommendedModules.map((mod) => {
           const catalog = FITNESS_MODULES.find((m) => m.id === mod.id);
-          const art = ANATOMY_MODULE_IMAGES[mod.id];
           const accent = catalog?.color ?? Colors.primary;
           return (
             <TouchableOpacity
@@ -61,21 +58,14 @@ export default function ClinicianRecommendationsCard({
               accessibilityRole="button"
               accessibilityLabel={mod.title}
             >
-              {art ? (
-                <Image source={art} style={styles.chipArt} />
-              ) : (
-                <View style={[styles.chipIconWrap, { backgroundColor: lightenHex(accent) }]}>
-                  {hasFuturisticGlyph(mod.id) ? (
-                    <FuturisticModuleGlyph moduleId={mod.id} color={accent} size={48} tone="light" />
-                  ) : (
-                    <Ionicons
-                      name={catalog ? fitnessModuleIonIcon(catalog) : 'sparkles-outline'}
-                      size={30}
-                      color={accent}
-                    />
-                  )}
-                </View>
-              )}
+              {/* One consistent style for every module your clinician sends: icon on a tinted tile. */}
+              <View style={[styles.chipIconWrap, { backgroundColor: lightenHex(accent) }]}>
+                <Ionicons
+                  name={catalog ? fitnessModuleIonIcon(catalog) : 'sparkles-outline'}
+                  size={30}
+                  color={accent}
+                />
+              </View>
               <Text style={styles.chipTitle} numberOfLines={2}>{mod.title}</Text>
             </TouchableOpacity>
           );

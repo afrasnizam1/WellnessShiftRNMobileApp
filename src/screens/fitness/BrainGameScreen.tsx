@@ -263,7 +263,7 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
     return (
       <EndScreen
         title="⚡ Session complete"
-        subtitle={`Average: ${avg}ms · Best: ${best}ms — ${summary.label}`}
+        subtitle={`Average: ${avg}ms · Best: ${best}ms, ${summary.label}`}
         onNewGame={() => start(difficulty)}
       />
     );
@@ -290,10 +290,10 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
       <Text style={styles.reactionEmoji}>{phase === 'go' ? '⚡' : phase === 'ready' ? '⏳' : '👆'}</Text>
       <Text style={styles.reactionLabel}>
         {phase === 'ready'
-          ? `Trial ${trial + 1}/${trialsTarget} — wait for green…`
+          ? `Trial ${trial + 1}/${trialsTarget}, wait for green…`
           : phase === 'go'
             ? 'TAP NOW!'
-            : `${ms}ms — ${feedback.label}`}
+            : `${ms}ms, ${feedback.label}`}
       </Text>
       {phase === 'result' && <Text style={styles.gameStat}>{feedback.tip}</Text>}
       {phase === 'result' && (
@@ -352,7 +352,7 @@ function QuickMath({ onScore }: { onScore: (s: number) => void }) {
     return (
       <EndScreen
         title={`🔢 ${score}/${maxRounds} correct`}
-        subtitle={score >= maxRounds * 0.7 ? 'Strong arithmetic fluency!' : 'Keep practising — try Easy for a warm-up'}
+        subtitle={score >= maxRounds * 0.7 ? 'Strong arithmetic fluency!' : 'Keep practising, try Easy for a warm-up'}
         onNewGame={() => restart()}
       />
     );
@@ -431,7 +431,7 @@ function ColorMatch({ onScore }: { onScore: (s: number) => void }) {
     return (
       <EndScreen
         title={`🎨 ${score}/${maxRounds} correct`}
-        subtitle={score >= maxRounds * 0.75 ? 'Strong inhibition — Stroop mastered!' : 'Focus on ink colour only, ignore the word'}
+        subtitle={score >= maxRounds * 0.75 ? 'Strong inhibition. Stroop mastered!' : 'Focus on ink colour only, ignore the word'}
         onNewGame={() => restart()}
       />
     );
@@ -552,7 +552,7 @@ function WordRecall({ onScore }: { onScore: (s: number) => void }) {
         ✅ {correct} of {words.length} correct
       </Text>
       <Text style={styles.benefitText}>
-        {correct === words.length ? 'Perfect recall — try Hard next!' : 'Tip: link words into a vivid mental story'}
+        {correct === words.length ? 'Perfect recall, try Hard next!' : 'Tip: link words into a vivid mental story'}
       </Text>
       {words.map((w, i) => (
         <View key={`${w}-${i}`} style={styles.resultRow}>
@@ -1343,10 +1343,10 @@ export default function BrainGameScreen() {
       </View>
 
       {!activeGame ? (
-        <ScrollView contentContainerStyle={[styles.gameList, { paddingBottom: bottomPad }]}>
+        <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.gameList, { paddingBottom: bottomPad }]}>
           <Text style={styles.gameListTitle}>Brain training</Text>
           <Text style={styles.gameListSub}>
-            12 games targeting memory, attention, speed, and reasoning — backed by cognitive science
+            12 games targeting memory, attention, speed, and reasoning, backed by cognitive science
           </Text>
           {GAMES.map((g) => (
             <TouchableOpacity key={g.id} style={styles.gameCard} onPress={() => startGame(g.id)}>
@@ -1365,7 +1365,7 @@ export default function BrainGameScreen() {
           ))}
         </ScrollView>
       ) : (
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.gameContainer, { paddingBottom: bottomPad }]}
           keyboardShouldPersistTaps="handled"
         >
@@ -1400,7 +1400,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     ...Shadow.sm,
   },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text, letterSpacing: -0.2 },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text, letterSpacing: -0.2 },
   scoreChip: {
     backgroundColor: Colors.text,
     color: Colors.white,

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES } from '../../theme';
-import { ScreenHeader, AppCard } from '../../components/ui';
+import { ScreenHeader, AppCard, CategoryIcon } from '../../components/ui';
 import { scoreLabel, scoreLabelColor } from '../../components/analytics';
 import { useAppStore } from '../../store';
 import { categoryInsight, getCategoryQuizBreakdown } from '../../utils/quizResultsHelpers';
@@ -38,7 +38,9 @@ export default function QuizResultsDetailScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppCard style={styles.hero}>
-          <Text style={styles.heroIcon}>{meta.icon}</Text>
+          <View style={styles.heroIcon}>
+            <CategoryIcon categoryKey={meta.key as WellnessCategoryKey} size="lg" />
+          </View>
           <Text style={[styles.heroScore, { color: scoreLabelColor(score) }]}>
             {score.toFixed(1)}
           </Text>
@@ -80,7 +82,7 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.base, gap: Spacing.md },
   error: { textAlign: 'center', marginTop: Spacing.xl, color: Colors.textSecondary },
   hero: { alignItems: 'center', paddingVertical: Spacing.xl, gap: Spacing.xs },
-  heroIcon: { fontSize: 40 },
+  heroIcon: { marginBottom: Spacing.xs },
   heroScore: { fontSize: Typography.size['4xl'], fontWeight: '800', letterSpacing: -1 },
   heroStatus: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   heroSub: { fontSize: Typography.size.sm, color: Colors.textSecondary },

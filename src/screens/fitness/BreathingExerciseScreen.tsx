@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.white,
   },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
   },
   whyEyebrow: {
-    fontSize: 11,
+    fontSize: Typography.size.xs,
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   techPattern: { fontSize: Typography.size.xs, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
   detailBlock: { gap: 4, marginTop: Spacing.xs },
   detailLabel: {
-    fontSize: 11,
+    fontSize: Typography.size.xs,
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',

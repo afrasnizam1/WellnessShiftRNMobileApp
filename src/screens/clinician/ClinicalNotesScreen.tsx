@@ -46,7 +46,7 @@ export default function ClinicalNotesScreen() {
           onBack={() => navigation.goBack()}
         />
       </View>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <AppCard style={styles.compose}>
           <TextInput
             style={styles.input}

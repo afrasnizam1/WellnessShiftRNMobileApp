@@ -1,3 +1,4 @@
+import { EXTRA_EXERCISES, EXTRA_WORKOUTS } from './workoutsExtra';
 // src/data/workouts.ts
 export interface Exercise {
   id: string;
@@ -54,7 +55,7 @@ export interface WorkoutProgram {
   isPremium?: boolean;
 }
 
-export const EXERCISES: Exercise[] = [
+const BASE_EXERCISES: Exercise[] = [
   // Bodyweight Strength Exercises
   {
     id: 'push-ups',
@@ -295,7 +296,7 @@ export const EXERCISES: Exercise[] = [
   },
 ];
 
-export const WORKOUTS: Workout[] = [
+const BASE_WORKOUTS: Workout[] = [
   {
     id: 'beginner-full-body',
     name: 'Beginner Full Body',
@@ -388,7 +389,7 @@ export const WORKOUTS: Workout[] = [
   {
     id: 'desk-mobility',
     name: 'Desk Mobility Break',
-    description: 'Relieve neck, hip, and back tension from sitting — perfect between meetings',
+    description: 'Relieve neck, hip, and back tension from sitting, perfect between meetings',
     category: 'flexibility',
     duration: 8,
     difficulty: 'beginner',
@@ -423,6 +424,9 @@ export const WORKOUTS: Workout[] = [
     reviews: 198,
   },
 ];
+
+export const EXERCISES: Exercise[] = [...BASE_EXERCISES, ...EXTRA_EXERCISES];
+export const WORKOUTS: Workout[] = [...BASE_WORKOUTS, ...EXTRA_WORKOUTS];
 
 export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
   {
@@ -459,9 +463,9 @@ export const WORKOUT_CATEGORIES = [
   { id: 'strength', name: 'Strength', icon: 'fitness-outline', color: '#FF6B6B' },
   { id: 'cardio', name: 'Cardio', icon: 'pulse-outline', color: '#FF4444' },
   { id: 'flexibility', name: 'Flexibility', icon: 'expand-outline', color: '#4ECDC4' },
-  { id: 'balance', name: 'Balance', icon: 'accessibility-outline', color: '#946BFA' },
+  { id: 'balance', name: 'Balance', icon: 'accessibility-outline', color: '#A66BBF' },
   { id: 'functional', name: 'Functional', icon: 'body-outline', color: '#34C759' },
-  { id: 'hiit', name: 'HIIT', icon: 'flash-outline', color: '#FF9500' },
+  { id: 'hiit', name: 'HIIT', icon: 'flash-outline', color: '#E8833A' },
   { id: 'yoga', name: 'Yoga', icon: 'flower-outline', color: '#AF52DE' },
   { id: 'pilates', name: 'Pilates', icon: 'ellipse-outline', color: '#5B6CFF' },
 ];

@@ -6,10 +6,11 @@ import {
   Platform, Alert, Modal, ActivityIndicator,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
-import { AppTextField, SegmentedControl } from '../../components/ui';
+import { AppTextField, SegmentedControl, BrandButton } from '../../components/ui';
 import AuthLandingScreen from '../../components/auth/AuthLandingScreen';
 import { firebaseAuth, userService } from '../../services/firebase';
 import { ensurePendingOnboardingApplied } from '../../services/applyPendingOnboarding';
@@ -49,6 +50,7 @@ export default function SignUpScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const savePlan = route.params?.savePlan === true;
+  const insets = useSafeAreaInsets();
   const initialRole: UserRole = route.params?.role === 'clinician' ? 'clinician' : 'patient';
   const skipToForm = savePlan || route.params?.role === 'clinician';
   const { setUser, setWellnessScore, setAuthLoading, setSubscriptionTier, setHasSeenIntro, setClinicianProfileReady } = useAppStore();
@@ -382,7 +384,7 @@ export default function SignUpScreen() {
     return (
       <>
         <AuthLandingScreen
-          primaryLabel="Sign Up with Email"
+          primaryLabel="Continue with email"
           onPrimary={openEmailRolePicker}
           onGoogle={googleConfigured ? handleGoogleSignUp : undefined}
           onApple={handleAppleSignUp}
@@ -392,10 +394,15 @@ export default function SignUpScreen() {
           switchPrompt="Already have an account?"
           switchAction="Log In"
           onSwitch={() => navigation.navigate(Screen.signIn)}
-          googleLabel={googleConfigured ? 'Sign Up with Google' : undefined}
-          appleLabel="Sign Up with Apple"
+          googleLabel={googleConfigured ? 'Continue with Google' : undefined}
+          appleLabel="Continue with Apple"
           socialLoading={socialLoading}
           heroSlides={signUpHeroSlides}
+          secondaryPrompt={{
+            prompt: 'Are you a clinician?',
+            action: 'Create a clinician account',
+            onPress: () => startEmailSignUp('clinician'),
+          }}
         />
         <RolePickerModal
           visible={showRolePicker}
@@ -426,7 +433,7 @@ export default function SignUpScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
         <ScrollView
-          contentContainerStyle={styles.formScroll}
+          contentContainerStyle={[styles.formScroll, { paddingTop: insets.top + 8 }]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           automaticallyAdjustKeyboardInsets
@@ -449,24 +456,69 @@ export default function SignUpScreen() {
           </TouchableOpacity>
 
           <View style={styles.header}>
-            <View style={styles.headerIconCircle}>
-              <Ionicons name="person-add" size={28} color={Colors.white} />
-            </View>
-            <Text style={styles.headerTitle}>{savePlan ? 'Save your plan' : 'Create Account'}</Text>
+            <Text style={styles.headerTitle}>
+              {savePlan ? 'Save your plan' : role === 'clinician' ? 'Create clinician account' : 'Create your account'}
+            </Text>
             <Text style={styles.headerSubtitle}>
               {savePlan
-                ? 'Create a free account to keep your personalised wellness results and recommendations.'
-                : role === 'patient'
-                  ? 'Patient account'
-                  : 'Clinician account'}
+                ? 'Create a free account to keep your results and personalised plan.'
+                : role === 'clinician'
+                  ? 'Set up your portal to support patients between visits.'
+                  : 'A free account keeps your wellness score and plan in sync.'}
             </Text>
           </View>
 
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="document-text" size={18} color={Colors.primary} />
-              <Text style={styles.cardHeaderText}>Personal Information</Text>
+          {savePlan ? (
+            <View style={styles.saveOptions}>
+              {Platform.OS === 'ios' ? (
+                <TouchableOpacity
+                  style={[styles.saveBtn, styles.saveApple, socialLoading != null && styles.saveBtnBusy]}
+                  onPress={() => runAppleSignUp('patient')}
+                  disabled={socialLoading != null || loading}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue with Apple"
+                  testID="save_plan_apple"
+                >
+                  {socialLoading === 'apple' ? (
+                    <ActivityIndicator color={Colors.white} />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-apple" size={20} color={Colors.white} />
+                      <Text style={[styles.saveBtnText, { color: Colors.white }]}>Continue with Apple</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+              {isGoogleSignInConfigured() ? (
+                <TouchableOpacity
+                  style={[styles.saveBtn, styles.saveGoogle, socialLoading != null && styles.saveBtnBusy]}
+                  onPress={() => runGoogleSignUp('patient')}
+                  disabled={socialLoading != null || loading}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue with Google"
+                  testID="save_plan_google"
+                >
+                  {socialLoading === 'google' ? (
+                    <ActivityIndicator color={Colors.text} />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-google" size={18} color="#4285F4" />
+                      <Text style={styles.saveBtnText}>Continue with Google</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+              <View style={styles.orRow}>
+                <View style={styles.orLine} />
+                <Text style={styles.orText}>or save with email</Text>
+                <View style={styles.orLine} />
+              </View>
             </View>
+          ) : null}
+
+          <View style={styles.card}>
             <View style={styles.fieldGap}>
               <AppTextField
                 label="Full name"
@@ -692,29 +744,35 @@ export default function SignUpScreen() {
           )}
           {errors.medical ? <Text style={styles.errorText}>{errors.medical}</Text> : null}
 
-          <TouchableOpacity onPress={handleCreateAccount} disabled={loading} activeOpacity={0.9}>
-            <LinearGradient
-              colors={[Colors.purple, Colors.purpleLight]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={[styles.submitBtn, loading && styles.submitBtnDisabled]}
-            >
-              {loading ? (
-                <ActivityIndicator color={Colors.white} size="small" />
-              ) : (
-                <Text style={styles.submitText}>Create Account</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
+          <BrandButton
+            label={savePlan ? 'Save my plan' : 'Create account'}
+            onPress={handleCreateAccount}
+            loading={loading}
+            style={styles.submitWrap}
+          />
+        </ScrollView>
 
+        {/* Always visible: switch to sign in, and patient / clinician. */}
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <TouchableOpacity
             onPress={() => navigation.navigate(Screen.signIn, { role })}
             style={styles.switchRow}
+            accessibilityRole="button"
           >
             <Text style={styles.switchPrompt}>Already have an account? </Text>
-            <Text style={styles.switchLink}>Sign In</Text>
+            <Text style={styles.switchLink}>Sign in</Text>
           </TouchableOpacity>
-        </ScrollView>
+          {!savePlan ? (
+            <TouchableOpacity
+              onPress={() => setRole(role === 'clinician' ? 'patient' : 'clinician')}
+              style={styles.switchRow}
+              accessibilityRole="button"
+            >
+              <Text style={styles.switchPromptSmall}>{role === 'clinician' ? 'Not a clinician? ' : 'Are you a clinician? '}</Text>
+              <Text style={styles.switchLinkSmall}>{role === 'clinician' ? 'Create a patient account' : 'Create a clinician account'}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </KeyboardAvoidingView>
 
       <AppConsentModal
@@ -776,31 +834,41 @@ function RolePickerModal({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.background },
-  formScroll: { flexGrow: 1, padding: Spacing.xl, paddingBottom: Spacing['2xl'] },
+  saveOptions: { gap: 10, marginBottom: Spacing.md },
+  saveBtn: {
+    height: 52,
+    borderRadius: 26,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  saveApple: { backgroundColor: '#000000' },
+  saveGoogle: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border },
+  saveBtnBusy: { opacity: 0.6 },
+  saveBtnText: { fontSize: 16, fontWeight: '600', color: Colors.text },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: Colors.border },
+  orText: { color: Colors.textSecondary, fontSize: 13 },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  formScroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 24 },
   closeBtn: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surface,
+    backgroundColor: '#F4F5F8',
     alignItems: 'center', justifyContent: 'center',
     alignSelf: 'flex-start',
-    marginBottom: Spacing.md,
+    marginBottom: 14,
   },
-  header: { alignItems: 'center', marginBottom: Spacing.xl },
+  header: { marginBottom: 22, gap: 6 },
   headerIconCircle: {
     width: 70, height: 70, borderRadius: 35,
     backgroundColor: Colors.purple,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: Spacing.md,
   },
-  headerTitle: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.text },
-  headerSubtitle: { fontSize: Typography.size.sm, color: Colors.textSecondary, marginTop: Spacing.xs },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.base,
-    marginBottom: Spacing.md,
-    ...Shadow.sm,
-  },
+  headerTitle: { fontSize: Typography.size['2xl'], fontWeight: '700', color: Colors.text, letterSpacing: -0.8 },
+  headerSubtitle: { fontSize: 15, color: Colors.textSecondary, lineHeight: 21 },
+  card: { marginBottom: 16 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.md },
   cardHeaderText: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
   fieldGap: { gap: Spacing.md },
@@ -878,7 +946,7 @@ const styles = StyleSheet.create({
   errorText: { fontSize: Typography.size.xs, color: Colors.error, marginTop: Spacing.xs },
   disclaimer: {
     flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start',
-    backgroundColor: 'rgba(242, 77, 128, 0.08)', borderRadius: Radius.md, padding: Spacing.md,
+    backgroundColor: 'rgba(245, 99, 137, 0.08)', borderRadius: Radius.md, padding: Spacing.md,
     marginTop: Spacing.md,
   },
   disclaimerText: { flex: 1, fontSize: Typography.size.xs, color: Colors.textSecondary, lineHeight: 18 },
@@ -892,9 +960,21 @@ const styles = StyleSheet.create({
   },
   submitBtnDisabled: { opacity: 0.55 },
   submitText: { color: Colors.white, fontSize: Typography.size.md, fontWeight: '700' },
-  switchRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.xl },
-  switchPrompt: { fontSize: Typography.size.sm, color: Colors.textSecondary },
-  switchLink: { fontSize: Typography.size.sm, color: Colors.purple, fontWeight: '700' },
+  submitWrap: { marginTop: 20 },
+  footer: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E3E5EA',
+    backgroundColor: '#FFFFFF',
+    gap: 10,
+  },
+  switchRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
+  switchPrompt: { fontSize: 15, color: Colors.textSecondary },
+  switchLink: { fontSize: 15, color: Colors.primary, fontWeight: '700' },
+  switchPromptSmall: { fontSize: 13.5, color: Colors.textSecondary },
+  switchLinkSmall: { fontSize: 13.5, color: Colors.primary, fontWeight: '700' },
 });
 
 const modalStyles = StyleSheet.create({

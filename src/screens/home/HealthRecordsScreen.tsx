@@ -87,7 +87,7 @@ export default function HealthRecordsScreen() {
           onBack={() => navigation.goBack()}
         />
       </View>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <AppCard style={styles.card}>
           <Text style={styles.help}>
             Upload lab results, GP letters, prescriptions, and imaging. Mark records to share with
@@ -108,7 +108,7 @@ export default function HealthRecordsScreen() {
         <AppCard style={styles.card}>
           <TextInput
             style={styles.input}
-            placeholder="Title (e.g. Blood panel — Mar 2026)"
+            placeholder="Title (e.g. Blood panel. Mar 2026)"
             placeholderTextColor={Colors.textTertiary}
             value={title}
             onChangeText={setTitle}

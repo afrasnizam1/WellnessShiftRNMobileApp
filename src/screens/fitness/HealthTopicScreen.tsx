@@ -21,6 +21,8 @@ import AppScreen from '../../components/common/AppScreen';
 import { navigateToFitnessModule } from '../../utils/fitnessModuleRouter';
 import FlexibilityCheck from '../../components/fitness/FlexibilityCheck';
 import type { IoniconName } from '../../theme/icons';
+import ExerciseDemo from '../../components/fitness/ExerciseDemo';
+import { demoPoseForCard } from '../../data/exercisePoses';
 
 const HERO_HEIGHT = 220;
 const DEFAULT_HERO_IMAGE =
@@ -161,6 +163,14 @@ export default function HealthTopicScreen() {
                     <View style={styles.infoCardText}>
                       <Text style={styles.cardTitle}>{card.title}</Text>
                       <Text style={styles.cardBody}>{card.body}</Text>
+                      {(() => {
+                        const pose = demoPoseForCard(card.title, card.body);
+                        return pose ? (
+                          <View style={{ marginTop: 10, alignItems: 'flex-start' }}>
+                            <ExerciseDemo pose={pose} name={pose.label} size={120} color={accentColor} compact />
+                          </View>
+                        ) : null;
+                      })()}
                     </View>
                   </AppCard>
                 ))}
@@ -335,7 +345,7 @@ const styles = StyleSheet.create({
   },
   infoCardText: { flex: 1, gap: 4 },
   cardTitle: {
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

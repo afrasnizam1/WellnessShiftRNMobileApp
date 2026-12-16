@@ -48,17 +48,31 @@ export async function sendPushToUser(
   const token = await getFcmToken(uid, role);
   if (token) {
     try {
-      await messaging.send({ ...messageBase, token });
+      const id = await messaging.send({ ...messageBase, token });
+      console.log(`Push delivered to FCM for ${uid} (direct token)`, id);
       return;
-    } catch (err) {
-      console.warn(`Direct FCM send failed for ${uid}, falling back to topic:`, err);
+    } catch (err: any) {
+      const code = err?.errorInfo?.code ?? err?.code ?? 'unknown';
+      // A bad Apple push key fails for every device, so the topic fallback below would
+      // fail too (silently: topic sends report success even with no delivery).
+      if (code === 'messaging/third-party-auth-error') {
+        console.error(
+          `PUSH NOT DELIVERED for ${uid}: Apple rejected the APNs credential. ` +
+            'Upload a valid APNs Auth Key (.p8) in Firebase > Project settings > Cloud Messaging.',
+        );
+        return;
+      }
+      console.warn(`Direct FCM send failed for ${uid} (${code}), falling back to topic`, err);
     }
+  } else {
+    console.warn(`No FCM token saved for ${uid}; sending to topic only`);
   }
 
-  await messaging.send({
+  const id = await messaging.send({
     ...messageBase,
     topic: topicForUser(uid, role),
   });
+  console.log(`Push sent to topic ${topicForUser(uid, role)} (topic sends do not confirm delivery)`, id);
 }
 
 export function truncate(text: string, max = 120): string {

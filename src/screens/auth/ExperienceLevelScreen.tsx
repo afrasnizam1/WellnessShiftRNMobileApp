@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, borderWidth: 1.5, borderColor: Colors.borderLight },
   cardSelected: { borderColor: Colors.primary, backgroundColor: Colors.primaryBg },
   cardBody: { flex: 1, gap: 4 },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardSub: { fontSize: Typography.size.sm, color: Colors.textSecondary },
   footer: { padding: Spacing.base, paddingBottom: Spacing.xl, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.borderLight },
 });

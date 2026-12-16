@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { searchFitnessModules } from '../../data/fitnessSearch';
 import {
   View, Text, StyleSheet, ScrollView, TextInput,
 } from 'react-native';
@@ -42,14 +43,8 @@ export default function ClinicianFitnessLibraryScreen() {
       : FITNESS_MODULES;
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (m) =>
-          m.title.toLowerCase().includes(q) ||
-          m.subtitle.toLowerCase().includes(q) ||
-          m.id.toLowerCase().includes(q) ||
-          (m.exploreTags ?? []).some((t) => t.toLowerCase().includes(q))
-      );
+      const allowed = new Set(list.map((m) => m.id));
+      list = searchFitnessModules(searchQuery).map((r) => r.module).filter((m) => allowed.has(m.id));
     }
     return list;
   }, [selectedCategory, searchQuery]);
@@ -70,7 +65,7 @@ export default function ClinicianFitnessLibraryScreen() {
     <AppScreen mesh={false} backgroundColor={ClinicianTheme.canvas} style={styles.safe}>
       <ScreenHeader title="Module Library" onBack={() => navigation.goBack()} />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppCard style={styles.hero}>
           <View style={styles.heroTop}>
             <View style={styles.heroIconWrap}>
@@ -83,7 +78,7 @@ export default function ClinicianFitnessLibraryScreen() {
           </View>
           <Text style={styles.heroTitle}>Same catalog as patients</Text>
           <Text style={styles.heroSub}>
-            Preview every Fitness Hub module before recommending — including High Protein Meals, anatomy, trackers, and guides.
+            Preview every Fitness Hub module before recommending, including High Protein Meals, anatomy, trackers, and guides.
           </Text>
         </AppCard>
 

@@ -42,14 +42,14 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
       id: 'welcome',
       title: 'Welcome to Wellness Shift',
       description:
-        'Your personal hub for daily wellness — track how you feel, follow a plan, train, and get AI guidance tailored to your goals.',
+        'Your personal hub for daily wellness, track how you feel, follow a plan, train, and get AI guidance tailored to your goals.',
       icon: 'sparkles',
       color: Colors.brand,
       well: [...Gradients.brand],
     },
     {
       id: 'home',
-      title: 'Home — your wellness hub',
+      title: 'Home, your wellness hub',
       description:
         'See your wellness score, daily motivation, and progress signals. Start daily check-ins and open today’s plan from here.',
       icon: 'home',
@@ -65,10 +65,10 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
       description:
         focus === 'fitness'
           ? 'Log how you feel each day, then follow your daily plan. Based on your goals, Fitness Hub is a great next stop after this.'
-          : 'Log today’s mood in one tap — it personalises your plan and Wellness Coach guidance. Your daily plan lives on Home too.',
+          : 'Log today’s mood in one tap, it personalises your plan and Wellness Coach guidance. Your daily plan lives on Home too.',
       icon: focus === 'fitness' ? 'barbell' : 'flame',
       color: focus === 'fitness' ? Colors.fitness : Colors.warning,
-      well: focus === 'fitness' ? ['#389EFA', '#007AFF'] : ['#FF9500', '#FFB340'],
+      well: focus === 'fitness' ? ['#8B42A3', '#8B42A3'] : ['#E8833A', '#FFB340'],
       tabHint: focus === 'fitness' ? 'Tab · Fitness' : 'Home · Check-in',
       destination: focus === 'fitness' ? 'fitness' : 'dailyCheckIn',
       actionTitle: focus === 'fitness' ? 'Open Fitness' : 'Do check-in',
@@ -80,7 +80,7 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
         'Guided modules, workouts, and brain training live in the Fitness tab. Pick a session that matches your energy today.',
       icon: 'barbell',
       color: Colors.fitness,
-      well: ['#389EFA', '#5BB8FF'],
+      well: ['#8B42A3', '#5BB8FF'],
       tabHint: 'Bottom tab · Fitness',
       destination: 'fitness',
       actionTitle: 'Open Fitness',
@@ -89,10 +89,10 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
       id: 'foods',
       title: 'Foods & nutrition',
       description:
-        'Learn nutrition basics, browse high-protein meals, and see which foods support organ health — practical guides you can use every day.',
+        'Learn nutrition basics, browse high-protein meals, and see which foods support organ health, practical guides you can use every day.',
       icon: 'nutrition',
       color: Colors.nutrition,
-      well: ['#2EDBBD', '#34C759'],
+      well: ['#A66BBF', '#34C759'],
       tabHint: 'Fitness · Nutrition',
       destination: 'foods',
       actionTitle: 'Explore foods',
@@ -116,7 +116,7 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
         'Track trends over time, revisit wellness assessments, and export a year summary when you’re on a paid plan.',
       icon: 'stats-chart',
       color: Colors.physical,
-      well: ['#389EFA', '#2EDBBD'],
+      well: ['#8B42A3', '#A66BBF'],
       tabHint: 'Bottom tab · Analytics',
       destination: 'analytics',
       actionTitle: 'Open Analytics',
@@ -128,19 +128,19 @@ function buildTourSteps(primaryGoal?: string | null): TourStep[] {
         `Connect with a doctor, clinician, neurosurgeon, physiotherapist, or physical therapist. ${CLINICIAN_CONNECT_SHORT}`,
       icon: 'medkit',
       color: Colors.brand,
-      well: ['#F24D80', '#FF8561'],
+      well: ['#F56389', '#E8833A'],
       tabHint: 'My Care · Connect',
       destination: 'clinician',
       actionTitle: 'Connect clinician',
     },
     {
       id: 'more',
-      title: 'More — settings & account',
+      title: 'More, settings & account',
       description:
         'Manage your profile, subscription, privacy, connected health data, and reopen this guide anytime.',
       icon: 'grid',
       color: Colors.mental,
-      well: ['#946BFA', '#B794F6'],
+      well: ['#A66BBF', '#B794F6'],
       tabHint: 'Bottom tab · More',
       destination: 'more',
       actionTitle: 'Open More',
@@ -277,7 +277,7 @@ export default function InAppGuideModal({ visible, primaryGoal, onAction, onDism
                 </TouchableOpacity>
               ) : null}
               <BrandButton
-                label={isLast ? "Got it — let's go" : 'Next'}
+                label={isLast ? "Got it, let's go" : 'Next'}
                 onPress={goNext}
                 style={styles.nextBtn}
               />
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   navTitle: {
-    fontSize: Typography.size.xl,
-    fontWeight: '800',
+    fontSize: Typography.size.md,
+    fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.4,
   },

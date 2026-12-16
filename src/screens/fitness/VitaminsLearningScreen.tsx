@@ -88,7 +88,7 @@ export default function VitaminsLearningScreen() {
         ))}
 
         <Text style={styles.disclaimer}>
-          Educational content only — not medical advice. Consult a GP or pharmacist before starting supplements.
+          Educational content only, not medical advice. Consult a GP or pharmacist before starting supplements.
         </Text>
       </ScrollView>
     </AppScreen>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   backText: { fontSize: 32, color: Colors.primary, fontWeight: '300', marginTop: -4 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   hero: { height: 180, borderRadius: Radius.lg, overflow: 'hidden', justifyContent: 'flex-end', padding: Spacing.base },
   heroImage: { borderRadius: Radius.lg },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   vitaminHint: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginTop: 2 },
   chevron: { fontSize: 24, color: Colors.textTertiary },
   sectionCard: { gap: Spacing.sm },
-  sectionTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   sectionBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
   vitaminHero: { borderRadius: Radius.lg, padding: Spacing.lg, alignItems: 'center', gap: Spacing.xs },
   vitaminHeroIcon: { fontSize: 48 },

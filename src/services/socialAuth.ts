@@ -27,7 +27,7 @@ export async function signInWithApple(): Promise<void> {
   });
 
   if (!appleAuthRequestResponse.identityToken) {
-    throw new Error('Apple Sign In failed — no identity token');
+    throw new Error('Apple Sign In failed, no identity token');
   }
 
   const { identityToken, nonce } = appleAuthRequestResponse;
@@ -45,7 +45,7 @@ export async function signInWithGoogle(): Promise<void> {
   const { idToken } = await GoogleSignin.signIn();
 
   if (!idToken) {
-    throw new Error('Google Sign In failed — no ID token');
+    throw new Error('Google Sign In failed, no ID token');
   }
 
   const googleCredential = auth.GoogleAuthProvider.credential(idToken);

@@ -525,7 +525,7 @@ function HubStep({
   onFitnessHub: () => void;
 }) {
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.hubHero}>
         <View style={styles.hubIconWrap}>
           <Ionicons name="barbell" size={36} color={ClinicianTheme.accent} />
@@ -533,7 +533,7 @@ function HubStep({
         <Text style={styles.hubTitle}>Create Care Plan</Text>
         {patientName ? <Text style={styles.hubFor}>for {patientName}</Text> : null}
         <Text style={styles.hubSub}>
-          Select Fitness Hub modules for your patient — the same ones they see in the app
+          Select Fitness Hub modules for your patient, the same ones they see in the app
         </Text>
       </View>
 
@@ -621,7 +621,7 @@ function TemplatesStep({
   };
 
   return (
-    <ScrollView
+    <ScrollView automaticallyAdjustKeyboardInsets
       style={styles.flex}
       contentContainerStyle={[
         styles.content,
@@ -793,7 +793,7 @@ function EditStep({
   onSave: () => void;
 }) {
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {patientName ? <Text style={styles.label}>For {patientName}</Text> : (
         <Text style={[styles.label, { color: Colors.error }]}>Select a patient above before sending</Text>
       )}
@@ -890,7 +890,7 @@ function TemplatePreview({
           <Text style={styles.closeLink}>Close</Text>
         </TouchableOpacity>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.previewHero}>
           <View style={[styles.previewIcon, { backgroundColor: color + '22' }]}>
             <Ionicons name={template.icon as any} size={40} color={color} />
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },
@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
   },
   patientSelectorLabel: {
     fontSize: Typography.size.xs,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.4,

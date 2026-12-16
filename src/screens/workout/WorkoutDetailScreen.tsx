@@ -1,5 +1,7 @@
 // src/screens/workout/WorkoutDetailScreen.tsx
 import React, { useState } from 'react';
+import ExerciseDemo from '../../components/fitness/ExerciseDemo';
+import { poseFor } from '../../data/exercisePoses';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert,
 } from 'react-native';
@@ -39,7 +41,7 @@ export default function WorkoutDetailScreen() {
       case 'strength': return '#FF6B6B';
       case 'cardio': return '#FF4444';
       case 'flexibility': return '#4ECDC4';
-      case 'balance': return '#946BFA';
+      case 'balance': return '#A66BBF';
       default: return Colors.textSecondary;
     }
   };
@@ -58,6 +60,14 @@ export default function WorkoutDetailScreen() {
         <View style={styles.exerciseInfo}>
           <Text style={styles.exerciseName}>{exercise.details?.name}</Text>
           <Text style={styles.exerciseDescription}>{exercise.details?.description}</Text>
+          {(() => {
+            const pose = poseFor(exercise.details?.name, exercise.details?.description);
+            return pose ? (
+              <View style={{ alignItems: 'center', marginVertical: 10 }}>
+                <ExerciseDemo pose={pose} name={exercise.details?.name} size={140} />
+              </View>
+            ) : null;
+          })()}
         </View>
         <View style={styles.exerciseMeta}>
           <Text style={styles.exerciseSets}>
@@ -147,10 +157,6 @@ export default function WorkoutDetailScreen() {
             <View style={styles.statItem}>
               <Ionicons name="list-outline" size={20} color={Colors.textTertiary} />
               <Text style={styles.statValue}>{workout.exercises.length} exercises</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Ionicons name="star" size={20} color={Colors.warning} />
-              <Text style={styles.statValue}>{workout.rating}</Text>
             </View>
           </View>
         </AppCard>

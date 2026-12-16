@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md },
 
   hero: {
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   severityTagText: { fontSize: Typography.size.xs, fontWeight: '600' },
 
   card: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, gap: Spacing.sm, ...Shadow.sm },
-  cardTitle: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
+  cardTitle: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
   cardBody: { fontSize: Typography.size.base, color: Colors.text, lineHeight: 24 },
   cardSummary: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22, fontStyle: 'italic' },
   bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },

@@ -12,6 +12,7 @@ import {
   purchaseErrorListener,
   finishTransaction,
   isUserCancelledError,
+  isEligibleForIntroOfferIOS,
   type ProductSubscription,
   type Purchase,
 } from 'react-native-iap';
@@ -141,6 +142,49 @@ function androidOffersForSku(productId: string): { sku: string; offerToken: stri
 }
 
 let storeProducts: ProductSubscription[] = [];
+
+/** Length of a free trial, in days, from an ISO 8601 period like P7D / P1W / P1M. */
+function isoPeriodDays(period: string): number {
+  const m = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/.exec(period ?? '');
+  if (!m) return 0;
+  return (+(m[1] ?? 0)) * 365 + (+(m[2] ?? 0)) * 30 + (+(m[3] ?? 0)) * 7 + (+(m[4] ?? 0));
+}
+
+/**
+ * Free-trial length (days) the store offers for a product, or 0. Trials are App Store
+ * introductory offers / Play free-trial phases set up in the store consoles (see
+ * docs/STORE_SUBSCRIPTIONS.md) — the app only reads them, so the price sheet always agrees.
+ */
+function trialDaysForProduct(productId: string): number {
+  const product = storeProducts.find((p) => productSku(p) === productId) as any;
+  if (!product) return 0;
+  if (product.platform === 'ios') {
+    if (product.introductoryPricePaymentModeIOS !== 'free-trial') return 0;
+    const n = parseInt(product.introductoryPriceNumberOfPeriodsIOS ?? '1', 10) || 1;
+    const unit = product.introductoryPriceSubscriptionPeriodIOS;
+    const per = unit === 'day' ? 1 : unit === 'week' ? 7 : unit === 'month' ? 30 : unit === 'year' ? 365 : 0;
+    return n * per;
+  }
+  for (const offer of product.subscriptionOfferDetailsAndroid ?? []) {
+    for (const phase of offer?.pricingPhases?.pricingPhaseList ?? []) {
+      if (String(phase.priceAmountMicros) === '0') return isoPeriodDays(phase.billingPeriod);
+    }
+  }
+  return 0;
+}
+
+/** iOS: whether this Apple ID can still get the intro offer (one trial per subscription group). */
+async function canStartTrial(productId: string): Promise<boolean> {
+  if (trialDaysForProduct(productId) <= 0) return false;
+  if (Platform.OS !== 'ios') return true;
+  const group = (storeProducts.find((p) => productSku(p) === productId) as any)?.subscriptionGroupIdIOS;
+  if (!group) return true;
+  try {
+    return await isEligibleForIntroOfferIOS(group);
+  } catch {
+    return true;
+  }
+}
 
 export const iapService = {
   /**
@@ -304,6 +348,8 @@ export const iapService = {
   getProductId,
   productSku,
   productPriceAmount,
+  trialDaysForProduct,
+  canStartTrial,
 
   billingLegalText: Platform.select({
     ios: 'Subscriptions renew automatically. Cancel anytime in Settings → Apple ID → Subscriptions. Payment charged to your Apple ID.',
@@ -320,11 +366,19 @@ export const PREMIUM_FEATURES: Record<string, SubscriptionTier[]> = {
   brainGamesUnlimited: ['growth', 'pro'],
   meditationUnlimited: ['growth', 'pro'],
   calculatorsFull: ['growth', 'pro'],
-  clinicianIntegration: ['pro'],
   wellnessExport: ['growth', 'pro'],
 };
 
+/** True for accounts that always get the top plan (appConfig.maxPlanEmails). */
+export function isMaxPlanAccount(email?: string | null): boolean {
+  const e = (email ?? '').trim().toLowerCase();
+  return !!e && appConfig.maxPlanEmails.includes(e);
+}
+
 export function getEffectiveTier(storeTier: SubscriptionTier): SubscriptionTier {
+  if (isMaxPlanAccount(useAppStore.getState().user?.email)) {
+    return 'pro';
+  }
   if (appConfig.enableDevSubscriptionBypass) {
     return appConfig.devSubscriptionTier;
   }
@@ -345,7 +399,7 @@ export const canAccessFeature = (
   return required.includes(effectiveTier);
 };
 
-/** True when the user has Growth/Pro (or an active complimentary preview). */
+/** True when the user has Plus/Premium (or an active complimentary preview). */
 export function hasPremiumAccess(tier: SubscriptionTier): boolean {
   return getEffectiveTier(tier) !== 'free';
 };

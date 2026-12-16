@@ -403,14 +403,14 @@ export default function QuizScreen() {
           <View style={styles.deeperBanner}>
             <Text style={styles.deeperBannerTitle}>More accurate score & biological age</Text>
             <Text style={styles.deeperBannerBody}>
-              These 10 extra questions are added to your first 10 — they don’t replace them.
+              These 10 extra questions are added to your first 10, they don’t replace them.
               Finish this set if you want a more accurate wellness score and biological age.
             </Text>
           </View>
         ) : null}
 
         <View style={[styles.catPill, { backgroundColor: (cat?.color ?? Colors.primary) + '18' }]}>
-          <Text style={styles.catPillIcon}>{cat?.icon}</Text>
+          {cat ? <Ionicons name={cat.ionIcon} size={16} color={cat.color} /> : null}
           <Text style={[styles.catPillText, { color: cat?.color }]}>{cat?.label}</Text>
         </View>
 

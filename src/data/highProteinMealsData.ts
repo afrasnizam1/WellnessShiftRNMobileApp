@@ -358,7 +358,7 @@ export const HIGH_PROTEIN_MEALS: HighProteinMeal[] = [
     minutes: 5,
     tags: ['Meal prep', 'Vegetarian'],
     imageUrl: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=800&q=85&auto=format&fit=crop',
-    why: 'Prep the night before — oats plus protein powder make a grab-and-go breakfast.',
+    why: 'Prep the night before, oats plus protein powder make a grab-and-go breakfast.',
     ingredients: ['50g oats', '1 scoop protein powder', '150ml milk', '1 tbsp chia', 'Berries', 'Peanut butter drizzle'],
     steps: [
       'Mix oats, protein, milk, and chia in a jar.',
@@ -636,7 +636,7 @@ export const HIGH_PROTEIN_MEALS: HighProteinMeal[] = [
     minutes: 30,
     tags: ['Meal prep', 'Vegetarian'],
     imageUrl: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=800&q=85&auto=format&fit=crop',
-    why: 'Bake once, snack all week — each muffin still contributes real protein.',
+    why: 'Bake once, snack all week, each muffin still contributes real protein.',
     ingredients: ['2 bananas', '2 eggs', '1 scoop protein', '60g oats', 'Baking powder', 'Cinnamon'],
     steps: [
       'Mash bananas; mix with eggs, protein, oats, baking powder, and cinnamon.',

@@ -42,7 +42,7 @@ export default function ScanCustomPlanScreen() {
           onBack={() => navigation.goBack()}
         />
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <AppCard style={styles.card}>
           <Text style={styles.help}>
             Your clinician can share a plan ID or QR code. Paste the plan ID below to import it into My Care.

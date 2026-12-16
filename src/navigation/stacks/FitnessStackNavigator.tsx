@@ -23,11 +23,13 @@ import MealPlannerScreen from '../../screens/fitness/MealPlannerScreen';
 import HighProteinMealsScreen from '../../screens/fitness/HighProteinMealsScreen';
 import ActivityDashboardScreen from '../../screens/home/ActivityDashboardScreen';
 import StepsDetailScreen from '../../screens/home/StepsDetailScreen';
-import PremiumShopScreen from '../../screens/fitness/PremiumShopScreen';
 import OrganHealthNutritionScreen from '../../screens/fitness/OrganHealthNutritionScreen';
 import FoodScanScreen from '../../screens/home/FoodScanScreen';
 import BodyMetricsScreen from '../../screens/home/BodyMetricsScreen';
 import HealthRecordsScreen from '../../screens/home/HealthRecordsScreen';
+import WorkoutHubScreen from '../../screens/workout/WorkoutHubScreen';
+import WorkoutDetailScreen from '../../screens/workout/WorkoutDetailScreen';
+import WorkoutTrackerScreen from '../../screens/workout/WorkoutTrackerScreen';
 import { Screen } from '../screenNames';
 import { carePlanReturnListeners } from '../carePlanReturn';
 
@@ -36,7 +38,7 @@ const Stack = createNativeStackNavigator<FitnessStackParamList>();
 export default function FitnessStackNavigator() {
   return (
     <Stack.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }}
       screenListeners={carePlanReturnListeners}
     >
       <Stack.Screen name={Screen.fitnessHub} component={FitnessHubScreen} />
@@ -59,11 +61,13 @@ export default function FitnessStackNavigator() {
       <Stack.Screen name={Screen.mealPlanner} component={MealPlannerScreen} />
       <Stack.Screen name={Screen.highProteinMeals} component={HighProteinMealsScreen} />
       <Stack.Screen name={Screen.foodScan} component={FoodScanScreen} />
+      <Stack.Screen name={Screen.workoutHub} component={WorkoutHubScreen} />
+      <Stack.Screen name={Screen.workoutDetail} component={WorkoutDetailScreen} />
+      <Stack.Screen name={Screen.workoutTracker} component={WorkoutTrackerScreen} />
       <Stack.Screen name={Screen.bodyMetrics} component={BodyMetricsScreen} />
       <Stack.Screen name={Screen.healthRecords} component={HealthRecordsScreen} />
       <Stack.Screen name={Screen.activityDashboard} component={ActivityDashboardScreen} />
       <Stack.Screen name={Screen.stepsDetail} component={StepsDetailScreen} />
-      <Stack.Screen name={Screen.premiumShop} component={PremiumShopScreen} />
       <Stack.Screen name={Screen.organHealthNutrition} component={OrganHealthNutritionScreen} />
     </Stack.Navigator>
   );

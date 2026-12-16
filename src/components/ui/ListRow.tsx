@@ -156,20 +156,20 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   title: {
     flex: 1,
-    fontSize: Typography.size.base,
-    fontWeight: '600',
+    fontSize: Typography.size.md,
+    fontWeight: '500',
     color: Colors.text,
-    letterSpacing: -0.2,
+    letterSpacing: -0.1,
   },
   titleDestructive: {
     color: Colors.error,
     fontWeight: '700',
   },
   subtitle: {
-    fontSize: Typography.size.sm,
+    fontSize: Typography.size.base - 1,
     color: Colors.textSecondary,
     marginTop: 2,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   badge: {
     paddingHorizontal: 8,

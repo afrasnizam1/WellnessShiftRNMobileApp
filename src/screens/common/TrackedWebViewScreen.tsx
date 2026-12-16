@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

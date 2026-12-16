@@ -233,7 +233,9 @@ export default function HealthKitPermissionScreen() {
         Alert.alert(
           `${platformName} unavailable`,
           Platform.OS === 'ios'
-            ? 'Apple Health is not available on this device. On a simulator, open the Health app once, then try again.'
+            ? __DEV__
+              ? 'Apple Health is not available on this device. On a simulator, open the Health app once, then try again.'
+              : "We couldn't reach Apple Health. Check that the Health app is installed, then try again. If it keeps happening, contact support@wellnessshift.co.uk."
             : 'Install or update Health Connect from the Play Store, then try again.',
           Platform.OS === 'android'
             ? [
@@ -331,7 +333,7 @@ export default function HealthKitPermissionScreen() {
           <View style={styles.privacyRow}>
             <Ionicons name="lock-closed-outline" size={14} color={Colors.textTertiary} />
             <Text style={styles.privacyText}>
-              Read-only access. Your data stays private — we never sell or share it.
+              Read-only access. Your data stays private, we never sell or share it.
             </Text>
           </View>
         </View>

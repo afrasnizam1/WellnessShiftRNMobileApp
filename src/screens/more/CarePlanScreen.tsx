@@ -149,7 +149,7 @@ export default function CarePlanScreen() {
     return (
       <AppScreen mesh={false} style={styles.safe}>
         <ScreenHeader title="My Care Plan" onBack={backFromCarePlan} />
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🩺</Text>
             <Text style={styles.emptyTitle}>No clinician connected</Text>
@@ -224,7 +224,7 @@ export default function CarePlanScreen() {
     <AppScreen mesh={false} style={styles.safe}>
       <ScreenHeader title="My Care Plan" onBack={backFromCarePlan} />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppCard>
           <Text style={styles.fromLabel}>From {carePlan?.clinicianName ?? clinicianRecommendations?.clinicianName}</Text>
           <Text style={styles.planTitle}>{carePlan?.title ?? 'Your care plan'}</Text>
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     padding: Spacing.base, gap: Spacing.sm, ...Shadow.md,
     borderLeftWidth: 4, borderLeftColor: Colors.primary,
   },
-  requestTitle: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
+  requestTitle: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '700', textTransform: 'uppercase' },
   requestName: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   requestSub: { fontSize: Typography.size.sm, color: Colors.textSecondary },
   requestActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },

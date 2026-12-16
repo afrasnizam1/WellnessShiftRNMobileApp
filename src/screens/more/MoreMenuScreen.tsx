@@ -1,14 +1,16 @@
 // src/screens/more/MoreMenuScreen.tsx
+import { getEffectiveTier } from '../../services/iap';
 import React, { useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
 import {
-  View, Text, StyleSheet, Alert, Platform, Linking, Pressable,
+  View, Text, StyleSheet, Alert, Platform, Linking, Pressable, Modal,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Shadow, type IoniconName, tabBarScrollPadding } from '../../theme';
 import { AppCard, ListRow, ScreenLayout, AnimatedPressable } from '../../components/ui';
 import ClinicianInfoCard from '../../components/care/ClinicianInfoCard';
+import { SurfaceToneContext } from '../../theme/surfaceTone';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../store';
 import { signOutCurrentUser } from '../../services/authSession';
@@ -16,6 +18,9 @@ import { clinicianService } from '../../services/clinicianService';
 import { messageService } from '../../services/firebase';
 import { onboardingStorage } from '../../services/onboardingStorage';
 import { appConfig } from '../../config/appConfig';
+import OnboardingFilm from '../../components/onboarding/OnboardingFilm';
+
+const PLAN_NAMES = { free: 'Free', growth: 'Plus', pro: 'Premium' } as const;
 
 type IconName = IoniconName;
 
@@ -52,6 +57,7 @@ export default function MoreMenuScreen() {
       hasUnseenCarePlan: s.hasUnseenCarePlan,
     })),
   );
+  const planTier = getEffectiveTier(subscriptionTier);
   const [pendingCount, setPendingCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [dayOneDone, setDayOneDone] = useState(true);
@@ -170,6 +176,7 @@ export default function MoreMenuScreen() {
   };
 
   const [signingOut, setSigningOut] = useState(false);
+  const [showFilm, setShowFilm] = useState(false);
 
   const handleSignOut = () => {
     if (signingOut) return;
@@ -199,7 +206,7 @@ export default function MoreMenuScreen() {
     ? [
         {
           icon: 'clipboard-outline',
-          iconGradient: ['#8C59BF', '#946BFA'],
+          iconGradient: ['#8B42A3', '#A66BBF'],
           label: 'My Care Plan',
           sublabel: hasUnseenCarePlan
             ? 'New care plan from your clinician'
@@ -209,7 +216,7 @@ export default function MoreMenuScreen() {
         },
         {
           icon: 'chatbubbles-outline',
-          iconGradient: ['#F24D80', '#FF6699'],
+          iconGradient: ['#F56389', '#F78AA6'],
           label: Screen.messages,
           sublabel: unreadMessages > 0
             ? `${unreadMessages} unread message${unreadMessages > 1 ? 's' : ''}`
@@ -230,7 +237,7 @@ export default function MoreMenuScreen() {
     : [
         {
           icon: 'link-outline',
-          iconGradient: ['#007AFF', '#389EFA'],
+          iconGradient: ['#8B42A3', '#8B42A3'],
           label: 'Work with a clinician',
           sublabel: pendingCount > 0
             ? `${pendingCount} connection request${pendingCount > 1 ? 's' : ''} waiting`
@@ -241,7 +248,7 @@ export default function MoreMenuScreen() {
         },
         {
           icon: 'medkit-outline',
-          iconGradient: ['#8C59BF', '#946BFA'],
+          iconGradient: ['#8B42A3', '#A66BBF'],
           label: 'My Care Hub',
           sublabel: 'Care plans, messages & clinician connect',
           screen: Screen.myCare,
@@ -249,7 +256,7 @@ export default function MoreMenuScreen() {
         },
         {
           icon: 'clipboard-outline',
-          iconGradient: ['#8C59BF', '#946BFA'],
+          iconGradient: ['#8B42A3', '#A66BBF'],
           label: 'My Care Plan',
           sublabel: hasUnseenCarePlan
             ? 'New care plan from your clinician'
@@ -259,7 +266,7 @@ export default function MoreMenuScreen() {
         },
         {
           icon: 'chatbubbles-outline',
-          iconGradient: ['#F24D80', '#FF6699'],
+          iconGradient: ['#F56389', '#F78AA6'],
           label: Screen.messages,
           sublabel: unreadMessages > 0
             ? `${unreadMessages} unread message${unreadMessages > 1 ? 's' : ''}`
@@ -270,7 +277,7 @@ export default function MoreMenuScreen() {
         },
         {
           icon: 'qr-code-outline',
-          iconGradient: ['#389EFA', '#007AFF'],
+          iconGradient: ['#8B42A3', '#8B42A3'],
           label: 'Import care plan',
           sublabel: 'Enter a plan code from your clinician',
           screen: Screen.scanCustomPlan,
@@ -308,36 +315,17 @@ export default function MoreMenuScreen() {
     {
       title: 'Programs & Tracking',
       rows: [
-        { icon: 'play-circle-outline', iconGradient: ['#2EDBBD', '#389EFA'], label: 'My Programs', sublabel: 'Track your active wellness programs', screen: Screen.programs },
-        { icon: 'flag-outline', iconGradient: ['#007AFF', '#389EFA'], label: 'Goals', sublabel: 'Set and track wellness goals', screen: Screen.goals },
-        { icon: 'checkbox-outline', iconGradient: ['#34C759', '#2EDBBD'], label: 'Habit Tracker', sublabel: 'Build streaks with daily habits', screen: Screen.habitTracking },
-        { icon: 'people-outline', iconGradient: ['#FF8561', '#FF9500'], label: 'Social Hub', sublabel: 'Friends, buddy board and challenges', screen: Screen.socialHub },
-        ...(appConfig.enableSocialFeed
-          ? [{ icon: 'chatbubbles-outline' as IconName, iconGradient: ['#946BFA', '#7A57F5'] as [string, string], label: 'Social Feed', sublabel: 'Community updates and challenges', screen: Screen.socialFeed }]
-          : []),
-        ...(appConfig.enableCommunityLeaderboard
-          ? [{ icon: 'podium-outline' as IconName, iconGradient: ['#34C759', '#2EDBBD'] as [string, string], label: 'Community Progress', sublabel: 'Collective wellness achievements', screen: Screen.leaderboard }]
-          : []),
+        { icon: 'play-circle-outline', iconGradient: ['#A66BBF', '#8B42A3'], label: 'My Programs', sublabel: 'Track your active wellness programs', screen: Screen.programs },
+        { icon: 'flag-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Goals', sublabel: 'Set and track wellness goals', screen: Screen.goals },
+        { icon: 'checkbox-outline', iconGradient: ['#34C759', '#A66BBF'], label: 'Habit Tracker', sublabel: 'Build streaks with daily habits', screen: Screen.habitTracking },
         { icon: 'medical-outline', iconGradient: ['#FF4444', '#FF6B6B'], label: 'Health Conditions', sublabel: 'Comprehensive condition information', screen: Screen.conditionHub },
-        { icon: 'fitness-outline', iconGradient: ['#34C759', '#2EDBBD'], label: 'Workouts', sublabel: 'Exercise programs and movement tracking', screen: Screen.workoutHub },
-        { icon: 'trophy-outline', iconGradient: ['#FF8561', '#FF9500'], label: Screen.achievements, sublabel: 'Your milestones and rewards', screen: Screen.achievements },
       ],
     },
     {
       title: 'Content & Resources',
       rows: [
-        { icon: 'library-outline', iconGradient: ['#2C3E50', '#546E7A'], label: 'Content Library', sublabel: 'Articles, guides & programs', screen: Screen.contentLibrary },
-        { icon: 'newspaper-outline', iconGradient: ['#8C59BF', '#946BFA'], label: 'Wellness Blog', sublabel: 'Articles and expert tips', screen: Screen.blog },
-        ...(appConfig.enableCommunityForum
-          ? [{ icon: 'chatbox-ellipses-outline' as IconName, iconGradient: ['#2EDBBD', '#34C759'] as [string, string], label: 'Community Forum', sublabel: 'Discuss wellness with others', screen: Screen.forum }]
-          : []),
-        ...(appConfig.enableCoachingBookings
-          ? [{ icon: 'people-outline' as IconName, iconGradient: ['#946BFA', '#7A57F5'] as [string, string], label: 'Coaching & Consultations', sublabel: 'Book 1-on-1 sessions with certified coaches', screen: Screen.coaching }]
-          : []),
-        ...(appConfig.enableNewsletterSignup
-          ? [{ icon: 'newspaper-outline' as IconName, iconGradient: ['#389EFA', '#007AFF'] as [string, string], label: Screen.newsletter, sublabel: 'Weekly tips, recipes & wellness content', screen: Screen.newsletter }]
-          : []),
-        { icon: 'globe-outline', iconGradient: ['#2EDBBD', '#34C759'], label: 'Wellness Shift website', sublabel: 'wellnesshift.co.uk', action: openWebsite },
+        { icon: 'newspaper-outline', iconGradient: ['#8B42A3', '#A66BBF'], label: 'Wellness Blog', sublabel: 'Articles and expert tips', screen: Screen.blog },
+        { icon: 'globe-outline', iconGradient: ['#A66BBF', '#34C759'], label: 'Wellness Shift website', sublabel: 'wellnesshift.co.uk', action: openWebsite },
       ],
     },
     ...(showFemaleHealth ? [{
@@ -345,14 +333,14 @@ export default function MoreMenuScreen() {
       rows: [
         {
           icon: 'woman-outline' as IconName,
-          iconGradient: ['#F24D80', '#EC407A'] as [string, string],
+          iconGradient: ['#F56389', '#EC407A'] as [string, string],
           label: 'For women',
           sublabel: 'Cycle, periods, symptoms & learning',
           screen: Screen.womensHealth,
         },
         {
           icon: 'calendar-outline' as IconName,
-          iconGradient: ['#EC407A', '#F24D80'] as [string, string],
+          iconGradient: ['#EC407A', '#F56389'] as [string, string],
           label: 'Cycle & period tracker',
           sublabel: 'Log start, flow, and how you feel',
           screen: Screen.menstrualCycle,
@@ -362,17 +350,17 @@ export default function MoreMenuScreen() {
     {
       title: 'Settings',
       rows: [
-        { icon: 'notifications-outline', iconGradient: ['#FF9500', '#FF8561'], label: Screen.notifications, screen: Screen.notifications },
-        { icon: 'person-outline', iconGradient: ['#389EFA', '#007AFF'], label: 'Edit Profile', screen: Screen.profile },
+        { icon: 'notifications-outline', iconGradient: ['#E8833A', '#E8833A'], label: Screen.notifications, screen: Screen.notifications },
+        { icon: 'person-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Edit Profile', screen: Screen.profile },
         {
           icon: 'diamond-outline',
-          iconGradient: subscriptionTier !== 'free' ? ['#007AFF', '#0055CC'] : ['#8C59BF', '#946BFA'],
+          iconGradient: planTier !== 'free' ? ['#8B42A3', '#6E2F85'] : ['#8B42A3', '#A66BBF'],
           label: 'Subscription & Billing',
-          sublabel: subscriptionTier === 'free'
-            ? 'Free plan — upgrade for more'
-            : `${subscriptionTier.charAt(0).toUpperCase() + subscriptionTier.slice(1)} plan`,
+          sublabel: planTier === 'free'
+            ? 'Free plan, upgrade for more'
+            : `${PLAN_NAMES[planTier]} plan`,
           screen: Screen.subscription,
-          badge: subscriptionTier !== 'free' ? subscriptionTier.toUpperCase() : undefined,
+          badge: planTier !== 'free' ? PLAN_NAMES[planTier].toUpperCase() : undefined,
           badgeColor: Colors.primary,
         },
       ],
@@ -381,8 +369,15 @@ export default function MoreMenuScreen() {
       title: 'Getting started',
       rows: [
         {
+          icon: 'film-outline' as IconName,
+          iconGradient: ['#8B42A3', '#8B42A3'] as [string, string],
+          label: 'Welcome film',
+          sublabel: 'Watch the Wellness Shift intro',
+          action: () => setShowFilm(true),
+        },
+        {
           icon: 'map-outline' as IconName,
-          iconGradient: ['#389EFA', '#007AFF'] as [string, string],
+          iconGradient: ['#8B42A3', '#8B42A3'] as [string, string],
           label: 'Quick Start guide',
           sublabel: 'Reopen the in-app tour',
           action: async () => {
@@ -392,7 +387,7 @@ export default function MoreMenuScreen() {
         },
         ...(!dayOneDone ? [{
           icon: 'checkbox-outline' as IconName,
-          iconGradient: ['#946BFA', '#7A57F5'] as [string, string],
+          iconGradient: ['#A66BBF', '#7A57F5'] as [string, string],
           label: 'Quick start checklist',
           sublabel: 'Your first-day guide',
           action: () => navigation.navigate(Screen.tabHome, { screen: Screen.homeDashboard }),
@@ -404,7 +399,7 @@ export default function MoreMenuScreen() {
       rows: [
         {
           icon: 'document-text-outline',
-          iconGradient: ['#389EFA', '#007AFF'],
+          iconGradient: ['#8B42A3', '#8B42A3'],
           label: 'Wellness summary (PDF)',
           sublabel: 'Download your progress report',
           action: () => navigation.navigate(Screen.tabAnalytics, { screen: Screen.wellnessExport }),
@@ -414,14 +409,14 @@ export default function MoreMenuScreen() {
     {
       title: 'Help & Legal',
       rows: [
-        { icon: 'help-circle-outline', iconGradient: ['#389EFA', '#007AFF'], label: 'Help & FAQ', screen: Screen.help },
-        { icon: 'mail-outline', iconGradient: ['#2EDBBD', '#34C759'], label: 'Contact Support', sublabel: appConfig.supportEmail, action: () => openUrl(`mailto:${appConfig.supportEmail}`) },
-        { icon: 'globe-outline', iconGradient: ['#389EFA', '#007AFF'], label: 'Support centre', sublabel: 'wellnesshift.co.uk/support', action: openSupportCentre },
-        { icon: 'lock-closed-outline', iconGradient: ['#8C59BF', '#994DB3'], label: 'Privacy Policy', screen: Screen.privacyPolicy },
-        { icon: 'document-text-outline', iconGradient: ['#FF8561', '#FF9500'], label: 'Terms of Service', screen: Screen.termsOfService },
-        { icon: 'hardware-chip-outline', iconGradient: ['#F24D80', '#FF6699'], label: 'Wellness Coach disclosure', screen: Screen.aiDisclosure },
-        { icon: 'shield-checkmark-outline', iconGradient: ['#007AFF', '#389EFA'], label: 'Your Data Rights (GDPR)', screen: Screen.dataRights },
-        { icon: 'heart-outline', iconGradient: ['#FF6961', '#F24D80'], label: Platform.OS === 'android' ? 'Health Connect Disclosure' : 'HealthKit Disclosure', screen: Screen.healthDataDisclosure },
+        { icon: 'help-circle-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Help & FAQ', screen: Screen.help },
+        { icon: 'mail-outline', iconGradient: ['#A66BBF', '#34C759'], label: 'Contact Support', sublabel: appConfig.supportEmail, action: () => openUrl(`mailto:${appConfig.supportEmail}`) },
+        { icon: 'globe-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Support centre', sublabel: 'wellnesshift.co.uk/support', action: openSupportCentre },
+        { icon: 'lock-closed-outline', iconGradient: ['#8B42A3', '#6E2F85'], label: 'Privacy Policy', screen: Screen.privacyPolicy },
+        { icon: 'document-text-outline', iconGradient: ['#E8833A', '#E8833A'], label: 'Terms of Service', screen: Screen.termsOfService },
+        { icon: 'hardware-chip-outline', iconGradient: ['#F56389', '#F78AA6'], label: 'Wellness Coach disclosure', screen: Screen.aiDisclosure },
+        { icon: 'shield-checkmark-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Your Data Rights (GDPR)', screen: Screen.dataRights },
+        { icon: 'heart-outline', iconGradient: ['#FF6961', '#F56389'], label: Platform.OS === 'android' ? 'Health Connect Disclosure' : 'HealthKit Disclosure', screen: Screen.healthDataDisclosure },
       ],
     },
     {
@@ -470,7 +465,9 @@ export default function MoreMenuScreen() {
           <Text style={[styles.sectionTitle, { paddingBottom: 0, paddingHorizontal: 0 }]}>My Care</Text>
           {hasUnseenCarePlan ? <View style={[styles.sectionDot, { marginBottom: 0 }]} /> : null}
         </View>
-        <AppCard padded={false} style={styles.sectionCard}>
+        {/* Connected to a clinician: My Care stands out on a dark purple card. */}
+        <SurfaceToneContext.Provider value={isClinicianConnected ? 'dark' : null}>
+        <AppCard padded={false} style={isClinicianConnected ? StyleSheet.flatten([styles.sectionCard, styles.myCareCard]) : styles.sectionCard}>
           {isClinicianConnected && (
             <>
               <ClinicianInfoCard
@@ -486,6 +483,7 @@ export default function MoreMenuScreen() {
           )}
           {renderMenuRows(myCareRows)}
         </AppCard>
+        </SurfaceToneContext.Provider>
       </View>
 
       {SECTIONS.map((section) => (
@@ -516,11 +514,16 @@ export default function MoreMenuScreen() {
       </View>
 
       <Text style={styles.version}>Wellness Shift v1.0.0 • UK</Text>
+
+      <Modal visible={showFilm} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setShowFilm(false)}>
+        {showFilm ? <OnboardingFilm onDone={() => setShowFilm(false)} doneLabel="Done" /> : null}
+      </Modal>
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
+  myCareCard: { backgroundColor: '#2E1240', borderColor: '#2E1240' },
   content: { paddingBottom: tabBarScrollPadding },
   profileWrap: { paddingHorizontal: Spacing.base, marginBottom: Spacing.md },
   profileCard: {
@@ -571,7 +574,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: Typography.size.xs,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.purple,
     textTransform: 'uppercase',
     letterSpacing: 1,

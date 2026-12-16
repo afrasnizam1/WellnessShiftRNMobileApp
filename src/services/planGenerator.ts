@@ -21,16 +21,16 @@ interface PlanQuickAction {
 
 function whyThisMatters(category: WellnessCategoryKey): string {
   const map: Record<WellnessCategoryKey, string> = {
-    sleep: 'Sleep restores memory, hormones, and immune function — tonight\'s habits shape tomorrow\'s energy and mood.',
-    stress: 'Brief calming practices lower cortisol and sharpen focus — small daily resets prevent burnout accumulation.',
-    fitness: 'Movement today protects muscle, heart health, and mental clarity — even 10 minutes counts toward your weekly target.',
+    sleep: 'Sleep restores memory, hormones, and immune function, tonight\'s habits shape tomorrow\'s energy and mood.',
+    stress: 'Brief calming practices lower cortisol and sharpen focus, small daily resets prevent burnout accumulation.',
+    fitness: 'Movement today protects muscle, heart health, and mental clarity, even 10 minutes counts toward your weekly target.',
     nutrition: 'What you eat in the next few hours affects blood sugar, concentration, and recovery from yesterday\'s effort.',
-    mindfulness: 'Mindful attention rewires stress reactivity over time — this session trains the mental muscle of presence.',
+    mindfulness: 'Mindful attention rewires stress reactivity over time, this session trains the mental muscle of presence.',
     mental: 'Checking in with your emotional state early helps you respond rather than react throughout the day.',
-    physical: 'Your body\'s signals today — energy, pain, vitality — guide smarter choices for long-term health.',
-    social: 'Connection is as vital as exercise for longevity — reaching out strengthens resilience and belonging.',
-    workLife: 'Clear boundaries protect recovery time — without them, stress from work bleeds into sleep and relationships.',
-    environment: 'Your surroundings shape stress and recovery — a brief outdoor or nature break resets attention and mood.',
+    physical: 'Your body\'s signals today, energy, pain, vitality, guide smarter choices for long-term health.',
+    social: 'Connection is as vital as exercise for longevity, reaching out strengthens resilience and belonging.',
+    workLife: 'Clear boundaries protect recovery time, without them, stress from work bleeds into sleep and relationships.',
+    environment: 'Your surroundings shape stress and recovery, a brief outdoor or nature break resets attention and mood.',
   };
   return map[category];
 }
@@ -41,7 +41,7 @@ function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
       return {
         title: 'Box breathing reset',
         subtitle: '4-minute nervous system calm',
-        description: 'Open Breathing Exercises and complete one box-breathing cycle. Inhale 4s, hold 4s, exhale 4s, hold 4s — repeat 4 times. Notice shoulder tension release.',
+        description: 'Open Breathing Exercises and complete one box-breathing cycle. Inhale 4s, hold 4s, exhale 4s, hold 4s, repeat 4 times. Notice shoulder tension release.',
         durationMinutes: 5,
         linkedModule: 'Breathing Exercises',
         scoreBoost: 0.3,
@@ -59,7 +59,7 @@ function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
       return {
         title: 'Movement snack',
         subtitle: '10 minutes of intentional activity',
-        description: 'Brisk walk, bodyweight squats, or the Workout Library circuit — raise heart rate slightly and finish with 60s of stretching.',
+        description: 'Brisk walk, bodyweight squats, or the Workout Library circuit, raise heart rate slightly and finish with 60s of stretching.',
         durationMinutes: 10,
         linkedModule: 'Fitness Hub',
         scoreBoost: 0.3,
@@ -77,7 +77,7 @@ function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
       return {
         title: 'Guided mindfulness sit',
         subtitle: 'Train attention for 5 minutes',
-        description: 'Open Meditation Timer, choose Breath Focus, and sit for 5 minutes. Count breaths 1–10; restart when distracted — each return is the practice.',
+        description: 'Open Meditation Timer, choose Breath Focus, and sit for 5 minutes. Count breaths 1–10; restart when distracted, each return is the practice.',
         durationMinutes: 5,
         linkedModule: 'Meditation Timer',
         scoreBoost: 0.4,
@@ -86,7 +86,7 @@ function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
       return {
         title: 'Mood & stress check-in',
         subtitle: 'Name it to tame it',
-        description: 'Complete Daily Check-In — rate mood, energy, and stress. Naming emotions reduces amygdala reactivity and guides your evening choices.',
+        description: 'Complete Daily Check-In, rate mood, energy, and stress. Naming emotions reduces amygdala reactivity and guides your evening choices.',
         durationMinutes: 3,
         linkedModule: 'Daily Check-In',
         scoreBoost: 0.3,
@@ -104,7 +104,7 @@ function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
       return {
         title: 'Meaningful connection',
         subtitle: 'One message, one conversation',
-        description: 'Send a voice note or message to someone you value. Quality connection beats quantity — even 2 minutes of genuine check-in counts.',
+        description: 'Send a voice note or message to someone you value. Quality connection beats quantity, even 2 minutes of genuine check-in counts.',
         durationMinutes: 5,
         scoreBoost: 0.3,
       };

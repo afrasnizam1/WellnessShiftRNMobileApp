@@ -13,12 +13,12 @@ const SECTIONS = [
   },
   {
     title: 'What raises risk',
-    body: 'Tobacco smoking causes most lung cancers. Risk also rises with second-hand smoke, radon gas in some homes, asbestos and certain workplace dusts, outdoor air pollution, previous chest radiotherapy, and a strong family history. Age matters too — it is more common later in life.',
+    body: 'Tobacco smoking causes most lung cancers. Risk also rises with second-hand smoke, radon gas in some homes, asbestos and certain workplace dusts, outdoor air pollution, previous chest radiotherapy, and a strong family history. Age matters too, it is more common later in life.',
   },
   {
     title: 'Prevention that actually helps',
     points: [
-      'Do not start smoking. If you smoke, stopping is the single most effective step — risk starts to fall after you quit, and a GP or local stop-smoking service can help.',
+      'Do not start smoking. If you smoke, stopping is the single most effective step, risk starts to fall after you quit, and a GP or local stop-smoking service can help.',
       'Avoid other people’s smoke at home and in the car.',
       'At work, use the protective kit you are given around dust, fumes, and asbestos. Do not disturb old asbestos yourself.',
       'If you are offered a radon test for your home, take it. Ventilation and simple building fixes can lower high levels.',
@@ -32,7 +32,7 @@ const SECTIONS = [
   },
   {
     title: 'Checks and screening',
-    body: 'There is no universal lung scan for everyone. In parts of the UK, the NHS invites some people aged about 55–74 who smoke or used to smoke for a lung health check. If you get an invite, it is worth attending. If you are worried and have not been invited, ask your GP what is appropriate for you — do not buy a private scan because an app suggested it.',
+    body: 'There is no universal lung scan for everyone. In parts of the UK, the NHS invites some people aged about 55–74 who smoke or used to smoke for a lung health check. If you get an invite, it is worth attending. If you are worried and have not been invited, ask your GP what is appropriate for you, do not buy a private scan because an app suggested it.',
   },
 ];
 
@@ -90,7 +90,7 @@ export default function LungHealthScreen() {
         ))}
 
         <Text style={styles.disclaimer}>
-          Education only — not a diagnosis, screening result, or personal medical advice. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111 or speak to your GP.
+          Education only, not a diagnosis, screening result, or personal medical advice. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111 or speak to your GP.
         </Text>
       </ScrollView>
     </AppScreen>

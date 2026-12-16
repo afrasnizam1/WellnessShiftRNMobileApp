@@ -35,7 +35,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Understanding Macronutrients',
     category: 'Nutrition',
     imageUrl: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800',
-    excerpt: 'Protein, carbs, and fats — what they do and how to balance them for your goals.',
+    excerpt: 'Protein, carbs, and fats, what they do and how to balance them for your goals.',
     date: '12 Mar 2024',
     readTime: '6 min read',
     author: 'James Chen',
@@ -50,7 +50,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: '8 Mar 2024',
     readTime: '5 min read',
     author: 'Dr. Emma Lewis',
-    body: 'Box breathing (4-4-4-4) and extended exhale breathing reduce heart rate and cortisol within minutes.\n\nTry 4 seconds in, 4 hold, 6 out — repeat for 2 minutes before stressful meetings or at bedtime.',
+    body: 'Box breathing (4-4-4-4) and extended exhale breathing reduce heart rate and cortisol within minutes.\n\nTry 4 seconds in, 4 hold, 6 out, repeat for 2 minutes before stressful meetings or at bedtime.',
   },
   {
     id: 'sleep-recovery',

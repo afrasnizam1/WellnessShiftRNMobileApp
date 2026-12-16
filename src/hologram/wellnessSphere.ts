@@ -12,9 +12,26 @@
  *
  * Bridge
  *   RN → web:  window.wsSphere.update({ pcts?, colors?, sel?, paused?, active? })
+ *              window.wsSphere.fill(index, label?) — that segment fills to 100%, its dots lift off and
+ *              spell the score (label, e.g. "4.0"), then fly back as the segment settles to its score
+ *              update({ scoreLabel }) — a tap in the middle spells the overall score from every segment
  *   web → RN:  { type: 'ready' } | { type: 'pick', index } | { type: 'error', message }
  */
 import * as THREE from 'three';
+
+/** Visual style. 'aura' is the shipped look; the others are kept for comparison builds. */
+declare const __LOOK__: string;
+const LOOKS: Record<string, { dim: number; cage: number; aura: number; ring: number; size: number; dust: number }> = {
+  current: { dim: 0, cage: 1, aura: 0, ring: 0, size: 1, dust: 1 },
+  glow: { dim: 0.7, cage: 0.2, aura: 0.8, ring: 0, size: 1.3, dust: 0.6 },
+  aura: { dim: 0.8, cage: 0, aura: 2.6, ring: 0, size: 1.6, dust: 0.3 },
+  ring: { dim: 0.6, cage: 0, aura: 0.6, ring: 1, size: 1.3, dust: 0.5 },
+};
+const LOOK = LOOKS[typeof __LOOK__ === 'string' ? __LOOK__ : 'aura'] ?? LOOKS.aura;
+
+/** One idle-loop fact: e.g. { icon: 'heart', label: '88', color: '#FF4D8D' }. */
+export type SphereFact = { label: string; icon?: SphereIcon; color?: string; /** Live heart rate: the core beats at this pace. */ bpm?: number };
+export type SphereIcon = 'heart' | 'steps' | 'moon' | 'flame' | 'drop' | 'bolt' | 'star' | 'target' | 'pin';
 
 type SphereState = {
   pcts: number[];
@@ -22,13 +39,21 @@ type SphereState = {
   sel: number;
   paused: boolean;
   active: boolean;
+  /** The Pulse: today's progress 0–1. Drives the core's glow and beat. */
+  pulse: number;
+  /** Overall wellness score as shown in the app (e.g. "5.3"). A tap in the middle spells it in dots. */
+  scoreLabel?: string;
+  /** Facts from the person's data the idle loop shows in dots: an icon + a short value. */
+  facts?: SphereFact[];
+  /** Live reading (e.g. heart rate during exercise). While set, the dots show only this, refreshed each cycle. */
+  live?: SphereFact | null;
 };
 
 declare global {
   interface Window {
     ReactNativeWebView?: { postMessage: (msg: string) => void };
     __WS_SPHERE_INIT__?: Partial<SphereState>;
-    wsSphere?: { update: (patch: Partial<SphereState>) => void };
+    wsSphere?: { update: (patch: Partial<SphereState>) => void; replay: () => void; fill: (index: number, label?: string) => void; burst: () => void; explode: () => void };
   }
 }
 
@@ -43,7 +68,7 @@ const post = (msg: Record<string, unknown>) => {
 /* ---------- Shaders (verbatim from the website) ---------- */
 const ORB_VS = [
   'attribute float aSector; attribute float aLat; attribute float aPhase;',
-  'uniform float uPct[8]; uniform vec3 uCol[8]; uniform float uSel; uniform float uTime; uniform float uFill; uniform float uPR;',
+  'uniform float uPct[8]; uniform vec3 uCol[8]; uniform float uSel; uniform float uTime; uniform float uFill; uniform float uPR; uniform float uDim; uniform float uSize; uniform float uGlobe; uniform float uClear; uniform vec2 uClearR;',
   'varying vec3 vC; varying float vA;',
   'void main(){',
   ' float pct = 0.0; vec3 col = vec3(1.0);',
@@ -58,14 +83,17 @@ const ORB_VS = [
   ' vec4 mv = modelViewMatrix * vec4(p, 1.0);',
   ' gl_Position = projectionMatrix * mv;',
   ' float sz = mix(0.85, 1.2 + isSel * 0.28, filled) * (1.0 + edge * 0.4);',
-  ' gl_PointSize = uPR * sz * (4.6 / -mv.z);',
+  ' gl_PointSize = uPR * sz * uSize * (4.6 / -mv.z);',
   ' vec3 lit = clamp(col * mix(1.0, 1.12, isSel), 0.0, 1.0);',
-  ' vec3 base = mix(vec3(0.05, 0.06, 0.09), lit, filled);',
+  ' vec3 base = mix(mix(vec3(0.05, 0.06, 0.09), lit, uDim), lit, filled);',
   ' base = mix(base, vec3(1.0), edge * 0.28);',
   ' vC = base;',
   ' vec3 nv = normalize(normalMatrix * position);',
   ' float facing = 0.48 + 0.52 * smoothstep(-0.2, 0.6, nv.z);',
-  ' vA = mix(0.4, 0.88, filled) * (0.94 + 0.06 * sin(uTime * 3.0 + aPhase * 40.0)) * facing;',
+  ' vA = mix(0.4 + uDim * 0.3, 0.88, filled) * (0.94 + 0.06 * sin(uTime * 3.0 + aPhase * 40.0)) * facing * uGlobe;',
+  // A soft clear area around a number or fact: dots near the text on screen fade right out.
+  ' vec2 q = (gl_Position.xy / gl_Position.w) / max(uClearR, vec2(0.001));',
+  ' vA *= mix(1.0, smoothstep(0.8, 1.3, length(q)), uClear);',
   '}',
 ].join('\n');
 const ORB_FS = [
@@ -120,6 +148,22 @@ const NEU_PFS = [
   ' gl_FragColor = vec4(shot * (1.2 + vF * 0.35), core * (0.72 + vF * 0.45)); }',
 ].join('\n');
 
+/* Score dots: lift off the tapped segment (aStart) and form the number (position). */
+const NUM_VS = [
+  'attribute vec3 aStart; attribute float aDelay; attribute vec3 aCol; uniform float uP; uniform float uPR;',
+  'varying float vK; varying vec3 vCol;',
+  'void main(){ float k = smoothstep(aDelay, aDelay + 0.62, uP); vK = k; vCol = aCol;',
+  ' vec3 p = mix(aStart, position, k); p.z += sin(k * 3.14159) * 0.45;',
+  ' vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;',
+  ' gl_PointSize = uPR * mix(1.6, 2.7, k) * (4.6 / -mv.z); }',
+].join('\n');
+const NUM_FS = [
+  'uniform float uA; varying float vK; varying vec3 vCol;',
+  'void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard;',
+  ' float core = 1.0 - smoothstep(0.0, 0.5, d);',
+  ' gl_FragColor = vec4(mix(vCol, vec3(1.0), 0.25 + vK * 0.2) * (0.9 + core * 0.5), core * uA * (0.55 + vK * 0.45)); }',
+].join('\n');
+
 /** Same seeded RNG as the website so the globe looks identical. */
 function rngOf(seed: number) {
   let s = seed;
@@ -131,6 +175,8 @@ function rngOf(seed: number) {
 
 /** One segment per home wellness category (the first eight), in WELLNESS_CATEGORIES order. */
 const SECTORS = 8;
+/** Core glow: faint before anything is logged today, full once today's plan is done. */
+const pulseGain = (p: number) => 0.18 + 1.25 * p;
 /** Fallback only. The app sends the daily-ring colours. */
 const SPHERE_COLORS = [
   '#FF4D8D',
@@ -160,6 +206,10 @@ const state: SphereState = {
   sel: init.sel ?? 0,
   paused: !!init.paused,
   active: init.active !== false,
+  pulse: clamp01(init.pulse ?? 0),
+  scoreLabel: typeof init.scoreLabel === 'string' ? init.scoreLabel : '',
+  facts: Array.isArray(init.facts) ? init.facts : [],
+  live: init.live ?? null,
 };
 
 function start() {
@@ -172,7 +222,8 @@ function start() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-  camera.position.set(0, 0.12, 4.35);
+  // A little closer than before so the globe fills its (shorter) slot on Home.
+  camera.position.set(0, 0.12, 3.85);
   camera.lookAt(0, 0, 0);
   const time = { value: 0 };
   const root = new THREE.Group();
@@ -221,6 +272,11 @@ function start() {
       uTime: time,
       uFill: { value: 0 },
       uPR: { value: pr },
+      uDim: { value: LOOK.dim },
+      uSize: { value: LOOK.size },
+      uGlobe: { value: 1 },
+      uClear: { value: 0 },
+      uClearR: { value: new THREE.Vector2(0.3, 0.15) },
     },
     vertexShader: ORB_VS,
     fragmentShader: ORB_FS,
@@ -234,7 +290,7 @@ function start() {
   const coreCol = cols[Math.max(0, state.sel)].clone();
   const coreMat = (pow: number, gain: number) =>
     new THREE.ShaderMaterial({
-      uniforms: { uCol: { value: coreCol }, uTime: time, uPow: { value: pow }, uGain: { value: gain } },
+      uniforms: { uCol: { value: coreCol }, uTime: time, uPow: { value: pow }, uGain: { value: gain * pulseGain(state.pulse) } },
       vertexShader: CORE_VS,
       fragmentShader: CORE_FS,
       transparent: true,
@@ -242,8 +298,12 @@ function start() {
       blending: THREE.AdditiveBlending,
     });
   const coreGroup = new THREE.Group();
-  coreGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 48), coreMat(2.4, 1.15)));
-  coreGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 48, 32), coreMat(0.7, 1.4)));
+  const coreMats = [
+    { mat: coreMat(2.4, 1.15), gain: 1.15 },
+    { mat: coreMat(0.7, 1.4), gain: 1.4 },
+  ];
+  coreGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 48), coreMats[0].mat));
+  coreGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 48, 32), coreMats[1].mat));
 
   // Neural sparks inside the core.
   const nrng = rngOf(4711);
@@ -332,7 +392,7 @@ function start() {
   const wireMat = new THREE.LineBasicMaterial({
     color: 0xc5d2ff,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.78 * LOOK.cage,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -340,13 +400,28 @@ function start() {
   const wireMat2 = new THREE.LineBasicMaterial({
     color: 0x9aafef,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.42 * LOOK.cage,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const ico2 = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.9, 2)), wireMat2);
-  coreGroup.add(ico);
-  coreGroup.add(ico2);
+  if (LOOK.cage > 0) {
+    coreGroup.add(ico);
+    coreGroup.add(ico2);
+  }
+  // Aura: a soft rim of light just outside the globe, tinted by the focused category.
+  if (LOOK.aura > 0) {
+    const auraMat = new THREE.ShaderMaterial({
+      uniforms: { uCol: { value: coreCol }, uTime: time, uPow: { value: LOOK.aura > 2 ? 2.2 : 4.5 }, uGain: { value: 0.45 * LOOK.aura } },
+      vertexShader: CORE_VS,
+      fragmentShader: CORE_FS,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+    });
+    root.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), auraMat));
+  }
   root.add(coreGroup);
 
   // Data arcs travelling between segments.
@@ -403,7 +478,7 @@ function start() {
 
   // Dust halo.
   const dpos: number[] = [];
-  for (let d = 0; d < 900; d++) {
+  for (let d = 0; d < Math.round(900 * LOOK.dust); d++) {
     const u = rng() * 2 - 1;
     const t2 = rng() * Math.PI * 2;
     const rad = d < 420 ? 1.55 + rng() * 0.55 : 2.6 + rng() * 3.4;
@@ -425,6 +500,375 @@ function start() {
     }),
   );
   root.add(dust);
+
+  // Wellness ring: eight coloured arcs orbiting the globe, each lit to its category's score.
+  let refreshRing = () => {};
+  let ringSpin: THREE.Object3D | null = null;
+  if (LOOK.ring > 0) {
+    const RS = 90;
+    const rp: number[] = [];
+    const rc = new Float32Array(SECTORS * RS * 2 * 3);
+    for (let s = 0; s < SECTORS; s++) {
+      for (let k = 0; k < RS; k++) {
+        const a0 = s * seg + 0.06 + ((seg - 0.12) * k) / RS;
+        const a1 = s * seg + 0.06 + ((seg - 0.12) * (k + 1)) / RS;
+        rp.push(Math.cos(a0) * 1.16, 0, Math.sin(a0) * 1.16, Math.cos(a1) * 1.16, 0, Math.sin(a1) * 1.16);
+      }
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+    const rcol = new THREE.BufferAttribute(rc, 3);
+    rg.setAttribute('color', rcol);
+    refreshRing = () => {
+      for (let s = 0; s < SECTORS; s++) {
+        for (let k = 0; k < RS; k++) {
+          const lit = k / RS < cur[s] ? 1 : 0.16;
+          for (let v = 0; v < 2; v++) {
+            const o = ((s * RS + k) * 2 + v) * 3;
+            rc[o] = cols[s].r * lit;
+            rc[o + 1] = cols[s].g * lit;
+            rc[o + 2] = cols[s].b * lit;
+          }
+        }
+      }
+      rcol.needsUpdate = true;
+    };
+    refreshRing();
+    const ringObj = new THREE.Points(
+      rg,
+      new THREE.PointsMaterial({ vertexColors: true, size: 2.2 * pr, sizeAttenuation: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    const tilt = new THREE.Group();
+    tilt.rotation.x = 0.3;
+    tilt.rotation.z = -0.12;
+    tilt.add(ringObj);
+    root.add(tilt);
+    ringSpin = ringObj;
+  }
+
+  // Score dots: built per tap from the label's glyphs, drawn in world space facing the camera.
+  const NUM_MAX = 1100;
+  const numStart = new Float32Array(NUM_MAX * 3);
+  const numEnd = new Float32Array(NUM_MAX * 3);
+  const numDelay = new Float32Array(NUM_MAX);
+  const numCol = new Float32Array(NUM_MAX * 3);
+  const numGeo = new THREE.BufferGeometry();
+  numGeo.setAttribute('position', new THREE.BufferAttribute(numEnd, 3));
+  numGeo.setAttribute('aStart', new THREE.BufferAttribute(numStart, 3));
+  numGeo.setAttribute('aDelay', new THREE.BufferAttribute(numDelay, 1));
+  numGeo.setAttribute('aCol', new THREE.BufferAttribute(numCol, 3));
+  numGeo.setDrawRange(0, 0);
+  const numMat = new THREE.ShaderMaterial({
+    uniforms: { uP: { value: 0 }, uPR: { value: pr }, uA: { value: 0 } },
+    vertexShader: NUM_VS,
+    fragmentShader: NUM_FS,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const numPts = new THREE.Points(numGeo, numMat);
+  numPts.frustumCulled = false;
+  numPts.renderOrder = 10;
+  scene.add(numPts);
+
+  // Shooting stars: every so often a burst of streaks flies out from the middle of the globe.
+  const STAR_MAX = 26;
+  const starPos = new Float32Array(STAR_MAX * 2 * 3);
+  const starCol = new Float32Array(STAR_MAX * 2 * 3);
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  const starMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const starLines = new THREE.LineSegments(starGeo, starMat);
+  starLines.frustumCulled = false;
+  starLines.renderOrder = 9;
+  // Not added: on the app's see-through canvas, faded line ends render as black streaks.
+  // The dotted trails below carry real transparency instead.
+  // Each star is a trail of TRAIL glowing dots, brightest at the head.
+  const TRAIL = 9;
+  const headPos = new Float32Array(STAR_MAX * TRAIL * 3);
+  // RGBA per dot: the alpha fades the trail out (black would show on the see-through canvas).
+  const headCol = new Float32Array(STAR_MAX * TRAIL * 4);
+  const headGeo = new THREE.BufferGeometry();
+  headGeo.setAttribute('position', new THREE.BufferAttribute(headPos, 3));
+  headGeo.setAttribute('color', new THREE.BufferAttribute(headCol, 4));
+  const headPts = new THREE.Points(
+    headGeo,
+    new THREE.PointsMaterial({
+      size: 0.075,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  headPts.frustumCulled = false;
+  headPts.renderOrder = 9;
+  scene.add(headPts);
+  const STAR_COLORS = ['#FFFFFF', '#FFE7A3', '#F78AA6', '#A78BFA', '#7FD8FF'].map((c) => new THREE.Color(c));
+  type Star = { dir: THREE.Vector3; born: number; life: number; reach: number; col: THREE.Color };
+  const stars: (Star | null)[] = new Array(STAR_MAX).fill(null);
+  let nextBurstAt = 6 + Math.random() * 6;
+  const burstStars = (t: number, big = false) => {
+    const count = big ? STAR_MAX : 10 + Math.floor(Math.random() * 10);
+    for (let k = 0, i = 0; k < count && i < STAR_MAX; i++) {
+      if (stars[i] && t - stars[i]!.born < stars[i]!.life) continue;
+      const u = Math.random() * 2 - 1;
+      const th = Math.random() * Math.PI * 2;
+      const rr = Math.sqrt(1 - u * u);
+      stars[i] = {
+        dir: new THREE.Vector3(Math.cos(th) * rr, u * 0.8, Math.sin(th) * rr * 0.6 + 0.4).normalize(),
+        born: t + Math.random() * (big ? 0.15 : 0.35),
+        life: big ? 1.1 + Math.random() * 0.7 : 0.7 + Math.random() * 0.6,
+        // Normal bursts stay inside the globe (radius 1); a celebration flies out past it.
+        reach: big ? 1.05 + Math.random() * 0.75 : 0.55 + Math.random() * 0.35,
+        col: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
+      };
+      k++;
+    }
+  };
+  const updateStars = (t: number) => {
+    if (t > nextBurstAt) {
+      burstStars(t);
+      nextBurstAt = t + 8 + Math.random() * 10;
+    }
+    for (let i = 0; i < STAR_MAX; i++) {
+      const st = stars[i];
+      const a = st ? (t - st.born) / st.life : 2;
+      const o = i * 6;
+      if (!st || a < 0 || a > 1) {
+        starPos.fill(0, o, o + 6);
+        starCol.fill(0, o, o + 6);
+        headCol.fill(0, i * TRAIL * 4, (i + 1) * TRAIL * 4);
+        continue;
+      }
+      const ease = 1 - Math.pow(1 - a, 3);
+      const head = 0.04 + ease * st.reach;
+      const tail = Math.max(0.02, head - 0.28 * (1 - a * 0.5));
+      const fade = a < 0.15 ? a / 0.15 : 1 - (a - 0.15) / 0.85;
+      starPos[o] = st.dir.x * tail;
+      starPos[o + 1] = st.dir.y * tail;
+      starPos[o + 2] = st.dir.z * tail;
+      starPos[o + 3] = st.dir.x * head;
+      starPos[o + 4] = st.dir.y * head;
+      starPos[o + 5] = st.dir.z * head;
+      // Tail end black (invisible with additive blending), head bright.
+      starCol[o] = 0; starCol[o + 1] = 0; starCol[o + 2] = 0;
+      starCol[o + 3] = st.col.r * fade; starCol[o + 4] = st.col.g * fade; starCol[o + 5] = st.col.b * fade;
+      for (let k = 0; k < TRAIL; k++) {
+        const f = k / (TRAIL - 1); // 0 = tail, 1 = head
+        const r = tail + (head - tail) * f;
+        const b = fade * (0.15 + 0.85 * f * f) * 1.6;
+        const q = (i * TRAIL + k) * 3;
+        headPos[q] = st.dir.x * r;
+        headPos[q + 1] = st.dir.y * r;
+        headPos[q + 2] = st.dir.z * r;
+        const c4 = (i * TRAIL + k) * 4;
+        headCol[c4] = st.col.r;
+        headCol[c4 + 1] = st.col.g;
+        headCol[c4 + 2] = st.col.b;
+        headCol[c4 + 3] = Math.min(1, b);
+      }
+    }
+    (starGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (starGeo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+    (headGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (headGeo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+  };
+  /** Simple filled icons drawn with canvas paths (the dots then trace them). Centre (x, y), size s. */
+  const drawIcon = (cx: CanvasRenderingContext2D, icon: SphereIcon, x: number, y: number, s: number) => {
+    cx.save();
+    cx.beginPath();
+    switch (icon) {
+      case 'heart': {
+        const top = y - s * 0.38;
+        cx.moveTo(x, top + s * 0.25);
+        cx.bezierCurveTo(x, top, x - s * 0.5, top, x - s * 0.5, top + s * 0.27);
+        cx.bezierCurveTo(x - s * 0.5, top + s * 0.55, x, top + s * 0.68, x, top + s * 0.86);
+        cx.bezierCurveTo(x, top + s * 0.68, x + s * 0.5, top + s * 0.55, x + s * 0.5, top + s * 0.27);
+        cx.bezierCurveTo(x + s * 0.5, top, x, top, x, top + s * 0.25);
+        cx.fill();
+        break;
+      }
+      case 'moon':
+        cx.arc(x, y, s * 0.42, 0, Math.PI * 2);
+        cx.fill();
+        cx.globalCompositeOperation = 'destination-out';
+        cx.beginPath();
+        cx.arc(x + s * 0.2, y - s * 0.12, s * 0.36, 0, Math.PI * 2);
+        cx.fill();
+        break;
+      case 'flame':
+        // Outer flame with a side flick, and a cut-out inner flame so it doesn't read as a drop.
+        cx.moveTo(x - s * 0.05, y - s * 0.5);
+        cx.bezierCurveTo(x + s * 0.05, y - s * 0.28, x + s * 0.2, y - s * 0.3, x + s * 0.18, y - s * 0.42);
+        cx.bezierCurveTo(x + s * 0.4, y - s * 0.2, x + s * 0.42, y + s * 0.1, x + s * 0.36, y + s * 0.24);
+        cx.bezierCurveTo(x + s * 0.28, y + s * 0.44, x + s * 0.12, y + s * 0.5, x, y + s * 0.5);
+        cx.bezierCurveTo(x - s * 0.14, y + s * 0.5, x - s * 0.34, y + s * 0.42, x - s * 0.37, y + s * 0.2);
+        cx.bezierCurveTo(x - s * 0.4, y - s * 0.05, x - s * 0.18, y - s * 0.2, x - s * 0.05, y - s * 0.5);
+        cx.fill();
+        cx.globalCompositeOperation = 'destination-out';
+        cx.beginPath();
+        cx.moveTo(x, y);
+        cx.bezierCurveTo(x + s * 0.18, y + s * 0.12, x + s * 0.18, y + s * 0.38, x, y + s * 0.4);
+        cx.bezierCurveTo(x - s * 0.18, y + s * 0.38, x - s * 0.18, y + s * 0.12, x, y);
+        cx.fill();
+        break;
+      case 'drop':
+        cx.moveTo(x, y - s * 0.48);
+        cx.bezierCurveTo(x + s * 0.18, y - s * 0.22, x + s * 0.34, y - s * 0.02, x + s * 0.34, y + s * 0.16);
+        cx.arc(x, y + s * 0.16, s * 0.34, 0, Math.PI, false);
+        cx.bezierCurveTo(x - s * 0.34, y - s * 0.02, x - s * 0.18, y - s * 0.22, x, y - s * 0.48);
+        cx.fill();
+        break;
+      case 'bolt':
+        cx.moveTo(x + s * 0.08, y - s * 0.48);
+        cx.lineTo(x - s * 0.3, y + s * 0.06);
+        cx.lineTo(x - s * 0.02, y + s * 0.06);
+        cx.lineTo(x - s * 0.1, y + s * 0.48);
+        cx.lineTo(x + s * 0.3, y - s * 0.08);
+        cx.lineTo(x + s * 0.02, y - s * 0.08);
+        cx.closePath();
+        cx.fill();
+        break;
+      case 'star':
+        for (let k = 0; k < 10; k++) {
+          const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+          const rad = k % 2 === 0 ? s * 0.48 : s * 0.2;
+          const px = x + Math.cos(ang) * rad;
+          const py = y + Math.sin(ang) * rad;
+          if (k === 0) cx.moveTo(px, py);
+          else cx.lineTo(px, py);
+        }
+        cx.closePath();
+        cx.fill();
+        break;
+      case 'target':
+        cx.lineWidth = s * 0.1;
+        cx.strokeStyle = '#fff';
+        cx.arc(x, y, s * 0.4, 0, Math.PI * 2);
+        cx.stroke();
+        cx.beginPath();
+        cx.arc(x, y, s * 0.22, 0, Math.PI * 2);
+        cx.stroke();
+        cx.beginPath();
+        cx.arc(x, y, s * 0.07, 0, Math.PI * 2);
+        cx.fill();
+        break;
+      case 'pin':
+        cx.arc(x, y - s * 0.12, s * 0.3, Math.PI * 0.85, Math.PI * 0.15);
+        cx.lineTo(x, y + s * 0.48);
+        cx.closePath();
+        cx.fill();
+        cx.globalCompositeOperation = 'destination-out';
+        cx.beginPath();
+        cx.arc(x, y - s * 0.12, s * 0.11, 0, Math.PI * 2);
+        cx.fill();
+        break;
+      case 'steps':
+        // Two footprints: a sole and a heel each, one higher than the other.
+        for (const [fx, fy] of [
+          [x - s * 0.2, y + s * 0.1],
+          [x + s * 0.2, y - s * 0.12],
+        ]) {
+          cx.beginPath();
+          cx.ellipse(fx, fy - s * 0.12, s * 0.16, s * 0.25, 0, 0, Math.PI * 2);
+          cx.fill();
+          cx.beginPath();
+          cx.ellipse(fx, fy + s * 0.26, s * 0.12, s * 0.11, 0, 0, Math.PI * 2);
+          cx.fill();
+        }
+        break;
+    }
+    cx.restore();
+  };
+
+  /** Dot targets for an (optional icon +) label, drawn on a small canvas. Plane in front of the globe. */
+  /** Half width / height of the current number or fact, in world units (for the clear area). */
+  const glyphHalf = new THREE.Vector2(0.3, 0.15);
+  const clearPt = new THREE.Vector3();
+  const glyphTargets = (label: string, icon?: SphereIcon) => {
+    const cw = 440;
+    const chh = 150;
+    const cv = document.createElement('canvas');
+    cv.width = cw;
+    cv.height = chh;
+    const cx = cv.getContext('2d');
+    if (!cx) return [] as number[][];
+    cx.fillStyle = '#fff';
+    cx.textAlign = 'left';
+    cx.textBaseline = 'middle';
+    // Rounded numerals: SF Pro Rounded on iPhone (ui-rounded), rounded fallbacks elsewhere.
+    const size = label.length > 4 ? 96 : 118;
+    cx.font = `700 ${size}px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Varela Round", "Nunito", system-ui, sans-serif`;
+    const tw = label ? cx.measureText(label).width : 0;
+    const iconSize = icon ? 118 : 0;
+    const gap = icon && label ? 18 : 0;
+    const startX = (cw - (iconSize + gap + tw)) / 2;
+    if (icon) drawIcon(cx, icon, startX + iconSize / 2, chh / 2, iconSize);
+    if (label) cx.fillText(label, startX + iconSize + gap, chh / 2 + 6);
+    const img = cx.getImageData(0, 0, cw, chh).data;
+    const pts: number[][] = [];
+    glyphHalf.set(((iconSize + gap + tw) / 2) / GLYPH_SCALE, (size * 0.42) / GLYPH_SCALE);
+    // Smaller scale: the shape stays well inside the globe's outline
+    // (the dots sit in front of it, so perspective makes them look bigger).
+    const step = 4;
+    for (let y = 0; y < chh; y += step) {
+      for (let x = 0; x < cw; x += step) {
+        if (img[(y * cw + x) * 4 + 3] > 140) pts.push([(x - cw / 2) / GLYPH_SCALE, -(y - chh / 2) / GLYPH_SCALE]);
+      }
+    }
+    return pts;
+  };
+  /** Glyph canvas px per world unit, plane depth and dot scatter (see glyphTargets). */
+  const GLYPH_SCALE = 380;
+  const GLYPH_Z = 0.92;
+  const GLYPH_JITTER = 0.008;
+  /** index ≥ 0: dots come from that segment, in its colour. -1: from every segment, each in its own colour. */
+  const buildScoreDots = (index: number, label: string, icon?: SphereIcon, color?: string) => {
+    const pts = glyphTargets(label, icon);
+    const tint = color ? new THREE.Color(color) : null;
+    if (!pts.length) return false;
+    const n = Math.min(NUM_MAX, Math.max(pts.length, 480));
+    const r = rngOf(97 + (index + 1) * 13 + label.length * 7);
+    spin.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const tp = pts[pts.length > n ? Math.floor((i * pts.length) / n) : i % pts.length];
+      numEnd[i * 3] = tp[0] + (r() - 0.5) * GLYPH_JITTER;
+      numEnd[i * 3 + 1] = tp[1] + 0.015 + (r() - 0.5) * GLYPH_JITTER;
+      numEnd[i * 3 + 2] = GLYPH_Z;
+      // Start on the tapped segment of the globe.
+      const from = index >= 0 ? index : i % SECTORS;
+      const lon = from * seg + 0.08 + r() * (seg - 0.16);
+      const c = tint ?? cols[from];
+      numCol[i * 3] = c.r;
+      numCol[i * 3 + 1] = c.g;
+      numCol[i * 3 + 2] = c.b;
+      const yy = -0.95 + r() * 1.9;
+      const rr = Math.sqrt(1 - yy * yy);
+      v.set(Math.cos(lon) * rr, yy, Math.sin(lon) * rr);
+      spin.localToWorld(v);
+      numStart[i * 3] = v.x;
+      numStart[i * 3 + 1] = v.y;
+      numStart[i * 3 + 2] = v.z;
+      numDelay[i] = r() * 0.38;
+    }
+    (numGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (numGeo.attributes.aStart as THREE.BufferAttribute).needsUpdate = true;
+    (numGeo.attributes.aDelay as THREE.BufferAttribute).needsUpdate = true;
+    (numGeo.attributes.aCol as THREE.BufferAttribute).needsUpdate = true;
+    numGeo.setDrawRange(0, n);
+    return true;
+  };
 
   /* ---------- Touch: horizontal drag spins; vertical swipes stay with the app's scroll ---------- */
   let rotY = 0;
@@ -448,11 +892,69 @@ function start() {
   };
   let drag: { x: number; y: number; moved: number; horiz: boolean | null } | null = null;
 
+  // Replay the opening move as if seen for the first time: segments refill from empty,
+  // the globe pops back in, the arcs whip round and settle, and the core pulses.
+  const replayIntro = () => {
+    born = null;
+    zoomTarget = 1; // back to the full view, as on first sight
+    aim = null;
+    pinned = false;
+    velY = 0;
+  };
+  /** Taps within this fraction of the globe's radius count as "the middle". */
+  const CENTRE_TAP = 0.34;
+
+  /* ---------- Pinch to zoom: the camera moves in; spin, arcs and core keep going ---------- */
+  const CAM_Y = camera.position.y;
+  const CAM_Z = camera.position.z;
+  const ZOOM_MIN = 1;
+  const ZOOM_MAX = 2.4; // camera stays outside the particle shell
+  let zoom = 1;
+  let zoomTarget = 1;
+  let pinch: { dist: number; start: number } | null = null;
+  const touchDist = (e: TouchEvent) =>
+    Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  canvas.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault(); // keep the page and the app's scroll from taking the pinch
+        pinch = { dist: touchDist(e), start: zoomTarget };
+        drag = null; // a pinch is never a tap or a spin-drag
+      }
+    },
+    { passive: false },
+  );
+  canvas.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const next = pinch.start * (touchDist(e) / Math.max(1, pinch.dist));
+      zoomTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next));
+    },
+    { passive: false },
+  );
+  const endPinch = (e: TouchEvent) => {
+    if (e.touches.length < 2) pinch = null;
+  };
+  canvas.addEventListener('touchend', endPinch);
+  canvas.addEventListener('touchcancel', endPinch);
+  // Trackpad / mouse wheel (simulator, web preview).
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      zoomTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomTarget * Math.exp(-e.deltaY * 0.002)));
+    },
+    { passive: false },
+  );
+
   canvas.addEventListener('pointerdown', (e) => {
     drag = { x: e.clientX, y: e.clientY, moved: 0, horiz: null };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || pinch) return;
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
     drag.x = e.clientX;
@@ -467,9 +969,20 @@ function start() {
     }
   });
   const up = (e: PointerEvent) => {
-    if (drag && drag.moved < 6) {
-      // Tap → which segment? Ray-cast onto the globe and read its longitude.
+    if (drag && drag.moved < 6 && !pinch) {
       const b = canvas.getBoundingClientRect();
+      // Tap in the middle → replay the intro instead of picking a segment.
+      const half = Math.min(b.width, b.height) / 2;
+      const dxc = e.clientX - (b.left + b.width / 2);
+      const dyc = e.clientY - (b.top + b.height / 2);
+      if (Math.hypot(dxc, dyc) < half * CENTRE_TAP) {
+        replayIntro();
+        showOverall();
+        post({ type: 'replay' });
+        drag = null;
+        return;
+      }
+      // Tap → which segment? Ray-cast onto the globe and read its longitude.
       const ndc = new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
       const rc = new THREE.Raycaster();
       rc.setFromCamera(ndc, camera);
@@ -496,16 +1009,144 @@ function start() {
   let w = 0;
   let h = 0;
   let born: number | null = null;
+  // The Pulse, eased toward state.pulse; a ripple fires when today's progress goes up.
+  let pulseVis = state.pulse;
+  let beatPhase = 0;
+  let rippleAt = -10;
+  /** Celebration (score up, check-in done): flash + shockwave + star explosion. */
+  let celebrateAt = -10;
   let last: number | null = null;
   const t0 = performance.now();
   let raf = 0;
+  let fillIdx = -1;
+  let fillAt = -100;
+  let showNum = false;
+  /** True while the dots are spelling the score on their own (idle loop), not after a tap. */
+  let autoNum = false;
+  let numEndedAt = 0;
+  /** Gap between the idle score appearances, seconds. */
+  const AUTO_GAP = 1;
+  let lastFact = -2;
+  // Idle loop timeline (seconds): slow enough to watch the dots gather into the number.
+  const AUTO_IN = 0.15;
+  const AUTO_FORM = 2.2;
+  const AUTO_OUT = 3.9;
+  const AUTO_BACK = 1.5;
+  /** Middle tap: every segment's dots spell the overall wellness score. */
+  const showOverall = () => {
+    const label = state.scoreLabel ?? '';
+    if (!label || label.length > 4) return;
+    if (autoNum) post({ type: 'factEnd' });
+    fillIdx = -1;
+    fillAt = (performance.now() - t0) / 1000;
+    showNum = buildScoreDots(-1, label);
+    autoNum = false;
+  };
+  // Timeline after a tap (seconds): fill to 100% → dots spell the score → dots return, segment settles.
+  const FILL_UP = 0.55;
+  const FILL_HOLD = 1.75;
+  const NUM_IN = 0.45; // dots start lifting
+  const NUM_FORM = 0.85; // time to form the number
+  const NUM_OUT = 2.25; // dots start flying back
+  const NUM_BACK = 0.7;
 
   const frame = () => {
     raf = 0;
     if (!state.active) return; // Home not visible — stop burning GPU until resumed.
     raf = requestAnimationFrame(frame);
     const t = (performance.now() - t0) / 1000;
-    for (let i = 0; i < SECTORS; i++) cur[i] += (state.pcts[i] - cur[i]) * 0.12;
+    updateStars(t);
+    // A tapped category runs up to 100%, holds a moment, then settles back to its score.
+    const sinceFill = t - fillAt;
+    // Score dots and the globe dimming behind them while the number shows.
+    let globe = 1;
+    let numShown = 0;
+    let clearAmt = 0;
+    if (showNum) {
+      const sN = sinceFill;
+      const tIn = autoNum ? AUTO_IN : NUM_IN;
+      const tForm = autoNum ? AUTO_FORM : NUM_FORM;
+      const tOut = autoNum ? AUTO_OUT : NUM_OUT;
+      const tBack = autoNum ? AUTO_BACK : NUM_BACK;
+      let p = 0;
+      let a = 1;
+      if (sN < tIn) p = 0;
+      else if (sN < tOut) p = Math.min(1, (sN - tIn) / tForm);
+      else p = Math.max(0, 1 - (sN - tOut) / tBack);
+      if (sN > tOut) a = Math.max(0, 1 - (sN - tOut) / tBack);
+      if (sN < tIn) a = 0;
+      else if (sN < tIn + 0.35) a = (sN - tIn) / 0.35;
+      numMat.uniforms.uP.value = p;
+      numMat.uniforms.uA.value = a;
+      const shown = Math.min(1, p * 1.4) * a;
+      numShown = shown;
+      // The categories ease out while the dots gather into the number, then ease back in.
+      const eased = shown * shown * (3 - 2 * shown);
+      globe = 1 - 0.72 * eased;
+      clearAmt = eased;
+      // Gentle float while the number is up.
+      numPts.position.y = Math.sin(t * 1.3) * 0.035;
+      numPts.rotation.y = Math.sin(t * 0.7) * 0.12;
+      if (sN > tOut + tBack) {
+        if (autoNum) post({ type: 'factEnd' });
+        showNum = false;
+        autoNum = false;
+        numEndedAt = t;
+        numGeo.setDrawRange(0, 0);
+      }
+    } else if (
+      state.scoreLabel &&
+      state.scoreLabel.length <= 4 &&
+      born !== null && t - born > 2.2 &&
+      t - numEndedAt > AUTO_GAP &&
+      t - fillAt > NUM_OUT + NUM_BACK + AUTO_GAP
+    ) {
+      // Idle: every few seconds the dots show the overall score or a fact from the person's data.
+      fillIdx = -1;
+      fillAt = t;
+      const facts = state.facts ?? [];
+      // -1 = overall score. Pick at random, never the same twice in a row; the score comes up often.
+      // -2 = the live reading: while there is one, it's all the dots show.
+      let pick = -1;
+      if (state.live) {
+        lastFact = -2;
+        showNum = buildScoreDots(-1, state.live.label, state.live.icon, state.live.color);
+        autoNum = showNum;
+        if (showNum) post({ type: 'fact', index: -2 });
+        else numEndedAt = t;
+      } else if (facts.length) {
+        const options = [-1, ...facts.map((_, i) => i)].filter((i) => i !== lastFact);
+        pick = Math.random() < 0.25 && lastFact !== -1 ? -1 : options[Math.floor(Math.random() * options.length)];
+      }
+      if (!state.live) {
+        lastFact = pick;
+        const fact = pick >= 0 ? facts[pick] : null;
+        showNum = fact
+          ? buildScoreDots(-1, fact.label, fact.icon, fact.color)
+          : buildScoreDots(-1, state.scoreLabel ?? '');
+        autoNum = showNum;
+        if (showNum) post({ type: 'fact', index: pick });
+        else numEndedAt = t;
+      }
+    }
+    pm.uniforms.uGlobe.value = globe;
+    pm.uniforms.uClear.value = clearAmt;
+    if (clearAmt > 0) {
+      // Project the text's box (plus breathing room) to the screen for the clear area.
+      clearPt.set(glyphHalf.x + 0.12, glyphHalf.y + 0.1, GLYPH_Z).project(camera);
+      pm.uniforms.uClearR.value.set(Math.abs(clearPt.x), Math.abs(clearPt.y));
+    }
+    // Cage, dust and shooting stars fade with the categories so the number sits on a calm background.
+    wireMat.opacity = 0.78 * LOOK.cage * globe;
+    wireMat2.opacity = 0.42 * LOOK.cage * globe;
+    (dust.material as THREE.PointsMaterial).opacity = 0.5 * globe;
+    (headPts.material as THREE.PointsMaterial).opacity = 1 - clearAmt * 0.85;
+    for (let i = 0; i < SECTORS; i++) {
+      const boosting = i === fillIdx && sinceFill < FILL_UP + FILL_HOLD;
+      const target = boosting ? 1 : state.pcts[i];
+      const rate = boosting ? 0.16 : i === fillIdx && sinceFill < FILL_UP + FILL_HOLD + 1.2 ? 0.07 : 0.12;
+      cur[i] += (target - cur[i]) * rate;
+    }
     const cw = canvas.clientWidth;
     const ch = canvas.clientHeight;
     if (!cw || !ch) return;
@@ -549,23 +1190,73 @@ function start() {
       const pop = state.paused ? 0.94 + 0.06 * ease : 0.46 + 0.6 * ease + Math.sin(intro * Math.PI) * 0.08;
       spin.scale.setScalar(pop);
     }
+    // Ease the camera toward the pinch zoom; everything else keeps animating as normal.
+    zoom += (zoomTarget - zoom) * Math.min(1, dt * 10 || 1);
+    camera.position.set(0, CAM_Y / zoom, CAM_Z / zoom);
+    camera.lookAt(0, 0, 0);
     spin.rotation.y = rotY;
     root.rotation.x = rotX;
     ico.rotation.y = -t * 0.25;
     ico.rotation.x = t * 0.12;
     ico2.rotation.y = t * 0.08;
     dust.rotation.y = t * 0.03;
-    const beat = t % 1;
+    // The Pulse: stronger, slightly quicker beat and brighter glow as today fills up.
+    pulseVis += (state.pulse - pulseVis) * Math.min(1, dt * 2.5);
+    // Live heart rate (training): the core beats at your real pace, and harder.
+    const liveBpm = state.live && typeof state.live.bpm === 'number' && state.live.bpm > 30 ? Math.min(state.live.bpm, 220) : 0;
+    beatPhase += dt * (liveBpm ? liveBpm / 60 : 0.8 + 0.4 * pulseVis);
+    const beat = beatPhase % 1;
+    const beatAmp = liveBpm ? 0.13 : 0.02 + 0.07 * pulseVis;
+    const sinceCele = t - celebrateAt;
+    const flash = sinceCele >= 0 && sinceCele < 2 ? Math.exp(-sinceCele * 2.4) : 0;
+    const sinceRipple = t - rippleAt;
+    const ripple = sinceRipple < 2 ? Math.sin(sinceRipple * 11) * Math.exp(-sinceRipple * 2.6) : 0;
+    const allDone = state.pulse >= 0.999;
+    const glow = pulseGain(pulseVis) * (allDone ? 1 + 0.12 * Math.sin(t * 1.6) : 1) * (1 + Math.max(0, ripple) * 0.6) * (1 + flash * 1.8);
+    for (const c of coreMats) c.mat.uniforms.uGain.value = c.gain * glow * globe;
+    // Hide the core's sparks while the dots spell a number, so it reads cleanly.
+    heart.visible = globe > 0.55 && numShown < 0.2;
     const arrival = Math.sin(Math.min(age, 1.1) * 9.5) * Math.exp(-age * 1.7) * (state.paused ? 0.04 : 0.16);
-    coreGroup.scale.setScalar(1 + Math.exp(-Math.pow((beat - 0.1) / 0.06, 2)) * 0.06 + arrival);
+    coreGroup.scale.setScalar(1 + Math.exp(-Math.pow((beat - 0.1) / 0.06, 2)) * beatAmp + arrival + ripple * 0.09 + flash * 0.35);
+    // Each new action sends a ripple out to the shell: today feeding into overall wellness.
+    if (!drag && sinceRipple < 2) spin.scale.multiplyScalar(1 + Math.max(0, Math.sin((sinceRipple - 0.15) * 9)) * Math.exp(-sinceRipple * 3) * 0.035);
+    // Celebration shockwave: the shell swells and rings out.
+    if (!drag && flash > 0) spin.scale.multiplyScalar(1 + Math.sin(sinceCele * 10) * flash * 0.09 + flash * 0.06);
+    refreshRing();
+    if (ringSpin) ringSpin.rotation.y = rotY;
     heart.rotation.y = t * 0.12;
     heart.rotation.x = Math.sin(t * 0.2) * 0.2;
     renderer.render(scene, camera);
   };
 
   window.wsSphere = {
+    replay() {
+      replayIntro();
+    },
+    fill(index, label) {
+      if (typeof index !== 'number' || index < 0 || index >= SECTORS) return;
+      if (autoNum) post({ type: 'factEnd' });
+      fillIdx = Math.round(index);
+      fillAt = (performance.now() - t0) / 1000;
+      showNum = typeof label === 'string' && label.length > 0 && label.length <= 4 && buildScoreDots(fillIdx, label);
+      if (!showNum) numGeo.setDrawRange(0, 0);
+    },
+    burst() {
+      burstStars((performance.now() - t0) / 1000);
+    },
+    explode() {
+      const now = (performance.now() - t0) / 1000;
+      celebrateAt = now;
+      rippleAt = now;
+      burstStars(now, true);
+      setTimeout(() => burstStars((performance.now() - t0) / 1000, true), 450);
+      setTimeout(() => burstStars((performance.now() - t0) / 1000, true), 950);
+    },
     update(patch) {
       if (patch.pcts) state.pcts = sectorPcts(patch.pcts);
+      if (typeof patch.scoreLabel === 'string') state.scoreLabel = patch.scoreLabel;
+      if (Array.isArray(patch.facts)) state.facts = patch.facts;
+      if (patch.live !== undefined) state.live = patch.live;
       if (typeof patch.sel === 'number') {
         const next = Math.max(0, Math.min(SECTORS - 1, Math.round(patch.sel)));
         if (next !== state.sel) {
@@ -576,6 +1267,11 @@ function start() {
       if (typeof patch.paused === 'boolean') {
         if (state.paused && !patch.paused) pinned = false;
         state.paused = patch.paused;
+      }
+      if (typeof patch.pulse === 'number') {
+        const next = clamp01(patch.pulse);
+        if (next > state.pulse + 0.001) rippleAt = (performance.now() - t0) / 1000;
+        state.pulse = next;
       }
       if (patch.colors && patch.colors.length === SECTORS) {
         patch.colors.forEach((c, i) => cols[i].set(c));

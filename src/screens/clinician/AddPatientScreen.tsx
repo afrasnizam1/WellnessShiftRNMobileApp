@@ -75,7 +75,7 @@ export default function AddPatientScreen() {
       if (result.alreadyLinked) {
         Alert.alert(
           'Already connected',
-          'This patient was already linked to you (the list may have been out of sync). Check Patients — they should appear there now.',
+          'This patient was already linked to you (the list may have been out of sync). Check Patients, they should appear there now.',
           [{ text: 'OK', onPress: () => navigation.goBack() }],
         );
       } else {
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

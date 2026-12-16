@@ -105,3 +105,4 @@ tmp/
 
 # Copied from iOS at Android build time
 android/app/src/main/assets/hologram/models/
+builds/

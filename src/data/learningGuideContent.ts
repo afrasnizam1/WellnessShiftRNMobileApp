@@ -19,7 +19,7 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Food first',
         items: [
-          { icon: '🥗', title: 'Whole foods win', body: 'Most people meet needs through varied diet — supplements fill gaps, not replace meals.' },
+          { icon: '🥗', title: 'Whole foods win', body: 'Most people meet needs through varied diet, supplements fill gaps, not replace meals.' },
           { icon: '☀️', title: 'Vitamin D', body: 'Common deficiency in northern latitudes. Sun exposure, oily fish, fortified foods; supplement if GP confirms low levels.' },
           { icon: '🩸', title: 'Iron & B12', body: 'Vegetarians and heavy exercisers may need monitoring. Fatigue + pale skin warrants a blood test.' },
         ],
@@ -27,17 +27,17 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'When supplements help',
         items: [
-          { icon: '🤰', title: 'Life stages', body: 'Folic acid in pregnancy, vitamin D in winter, B12 for vegans — evidence-backed exceptions.' },
+          { icon: '🤰', title: 'Life stages', body: 'Folic acid in pregnancy, vitamin D in winter, B12 for vegans, evidence-backed exceptions.' },
           { icon: '💊', title: 'Quality matters', body: 'Choose brands with third-party testing (USP, Informed Sport). Avoid mega-doses without clinical reason.' },
           { icon: '⏰', title: 'Timing', body: 'Fat-soluble vitamins (A,D,E,K) with meals; iron away from tea/coffee; magnesium often evening for sleep.' },
         ],
       },
     ],
     tips: [
-      { title: 'Check interactions', body: 'Supplements can interact with medications — discuss with your pharmacist or GP.' },
+      { title: 'Check interactions', body: 'Supplements can interact with medications, discuss with your pharmacist or GP.' },
       { title: 'Track symptoms', body: 'Log energy and mood in the app before adding multiple supplements at once.' },
     ],
-    disclaimer: 'General education only — not medical advice. Blood tests guide personalised supplementation.',
+    disclaimer: 'General education only, not medical advice. Blood tests guide personalised supplementation.',
   },
   'nutrition-basics': {
     id: 'nutrition-basics',
@@ -46,23 +46,23 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Plate balance',
         items: [
-          { icon: '🍽️', title: 'Half plants', body: 'Vegetables and fruit at most meals — fibre, micronutrients, and satiety without excess calories.' },
+          { icon: '🍽️', title: 'Half plants', body: 'Vegetables and fruit at most meals, fibre, micronutrients, and satiety without excess calories.' },
           { icon: '🥩', title: 'Protein anchor', body: '20–35g per main meal supports muscle, immunity, and stable blood sugar.' },
-          { icon: '🌾', title: 'Smart carbs', body: 'Whole grains and legumes over refined flour — slower energy release and better gut health.' },
+          { icon: '🌾', title: 'Smart carbs', body: 'Whole grains and legumes over refined flour, slower energy release and better gut health.' },
         ],
       },
       {
         title: 'Sustainable habits',
         items: [
-          { icon: '🥑', title: 'Healthy fats', body: 'Olive oil, nuts, avocado, oily fish — essential for hormones and vitamin absorption.' },
+          { icon: '🥑', title: 'Healthy fats', body: 'Olive oil, nuts, avocado, oily fish, essential for hormones and vitamin absorption.' },
           { icon: '📅', title: 'Meal rhythm', body: 'Regular meal times reduce impulsive eating. Use Meal Planner to structure your week.' },
-          { icon: '💧', title: 'Hydration', body: 'Thirst mimics hunger — drink water before snacking.' },
+          { icon: '💧', title: 'Hydration', body: 'Thirst mimics hunger, drink water before snacking.' },
         ],
       },
     ],
     tips: [
       { title: 'Start with one change', body: 'Add vegetables to lunch for two weeks before overhauling every meal.' },
-      { title: 'Read labels', body: 'Compare protein and fibre per serving — marketing claims often mislead.' },
+      { title: 'Read labels', body: 'Compare protein and fibre per serving, marketing claims often mislead.' },
     ],
   },
   'sleep-recovery': {
@@ -73,17 +73,17 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
         title: 'Why sleep matters',
         items: [
           { icon: '🧠', title: 'Brain repair', body: 'Deep sleep consolidates memory and clears metabolic waste from the brain.' },
-          { icon: '💪', title: 'Muscle recovery', body: 'Growth hormone peaks during deep sleep — essential after exercise.' },
+          { icon: '💪', title: 'Muscle recovery', body: 'Growth hormone peaks during deep sleep, essential after exercise.' },
           { icon: '❤️', title: 'Heart health', body: 'Consistent 7–9 hours reduces risk of hypertension and irregular heart rhythms.' },
         ],
       },
       {
         title: 'Sleep hygiene essentials',
         items: [
-          { icon: '🕐', title: 'Fixed schedule', body: 'Same wake time daily — even weekends — anchors your circadian rhythm.' },
+          { icon: '🕐', title: 'Fixed schedule', body: 'Same wake time daily, even weekends, anchors your circadian rhythm.' },
           { icon: '🌡️', title: 'Cool & dark room', body: 'Aim for 16–19°C. Blackout curtains or eye mask block melatonin-disrupting light.' },
           { icon: '📵', title: 'Screen curfew', body: 'No screens 60 minutes before bed. Blue light delays sleep onset.' },
-          { icon: '☕', title: 'Caffeine cutoff', body: 'Avoid caffeine after 2pm — half-life is 5–6 hours.' },
+          { icon: '☕', title: 'Caffeine cutoff', body: 'Avoid caffeine after 2pm, half-life is 5–6 hours.' },
         ],
       },
     ],
@@ -99,7 +99,7 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Understanding stress',
         items: [
-          { icon: '⚡', title: 'Fight or flight', body: 'Acute stress activates cortisol and adrenaline — useful short-term, harmful when chronic.' },
+          { icon: '⚡', title: 'Fight or flight', body: 'Acute stress activates cortisol and adrenaline, useful short-term, harmful when chronic.' },
           { icon: '🫁', title: 'Breath control', body: 'Slow exhales activate the parasympathetic nervous system within minutes.' },
           { icon: '🚶', title: 'Movement breaks', body: 'A 10-minute walk lowers cortisol and improves mood as effectively as some medications short-term.' },
         ],
@@ -107,9 +107,9 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Daily practices',
         items: [
-          { icon: '🧘', title: 'Box breathing', body: 'Inhale 4s, hold 4s, exhale 4s, hold 4s — repeat 4 rounds.' },
+          { icon: '🧘', title: 'Box breathing', body: 'Inhale 4s, hold 4s, exhale 4s, hold 4s, repeat 4 rounds.' },
           { icon: '📝', title: 'Journalling', body: 'Write 3 gratitudes or brain-dump worries before bed.' },
-          { icon: '🌿', title: 'Micro-mindfulness', body: 'Notice 5 things you see, 4 you hear, 3 you feel — grounds you in the present.' },
+          { icon: '🌿', title: 'Micro-mindfulness', body: 'Notice 5 things you see, 4 you hear, 3 you feel, grounds you in the present.' },
         ],
       },
     ],
@@ -123,7 +123,7 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
         items: [
           { icon: '💧', title: 'Every cell', body: 'Water transports nutrients, regulates temperature, and lubricates joints.' },
           { icon: '🧠', title: 'Cognition', body: 'Even 1–2% dehydration impairs focus, mood, and reaction time.' },
-          { icon: '🏃', title: 'Exercise', body: 'Sweating increases needs — add 500ml per hour of moderate activity.' },
+          { icon: '🏃', title: 'Exercise', body: 'Sweating increases needs, add 500ml per hour of moderate activity.' },
         ],
       },
       {
@@ -152,7 +152,7 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Gut-friendly habits',
         items: [
-          { icon: '🍽️', title: 'Eat slowly', body: 'Chew thoroughly — digestion starts in the mouth.' },
+          { icon: '🍽️', title: 'Eat slowly', body: 'Chew thoroughly, digestion starts in the mouth.' },
           { icon: '😴', title: 'Sleep & stress', body: 'Poor sleep and chronic stress disrupt gut motility and barrier function.' },
           { icon: '🏃', title: 'Stay active', body: 'Regular movement supports healthy bowel transit.' },
         ],
@@ -195,7 +195,7 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Balanced week',
         items: [
-          { icon: '🏃', title: 'Cardio', body: 'Walking, cycling, swimming — raises heart rate and burns calories.' },
+          { icon: '🏃', title: 'Cardio', body: 'Walking, cycling, swimming, raises heart rate and burns calories.' },
           { icon: '🏋️', title: 'Strength', body: '2× weekly resistance training preserves muscle and bone density.' },
           { icon: '🤸', title: 'Flexibility', body: 'Stretching or yoga improves range of motion and recovery.' },
         ],
@@ -217,9 +217,9 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Recovery stack',
         items: [
-          { icon: '😴', title: 'Sleep', body: 'Muscle repair peaks during deep sleep — prioritise 7–9 hours.' },
+          { icon: '😴', title: 'Sleep', body: 'Muscle repair peaks during deep sleep, prioritise 7–9 hours.' },
           { icon: '💧', title: 'Hydration', body: 'Dehydration slows protein synthesis and increases soreness.' },
-          { icon: '📈', title: 'Progressive load', body: 'Increase training gradually — recovery days are when adaptation happens.' },
+          { icon: '📈', title: 'Progressive load', body: 'Increase training gradually, recovery days are when adaptation happens.' },
         ],
       },
     ],
@@ -239,9 +239,9 @@ export const RICH_LEARNING_GUIDES: Record<string, RichLearningGuide> = {
       {
         title: 'Staying on track',
         items: [
-          { icon: '🔄', title: 'Forgive slip-ups', body: 'Missing one day does not reset progress — return the next day.' },
+          { icon: '🔄', title: 'Forgive slip-ups', body: 'Missing one day does not reset progress, return the next day.' },
           { icon: '👥', title: 'Social support', body: 'Share goals with a friend or clinician for external accountability.' },
-          { icon: '🎯', title: 'Review weekly', body: 'Check Analytics each Sunday — adjust one habit based on data.' },
+          { icon: '🎯', title: 'Review weekly', body: 'Check Analytics each Sunday, adjust one habit based on data.' },
         ],
       },
     ],

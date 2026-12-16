@@ -129,7 +129,7 @@ export default function MeditationTimerScreen() {
           <View style={styles.completeCard}>
             <Text style={styles.completeTitle}>Well done</Text>
             <Text style={styles.completeSub}>
-              You completed {duration} minutes of {technique.name.toLowerCase()}. Consistency builds calm — return tomorrow.
+              You completed {duration} minutes of {technique.name.toLowerCase()}. Consistency builds calm, return tomorrow.
             </Text>
           </View>
         )}
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

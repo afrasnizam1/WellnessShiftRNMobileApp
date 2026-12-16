@@ -111,7 +111,7 @@ export default function AppTextField({
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.xs },
   label: {
-    fontSize: Typography.size.sm,
+    fontSize: 13.5,
     fontWeight: '600',
     color: Colors.text,
     letterSpacing: -0.1,
@@ -120,19 +120,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
+    // Filled, borderless look; outline appears on focus.
+    backgroundColor: '#F4F5F8',
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: Colors.border,
+    borderColor: 'transparent',
     paddingHorizontal: Spacing.base,
     paddingVertical: Platform.OS === 'ios' ? 14 : 12,
     minHeight: 52,
-    ...Shadow.sm,
   },
   fieldFocused: {
     borderColor: Colors.primary,
     backgroundColor: Colors.white,
-    ...Shadow.md,
   },
   fieldError: {
     borderColor: Colors.error,

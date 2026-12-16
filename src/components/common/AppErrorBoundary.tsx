@@ -46,7 +46,7 @@ export default class AppErrorBoundary extends Component<Props, State> {
       <View style={styles.root} accessibilityRole="alert">
         <Text style={styles.title}>Something went wrong</Text>
         <Text style={styles.body}>
-          The app hit an unexpected error. You can try again — your account data is safe.
+          The app hit an unexpected error. You can try again, your account data is safe.
         </Text>
         {__DEV__ && this.state.message ? (
           <Text style={styles.dev}>{this.state.message}</Text>

@@ -42,7 +42,7 @@ export default function HomeNextSteps({
 }: Props) {
   const nextStep = useMemo(() => {
     if (!startHereDone) {
-      return { title: 'Start Here — set up your journey', icon: 'sparkles' as const, onPress: onStartHere };
+      return { title: 'Start Here, set up your journey', icon: 'sparkles' as const, onPress: onStartHere };
     }
     if (!dayOneDone) {
       return { title: 'Complete your Day 1 checklist', icon: 'checkbox-outline' as const, onPress: onDayOne };

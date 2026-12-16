@@ -3,24 +3,25 @@
 import { Platform } from 'react-native';
 
 export const Colors = {
-  // iOS system blues (tabs, links)
-  primary: '#007AFF',
-  primaryLight: 'rgba(0, 122, 255, 0.12)',
-  primaryDark: '#0055CC',
+  // Brand purple: buttons, links, tabs (3-colour palette: purple, pink, amber)
+  primary: '#8B42A3',
+  primaryLight: 'rgba(139, 66, 163, 0.12)',
+  primaryDark: '#6E2F85',
 
   // Brand pink (CTAs, auth, marketing)
-  brand: '#F24D80',
-  brandLight: '#FF6699',
-  brandDark: '#D93A6A',
-  brandSubtle: 'rgba(242, 77, 128, 0.08)',
-  brandMuted: 'rgba(242, 77, 128, 0.18)',
-  accent: '#F24D80',
-  accentLight: '#FF85A1',
+  // Pink is the call-to-action colour (pill buttons, active tab), deepened slightly so white text reads.
+  brand: '#E84A7F',
+  brandLight: '#F78AA6',
+  brandDark: '#C93A6B',
+  brandSubtle: 'rgba(245, 99, 137, 0.08)',
+  brandMuted: 'rgba(245, 99, 137, 0.18)',
+  accent: '#F56389',
+  accentLight: '#F78AA6',
 
-  // Legacy purple — secondary brand accents
-  purple: '#8C59BF',
-  purpleLight: '#A878D4',
-  primaryBg: '#F3EEFF',
+  // Purple accents (same brand purple)
+  purple: '#8B42A3',
+  purpleLight: '#A66BBF',
+  primaryBg: '#F5EEF8',
 
   // Wellness category colours (orbit rings — native WellnessOrbitRingView)
   physical: '#FF4D8D',
@@ -35,14 +36,15 @@ export const Colors = {
   workLife: '#FF8561',
 
   // iOS grouped UI — slightly cooler modern tint
-  background: '#F0F2F8',
-  backgroundAlt: '#E8ECF4',
-  backgroundSecondary: '#F5F6FA',
+  // Sweat-style: plain white pages, light grey panels.
+  background: '#FFFFFF',
+  backgroundAlt: '#F4F5F8',
+  backgroundSecondary: '#F4F5F8',
   surface: '#FFFFFF',
-  surfaceSecondary: '#F5F6FA',
+  surfaceSecondary: '#F4F5F8',
   surfaceElevated: '#FFFFFF',
-  border: '#E2E4EC',
-  borderLight: 'rgba(60, 60, 67, 0.10)',
+  border: '#E3E5EA',
+  borderLight: 'rgba(38, 46, 63, 0.08)',
 
   // Glass / frosted overlays
   glass: 'rgba(255, 255, 255, 0.72)',
@@ -50,27 +52,30 @@ export const Colors = {
   glassDark: 'rgba(255, 255, 255, 0.55)',
 
   // Text (iOS label colors)
-  text: '#1C1C1E',
-  textSecondary: '#6C6C70',
-  textTertiary: '#AEAEB2',
+  // One text colour family: slate headings/body, grey secondary.
+  text: '#262E3F',
+  textSecondary: '#6B7385',
+  textTertiary: '#9AA1AE',
+  /** Small uppercase labels above titles (e.g. "STRENGTH • GUIDED"). */
+  eyebrow: '#8B42A3',
   textInverse: '#FFFFFF',
 
   // Tab bar
-  tabActive: '#007AFF',
-  tabInactive: '#8E8E93',
+  tabActive: '#E84A7F',
+  tabInactive: '#262E3F',
 
   // Status
   success: '#34C759',
   successLight: 'rgba(52, 199, 89, 0.12)',
-  warning: '#FF9500',
-  warningLight: 'rgba(255, 149, 0, 0.12)',
-  warningDark: '#C77700',
+  warning: '#E8833A',
+  warningLight: 'rgba(232, 131, 58, 0.12)',
+  warningDark: '#C46A25',
   error: '#FF3B30',
   errorLight: 'rgba(255, 59, 48, 0.10)',
-  info: '#007AFF',
+  info: '#8B42A3',
 
   severityLow: '#34C759',
-  severityMedium: '#FF9500',
+  severityMedium: '#E8833A',
   severityHigh: '#FF3B30',
 
   black: '#000000',
@@ -80,22 +85,22 @@ export const Colors = {
 };
 
 export const Gradients = {
-  brand: ['#F24D80', '#FF6699'] as const,
-  brandDeep: ['#D93A6A', '#F24D80', '#FF6699'] as const,
-  purple: ['#8C59BF', '#994DB3'] as const,
-  hero: ['#F24D80', '#FF6699', '#FF8561'] as const,
-  mesh: ['#F0F2F8', '#EDE8FF', '#FFF0F5'] as const,
-  primary: ['#007AFF', '#0055CC'] as const,
+  brand: ['#E84A7F', '#E84A7F'] as const,
+  brandDeep: ['#D94A72', '#F56389', '#F78AA6'] as const,
+  purple: ['#8B42A3', '#6E2F85'] as const,
+  hero: ['#F56389', '#F78AA6', '#E8833A'] as const,
+  mesh: ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const,
+  primary: ['#8B42A3', '#6E2F85'] as const,
   success: ['#34C759', '#2EDBBD'] as const,
-  sunset: ['#FF8561', '#F24D80', '#946BFA'] as const,
+  sunset: ['#E8833A', '#F56389', '#A66BBF'] as const,
 };
 
 export const Typography = {
   fontFamily: {
-    regular: 'System',
-    medium: 'System',
-    semiBold: 'System',
-    bold: 'System',
+    regular: 'Figtree-Regular',
+    medium: 'Figtree-Medium',
+    semiBold: 'Figtree-SemiBold',
+    bold: 'Figtree-Bold',
   },
   size: {
     xs: 11,
@@ -178,12 +183,13 @@ export const Shadow = {
     shadowRadius: 12,
     elevation: 6,
   }),
+  // Flat cards (Sweat style): a whisper of shadow only.
   card: {
-    shadowColor: '#6366F1',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 3,
+    shadowColor: '#262E3F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
 };
 
@@ -209,6 +215,20 @@ export const WELLNESS_CATEGORIES = [
 export { TAB_ICONS, CATEGORY_IONICONS, IconSize, categoryIonIcon } from './icons';
 export { fitnessModuleIonIcon } from './fitnessModuleIcons';
 export type { IoniconName } from './icons';
+
+/** Base under every screen when the Starlight design covers the whole app. */
+export const STARLIGHT_BASE = '#0B0D18';
+export const navigationThemeStarlight = {
+  dark: true as const,
+  colors: {
+    primary: Colors.primary,
+    background: STARLIGHT_BASE,
+    card: STARLIGHT_BASE,
+    text: '#F5F7FA',
+    border: 'rgba(255,255,255,0.09)',
+    notification: Colors.brand,
+  },
+};
 
 export const navigationTheme = {
   dark: false as const,

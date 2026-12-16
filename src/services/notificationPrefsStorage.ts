@@ -19,7 +19,7 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   dailyPlan: true,
   careplan: true,
   insights: true,
-  checkin: false,
+  checkin: true,
   milestone: true,
   inactivity: false,
   dailyPlanHour: 9,

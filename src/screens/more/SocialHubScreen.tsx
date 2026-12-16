@@ -65,7 +65,7 @@ export default function SocialHubScreen() {
 
   return (
     <AppScreen style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenHeader
           title="Social Accountability"
           subtitle="Stay connected and motivated without the pressure of rankings."

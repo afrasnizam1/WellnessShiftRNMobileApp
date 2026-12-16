@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import AppScreen from '../../components/common/AppScreen';
@@ -14,7 +14,15 @@ import { Screen } from '../../navigation/screenNames';
 import { navigationRef } from '../../navigation/navigationRef';
 import { greetingName } from '../../utils/greetingName';
 
-function ScaleBar({ progress, colors }: { progress: number; colors: string[] }) {
+function ScaleBar({ progress, colors }: { progress: number | null; colors: string[] }) {
+  // No value yet: show a faded track with no marker, so nothing looks like a real reading.
+  if (progress == null) {
+    return (
+      <View style={styles.scaleTrack}>
+        <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.scaleFill, styles.scaleEmpty]} />
+      </View>
+    );
+  }
   const clamped = Math.max(0.04, Math.min(1, progress));
   return (
     <View style={styles.scaleTrack}>
@@ -29,12 +37,31 @@ function MetricCard({
   value,
   progress,
   colors,
+  emptyHint,
+  onPressEmpty,
 }: {
   title: string;
-  value: string;
-  progress: number;
+  value: string | null;
+  progress: number | null;
   colors: string[];
+  /** Shown instead of a value when there is nothing to show yet. */
+  emptyHint?: string;
+  onPressEmpty?: () => void;
 }) {
+  if (value == null) {
+    return (
+      <Pressable
+        style={styles.metricCard}
+        onPress={onPressEmpty}
+        disabled={!onPressEmpty}
+        accessibilityRole={onPressEmpty ? 'button' : undefined}
+      >
+        <Text style={styles.metricTitle}>{title}</Text>
+        <Text style={styles.metricEmpty}>{emptyHint ?? 'Not enough data yet'}</Text>
+        <ScaleBar progress={null} colors={colors} />
+      </Pressable>
+    );
+  }
   return (
     <View style={styles.metricCard}>
       <Text style={styles.metricTitle}>{title}</Text>
@@ -85,7 +112,7 @@ function FactorCard({ factor }: { factor: Factor }) {
         <Text style={styles.factorTitle}>{factor.title}</Text>
         <Text style={styles.factorScore}>{factor.score.toFixed(1)} · {bandLabel(factor.score)}</Text>
       </View>
-      <ScaleBar progress={progress} colors={['#FFE0E8', '#389EFA']} />
+      <ScaleBar progress={progress} colors={['#FFE0E8', '#8B42A3']} />
       <Text style={styles.factorWhy}>{factor.why}</Text>
       <Text style={styles.factorImprove}>{factor.improve}</Text>
     </View>
@@ -97,7 +124,9 @@ export default function VirtualTwinScreen() {
   const user = useAppStore((s) => s.user);
   const wellnessScore = useAppStore((s) => s.wellnessScore);
   const lastQuizAnswers = useAppStore((s) => s.lastQuizAnswers);
-  const model = ANATOMY_MODELS['anatomy-study'];
+  // Textured full-body écorché (colour + normal maps) reads far more lifelike than the
+  // untextured anatomy-study mesh.
+  const model = ANATOMY_MODELS['muscle-model'];
 
   const result = useMemo(() => {
     if (!user?.dateOfBirth || !wellnessScore) return null;
@@ -127,7 +156,7 @@ export default function VirtualTwinScreen() {
       {
         title: 'Chronic inflammation (lifestyle)',
         score: inflammation,
-        why: 'This is a lifestyle estimate — not a blood test (such as CRP). Poor sleep, high stress, ultra-processed eating patterns, and low recovery can keep low-grade inflammation running, which is linked with older biological age.',
+        why: 'This is a lifestyle estimate, not a blood test (such as CRP). Poor sleep, high stress, ultra-processed eating patterns, and low recovery can keep low-grade inflammation running, which is linked with older biological age.',
         improve: 'Protect 7–9 hours of sleep, cut late caffeine, add plants and oily fish, and use short daily stress-down routines (walk, breathwork, mindfulness).',
       },
       {
@@ -174,6 +203,16 @@ export default function VirtualTwinScreen() {
     !user?.deeperCheckInComplete &&
     !isDeeperCheckInComplete(lastQuizAnswers);
 
+  const openProfile = () => {
+    navigation.navigate(Screen.tabMore, { screen: Screen.profile });
+  };
+
+  const biologicalAgeHint = !user?.dateOfBirth
+    ? 'Add date of birth in Profile'
+    : !wellnessScore
+      ? 'Complete the wellness check-in'
+      : 'Check date of birth in Profile';
+
   const openQuiz = () => {
     if (navigationRef.isReady()) {
       navigationRef.navigate(Screen.wellnessQuiz, needsDeeperCheckIn ? { mode: 'deeper' } : undefined);
@@ -199,21 +238,23 @@ export default function VirtualTwinScreen() {
           <View style={styles.metricsCol}>
             <MetricCard
               title="Biological age"
-              value={result ? String(Number.isInteger(result.biologicalAge) ? result.biologicalAge : result.biologicalAge.toFixed(1)) : '—'}
-              progress={result?.gaugeProgress ?? 0.4}
+              value={result ? String(Number.isInteger(result.biologicalAge) ? result.biologicalAge : result.biologicalAge.toFixed(1)) : null}
+              progress={result?.gaugeProgress ?? null}
               colors={['#B8E0FF', '#5B4CFF']}
+              emptyHint={biologicalAgeHint}
+              onPressEmpty={wellnessScore ? openProfile : openQuiz}
             />
             <MetricCard
               title="Metabolic health"
-              value={metabolic ? metabolic.toFixed(1) : '—'}
-              progress={metabolic / 10}
-              colors={['#C8F7E4', '#2EDBBD']}
+              value={metabolic ? metabolic.toFixed(1) : null}
+              progress={metabolic ? metabolic / 10 : null}
+              colors={['#C8F7E4', '#A66BBF']}
             />
             <MetricCard
               title="Inflammation resilience"
-              value={inflammation ? inflammation.toFixed(1) : '—'}
-              progress={inflammation / 10}
-              colors={['#FFE3C8', '#FF8561']}
+              value={inflammation ? inflammation.toFixed(1) : null}
+              progress={inflammation ? inflammation / 10 : null}
+              colors={['#FFE3C8', '#E8833A']}
             />
             <View style={[styles.metricCard, styles.metricSoon]}>
               <Text style={styles.metricTitle}>Lab biomarkers</Text>
@@ -226,7 +267,7 @@ export default function VirtualTwinScreen() {
         </View>
 
         <Text style={styles.body}>
-          Your twin is an estimate from your wellness assessment, age, and body metrics — not a
+          Your twin is an estimate from your wellness assessment, age, and body metrics, not a
           medical diagnosis or lab test. Metabolic health, chronic inflammation, sleep, stress,
           fitness, and environment all shift biological age in the same direction as your habits.
         </Text>
@@ -247,7 +288,7 @@ export default function VirtualTwinScreen() {
             <Text style={styles.refineTitle}>Want a more accurate biological age?</Text>
             <Text style={styles.refineBody}>
               Your twin is based on 10 starter questions. Answer 10 more and we merge them with
-              your first answers — that is what makes wellness score and biological age more accurate.
+              your first answers, that is what makes wellness score and biological age more accurate.
             </Text>
             <BrandButton label="Answer 10 more questions" onPress={openQuiz} />
           </View>
@@ -277,7 +318,7 @@ const styles = StyleSheet.create({
   },
   metricSoon: { opacity: 0.45 },
   metricTitle: {
-    fontSize: 10,
+    fontSize: Typography.size.xs,
     fontWeight: '700',
     color: Colors.textTertiary,
     textTransform: 'uppercase',
@@ -290,6 +331,14 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     marginVertical: 2,
   },
+  metricEmpty: {
+    fontSize: Typography.size.sm,
+    fontWeight: '700',
+    color: Colors.primary,
+    lineHeight: 18,
+    marginVertical: 6,
+  },
+  scaleEmpty: { opacity: 0.25 },
   soonLabel: { fontSize: Typography.size.xs, color: Colors.textTertiary, marginTop: 4, fontWeight: '600' },
   scaleTrack: {
     height: 6,
@@ -311,8 +360,8 @@ const styles = StyleSheet.create({
   linkLine: { fontSize: Typography.size.sm, fontWeight: '600', color: Colors.text, lineHeight: 20 },
   sectionTitle: {
     marginTop: Spacing.sm,
-    fontSize: Typography.size.base,
-    fontWeight: '800',
+    fontSize: Typography.size.lg,
+    fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.3,
   },

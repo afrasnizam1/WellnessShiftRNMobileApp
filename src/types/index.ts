@@ -124,10 +124,22 @@ export interface ActivitySnapshot {
   distanceKm: number;
   exerciseMinutes: number;
   heartRate?: number;
+  /** When the latest heart rate was recorded (ISO). */
+  heartRateAt?: string;
   /** Hours slept in the most recent overnight window (Apple Watch / Health). */
   sleepHours?: number;
   /** Average resting heart rate when available. */
   restingHeartRate?: number;
+  /** Latest heart rate variability (SDNN), milliseconds. */
+  hrvMs?: number;
+  flightsClimbed?: number;
+  /** Latest values logged in Apple Health / Health Connect (may be days old). */
+  weightKg?: number;
+  heightCm?: number;
+  bloodPressure?: { systolic: number; diastolic: number };
+  bloodGlucoseMmol?: number;
+  bloodOxygenPct?: number;
+  respiratoryRate?: number;
 }
 
 export interface DailyActivityPoint {
@@ -525,11 +537,11 @@ export type MainTabParamList = {
 export type MyCareStackParamList = {
   [Screen.myCare]: undefined;
   [Screen.connectClinician]: undefined;
+  [Screen.clinicianSharing]: undefined;
   [Screen.carePlan]: undefined;
   [Screen.messages]: undefined;
   [Screen.programs]: undefined;
   [Screen.programDetail]: { programId: string };
-  [Screen.coaching]: undefined;
   [Screen.scanCustomPlan]: undefined;
   [Screen.healthRecords]: undefined;
   [Screen.subscriptionPaywall]: { feature?: string; fromOnboarding?: boolean };
@@ -563,11 +575,13 @@ export type FitnessStackParamList = {
   [Screen.mealPlanner]: undefined;
   [Screen.highProteinMeals]: undefined;
   [Screen.foodScan]: undefined;
+  [Screen.workoutHub]: undefined;
+  [Screen.workoutDetail]: { workoutId: string } | undefined;
+  [Screen.workoutTracker]: { workoutId?: string } | undefined;
   [Screen.bodyMetrics]: undefined;
   [Screen.healthRecords]: undefined;
   [Screen.activityDashboard]: undefined;
   [Screen.stepsDetail]: undefined;
-  [Screen.premiumShop]: undefined;
   [Screen.organHealthNutrition]: undefined;
 };
 
@@ -633,6 +647,7 @@ export type MoreStackParamList = {
   [Screen.moreMenu]: undefined;
   [Screen.myCare]: undefined;
   [Screen.connectClinician]: undefined;
+  [Screen.clinicianSharing]: undefined;
   [Screen.contentLibrary]: undefined;
   [Screen.profile]: undefined;
   [Screen.carePlan]: undefined;
@@ -640,7 +655,6 @@ export type MoreStackParamList = {
   [Screen.programs]: undefined;
   [Screen.programDetail]: { program: ActiveProgram };
   [Screen.achievements]: undefined;
-  [Screen.coaching]: undefined;
   [Screen.notifications]: undefined;
   [Screen.subscription]: undefined;
   [Screen.help]: undefined;
@@ -649,18 +663,14 @@ export type MoreStackParamList = {
   [Screen.aiDisclosure]: { document?: 'ai' } | undefined;
   [Screen.healthDataDisclosure]: { document?: 'health' } | undefined;
   [Screen.dataRights]: undefined;
-  [Screen.newsletter]: undefined;
   [Screen.womensHealth]: undefined;
   [Screen.menstrualCycle]: undefined;
   [Screen.website]: WebViewScreenParams;
   [Screen.blog]: undefined;
-  [Screen.forum]: undefined;
   [Screen.scanCustomPlan]: undefined;
   [Screen.healthRecords]: undefined;
   [Screen.goals]: undefined;  [Screen.habitTracking]: undefined;
   [Screen.socialHub]: undefined;
-  [Screen.socialFeed]: undefined;
-  [Screen.leaderboard]: undefined;
   [Screen.socialFriends]: undefined;
   [Screen.socialChallenges]: undefined;
   [Screen.createChallenge]: undefined;

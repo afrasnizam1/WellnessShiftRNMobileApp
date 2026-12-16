@@ -211,7 +211,8 @@ export default function AnatomyModuleScreen() {
     if (lesson.locked) return;
     
     if (lesson.type === '3d') {
-      navigation.navigate(Screen.anatomyExplorer);
+      // 3D explorer hidden until the remote model host is live
+      return;
     } else if (lesson.type === 'video') {
       // Navigate to video player
       logger.log('Navigate to video player for lesson:', lesson.id);
@@ -350,13 +351,7 @@ export default function AnatomyModuleScreen() {
           {module.lessons.map(renderLessonCard)}
         </View>
 
-        <TouchableOpacity
-          style={styles.exploreButton}
-          onPress={() => navigation.navigate(Screen.anatomyExplorer)}
-        >
-          <Ionicons name="cube-outline" size={20} color={Colors.white} />
-          <Text style={styles.exploreButtonText}>Explore 3D Model</Text>
-        </TouchableOpacity>
+        {/* 3D Anatomy Explorer hidden until the remote model host is live */}
       </ScrollView>
     </AppScreen>
   );

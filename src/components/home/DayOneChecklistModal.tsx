@@ -12,11 +12,11 @@ type Props = {
   onClose: () => void;
   onMarkComplete: () => void;
   onOpenCheckIn: () => void;
-  onOpenAchievements: () => void;
+  onOpenCareTeam: () => void;
 };
 
 export default function DayOneChecklistModal({
-  visible, onClose, onMarkComplete, onOpenCheckIn, onOpenAchievements,
+  visible, onClose, onMarkComplete, onOpenCheckIn, onOpenCareTeam,
 }: Props) {
   const { user } = useAppStore();
   const [openedCheckIn, setOpenedCheckIn] = useState(false);
@@ -34,7 +34,7 @@ export default function DayOneChecklistModal({
   const items = [
     {
       title: 'Open Daily Check-In',
-      sub: openedCheckIn ? 'Great — keep the streak going' : 'Log mood and energy in one tap',
+      sub: openedCheckIn ? 'Great, keep the streak going' : 'Log mood and energy in one tap',
       done: openedCheckIn,
       action: () => { setOpenedCheckIn(true); onOpenCheckIn(); },
       actionLabel: 'Open Check-In',
@@ -47,11 +47,11 @@ export default function DayOneChecklistModal({
       actionLabel: 'I did this',
     },
     {
-      title: 'Peek at Streaks',
-      sub: 'More → Achievements & gamification',
+      title: 'Link your clinician',
+      sub: 'Have an invite code? Your clinician can follow your progress between visits',
       done: tappedStreaks,
-      action: () => { setTappedStreaks(true); onOpenAchievements(); },
-      actionLabel: 'I did this',
+      action: () => { setTappedStreaks(true); onOpenCareTeam(); },
+      actionLabel: 'Open My Care',
     },
   ];
 
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.borderLight,
   },
-  navTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  navTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   close: { color: Colors.primary, fontWeight: '600' },
   content: { padding: Spacing.base, gap: Spacing.md },
   title: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.text },

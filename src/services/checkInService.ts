@@ -193,7 +193,7 @@ export const checkInService = {
         energy: 5,
         stress: 5,
         sleep: 5,
-        notes: 'Streak freeze — day preserved',
+        notes: 'Streak freeze, day preserved',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         isFreeze: true,

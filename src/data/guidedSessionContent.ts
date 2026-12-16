@@ -18,7 +18,7 @@ export const MEDITATION_TECHNIQUES: MeditationTechnique[] = [
     cues: [
       'Settle into a comfortable position. Soften your shoulders.',
       'Feel the breath at your nostrils or the rise of your belly.',
-      'When the mind wanders — and it will — gently return without judgement.',
+      'When the mind wanders, and it will, gently return without judgement.',
       'Each return is the practice. You are doing it correctly.',
       'Let the breath find its natural rhythm. Simply observe.',
     ],
@@ -31,7 +31,7 @@ export const MEDITATION_TECHNIQUES: MeditationTechnique[] = [
     icon: 'body-outline',
     cues: [
       'Close your eyes. Take three slow breaths to arrive.',
-      'Bring attention to the top of your head — notice any sensation.',
+      'Bring attention to the top of your head, notice any sensation.',
       'Move slowly: forehead, jaw, neck, shoulders, arms, hands.',
       'Scan chest, belly, hips, legs, feet. Soften each area on the exhale.',
       'Rest in whole-body awareness for a few breaths.',
@@ -47,7 +47,7 @@ export const MEDITATION_TECHNIQUES: MeditationTechnique[] = [
       'Place a hand on your heart if that feels comfortable.',
       'Silently repeat: "May I be safe. May I be healthy. May I live with ease."',
       'Picture someone you care for. Wish them the same phrases.',
-      'Extend kindness to someone neutral — a neighbour, colleague.',
+      'Extend kindness to someone neutral, a neighbour, colleague.',
       'Return to yourself. Let the phrases settle like a warm light.',
     ],
     closingCue: 'Carry this kindness into the next thing you do.',
@@ -59,9 +59,9 @@ export const MEDITATION_TECHNIQUES: MeditationTechnique[] = [
     icon: 'leaf-outline',
     cues: [
       'Sit with eyes softly open or closed.',
-      'Sounds arise and pass — no need to label them good or bad.',
+      'Sounds arise and pass, no need to label them good or bad.',
       'Thoughts are clouds passing through sky. You are the sky.',
-      'Sensations, emotions, images — welcome all, push away none.',
+      'Sensations, emotions, images, welcome all, push away none.',
       'Rest in spacious awareness for these final moments.',
     ],
     closingCue: 'Notice one thing you are grateful for right now.',

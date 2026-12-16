@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
 import { subscriptionService } from '../../services/subscriptionService';
-import { getEffectiveTier, isPurchaseCancelled, STORE_UNAVAILABLE } from '../../services/iap';
+import { getEffectiveTier, getProductId, iapService, isPurchaseCancelled, STORE_UNAVAILABLE } from '../../services/iap';
 import { appConfig } from '../../config/appConfig';
 import type { SubscriptionTier } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
@@ -19,34 +19,39 @@ const PLANS = [
     name: 'Free',
     color: Colors.textSecondary,
     features: [
-      'Basic health calculators',
-      'Limited Wellness Coach messages',
-      '3 brain games per day',
-      'Progress tracking',
+      'Wellness score, sphere and daily plan',
+      'Daily check-ins and Apple Health sync',
+      'Connect your clinician: care plans, messages and updates',
+      'Progress chart and the learning library',
+      '5 Wellness Coach messages a day',
+      '3 brain games a day',
     ],
   },
   {
     tier: 'growth' as const,
-    name: 'Growth',
+    name: 'Plus',
     color: Colors.primary,
     popular: true,
     features: [
       'Everything in Free',
-      'Higher Wellness Coach allowance',
-      'Advanced analytics',
-      'PDF wellness export',
+      'Unlimited Wellness Coach',
+      'Full progress history and advanced analytics',
+      'PDF wellness report to take to appointments',
       'Meal planning tools',
+      'Unlimited brain games and meditation',
+      'All health calculators',
     ],
   },
   {
     tier: 'pro' as const,
-    name: 'Pro',
+    name: 'Premium',
     color: Colors.accent,
     features: [
-      'Everything in Growth',
-      'Custom workouts',
-      'Clinician integrations',
+      'Everything in Plus',
+      'Custom workouts and the full workout library',
+      'Structured multi-week programmes',
       'Advanced brain training',
+      'Early access to new features',
     ],
   },
 ];
@@ -194,6 +199,13 @@ export default function SubscriptionScreen() {
                     <Text style={styles.planPrice}>{price}</Text>
                     <Text style={styles.planPeriod}>{period}</Text>
                   </View>
+                  <View>
+                    {plan.tier !== 'free' && pricesLoaded && canUpgrade && iapService.trialDaysForProduct(getProductId(plan.tier, billingPeriod)) > 0 ? (
+                      <Text style={[styles.trialPill, { color: plan.color }]}>
+                        {iapService.trialDaysForProduct(getProductId(plan.tier, billingPeriod))} days free
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
                 {isCurrent && (
                   <View style={styles.currentBadge}>
@@ -274,7 +286,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
 
   currentBanner: {
@@ -322,6 +334,7 @@ const styles = StyleSheet.create({
   planName: { fontSize: Typography.size.lg, fontWeight: '700' },
   planPriceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2, marginTop: 4 },
   planPrice: { fontSize: Typography.size['2xl'], fontWeight: '700', color: Colors.text },
+  trialPill: { fontSize: Typography.size.sm, fontWeight: '700', marginTop: 2 },
   planPeriod: { fontSize: Typography.size.sm, color: Colors.textSecondary },
   currentBadge: {
     backgroundColor: Colors.primary + '20',

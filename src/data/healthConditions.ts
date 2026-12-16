@@ -85,7 +85,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
     relatedConditions: ['depression', 'insomnia', 'digestive-issues'],
     severity: 'moderate',
     icon: 'alert-circle-outline',
-    color: '#FF9500',
+    color: '#E8833A',
   },
   {
     id: 'insomnia',
@@ -100,7 +100,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
     relatedConditions: ['depression', 'anxiety', 'chronic-pain'],
     severity: 'moderate',
     icon: 'moon-outline',
-    color: '#946BFA',
+    color: '#A66BBF',
   },
   {
     id: 'burnout',
@@ -162,7 +162,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
     relatedConditions: ['sciatica', 'arthritis', 'obesity'],
     severity: 'moderate',
     icon: 'accessibility-outline',
-    color: '#FF9500',
+    color: '#E8833A',
   },
   {
     id: 'arthritis',
@@ -209,7 +209,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
     relatedConditions: ['depression', 'anxiety', 'sleep-disorders'],
     severity: 'moderate',
     icon: 'thunderstorm-outline',
-    color: '#946BFA',
+    color: '#A66BBF',
   },
   {
     id: 'fibromyalgia',
@@ -241,7 +241,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
     relatedConditions: ['diabetes', 'heart-disease', 'arthritis'],
     severity: 'moderate',
     icon: 'scale-outline',
-    color: '#FF9500',
+    color: '#E8833A',
   },
   {
     id: 'high-cholesterol',
@@ -312,7 +312,7 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
 export const CONDITION_CATEGORIES = [
   { id: 'mental', name: 'Mental Health', icon: 'brain-outline', color: '#5B6CFF' },
   { id: 'physical', name: 'Physical Health', icon: 'fitness-outline', color: '#34C759' },
-  { id: 'chronic', name: 'Chronic Conditions', icon: 'time-outline', color: '#FF9500' },
+  { id: 'chronic', name: 'Chronic Conditions', icon: 'time-outline', color: '#E8833A' },
   { id: 'preventive', name: 'Preventive Health', icon: 'shield-checkmark-outline', color: '#AF52DE' },
   { id: 'womens', name: "Women's Health", icon: 'woman-outline', color: '#FF6B6B' },
   { id: 'mens', name: "Men's Health", icon: 'male-outline', color: '#4ECDC4' },

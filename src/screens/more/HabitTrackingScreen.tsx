@@ -72,7 +72,7 @@ export default function HabitTrackingScreen() {
         title="Habit Tracker"
         onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? null : habits.length === 0 && !adding ? (
           <AppCard style={styles.empty}>
             <Ionicons name="checkbox-outline" size={40} color={Colors.textTertiary} />

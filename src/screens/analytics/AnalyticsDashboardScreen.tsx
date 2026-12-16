@@ -2,12 +2,12 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Screen } from '../../navigation/screenNames';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LineChart, BarChart, PieChart } from 'react-native-gifted-charts';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Shadow, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
 import { AppCard, ScreenHeader, SegmentedControl, ListRow, AnimatedPressable, IconBadge, CategoryIcon, BrandButton } from '../../components/ui';
 import {
   BarChartTooltip,
@@ -358,10 +358,10 @@ export default function AnalyticsDashboardScreen() {
           subtitle={scoreLabel(score)}
           hint={
             score < 5
-              ? 'Focus area — try Fitness Hub modules or daily plan tasks in this category.'
+              ? 'Focus area, try Fitness Hub modules or daily plan tasks in this category.'
               : score >= 7
-                ? 'Strength — keep up your current habits!'
-                : 'Room to grow — small daily improvements add up.'
+                ? 'Strength, keep up your current habits!'
+                : 'Room to grow, small daily improvements add up.'
           }
           color={meta?.color ?? Colors.primary}
           onClear={() => selectCategory(null)}
@@ -390,26 +390,52 @@ export default function AnalyticsDashboardScreen() {
   ];
 
   return (
-    <AppScreen style={styles.safe}>
+    <AppScreen style={styles.safe} mesh={false} backgroundColor={Colors.backgroundAlt}>
       <View style={styles.header}>
-        <ScreenHeader
-          title="Analytics"
-          actions={[
-            { icon: 'options-outline', onPress: () => setShowCustomize(true) },
-            { icon: 'share-outline', onPress: () => navigation.navigate(Screen.wellnessExport) },
-            { icon: 'stats-chart-outline', onPress: () => navigation.navigate(Screen.progressTracking) },
-          ]}
-        />
-        <SegmentedControl
-          options={TABS}
-          value={activeTab}
-          onChange={(tab) => {
-            setActiveTab(tab);
-            setSelectedTrendIndex(-1);
-            setSelectedHealthKey(null);
-          }}
-          compact
-        />
+        <View style={styles.titleRow}>
+          <View style={styles.titleText}>
+            <Text style={styles.kicker}>YOUR PROGRESS</Text>
+            <Text style={styles.headerTitle}>Analytics</Text>
+          </View>
+          <View style={styles.headerActions}>
+            {([
+              { icon: 'options-outline', label: 'Customise', onPress: () => setShowCustomize(true) },
+              { icon: 'share-outline', label: 'Export', onPress: () => navigation.navigate(Screen.wellnessExport) },
+              { icon: 'stats-chart-outline', label: 'Progress', onPress: () => navigation.navigate(Screen.progressTracking) },
+            ] as const).map((a) => (
+              <Pressable
+                key={a.icon}
+                onPress={a.onPress}
+                style={styles.roundBtn}
+                accessibilityRole="button"
+                accessibilityLabel={a.label}
+                hitSlop={4}
+              >
+                <Ionicons name={a.icon} size={17} color={Colors.text} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <View style={styles.tabs}>
+          {TABS.map((tab) => {
+            const active = activeTab === tab;
+            return (
+              <Pressable
+                key={tab}
+                onPress={() => {
+                  setActiveTab(tab);
+                  setSelectedTrendIndex(-1);
+                  setSelectedHealthKey(null);
+                }}
+                style={[styles.tabPill, active && styles.tabPillActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+              >
+                <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       <ScrollView
@@ -471,19 +497,31 @@ export default function AnalyticsDashboardScreen() {
 
         <View style={styles.aiCard}>
           <View style={styles.aiHeader}>
-            <IconBadge name="sparkles-outline" color={Colors.brand} size="sm" />
+            <View style={styles.aiIcon}>
+              <Ionicons name="sparkles" size={17} color={Colors.primary} />
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.aiTitle}>Coach summary</Text>
               <Text style={styles.aiSub}>
-                What’s going well vs what needs improvement — based on your scores, activity & habits.
+                What’s going well vs what needs improvement, based on your scores, activity & habits.
               </Text>
             </View>
           </View>
-          <BrandButton
-            label={summarising ? 'Summarising…' : aiSummary ? 'Refresh summary' : 'Summarise with Coach'}
+          <Pressable
             onPress={runAiSummary}
-            loading={summarising}
-          />
+            disabled={summarising}
+            style={({ pressed }) => [styles.summaryBtn, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+          >
+            {summarising ? (
+              <ActivityIndicator size="small" color={Colors.white} />
+            ) : (
+              <Ionicons name="sparkles" size={15} color={Colors.white} />
+            )}
+            <Text style={styles.summaryBtnText}>
+              {summarising ? 'Summarising…' : aiSummary ? 'Refresh summary' : 'Summarise with Coach'}
+            </Text>
+          </Pressable>
           {aiSummary ? (
             <View style={styles.aiResult}>
               <Text style={styles.aiHeadline}>{aiSummary.headline}</Text>
@@ -855,20 +893,20 @@ export default function AnalyticsDashboardScreen() {
                   label="Steps"
                   value={activity?.steps ?? 0}
                   goal={customization.showGoalsProgress ? customization.stepsGoal : DEFAULT_ACTIVITY_GOALS.steps}
-                  color="#389EFA"
+                  color="#8B42A3"
                 />
                 <ActivityRing
                   label="Calories"
                   value={activity?.calories ?? 0}
                   goal={customization.showGoalsProgress ? customization.caloriesGoal : DEFAULT_ACTIVITY_GOALS.calories}
-                  color="#FF8561"
+                  color="#E8833A"
                   unit="kcal"
                 />
                 <ActivityRing
                   label="Exercise"
                   value={activity?.exerciseMinutes ?? 0}
                   goal={customization.showGoalsProgress ? customization.exerciseGoal : DEFAULT_ACTIVITY_GOALS.exerciseMinutes}
-                  color="#946BFA"
+                  color="#A66BBF"
                   unit="min"
                 />
               </View>
@@ -876,7 +914,7 @@ export default function AnalyticsDashboardScreen() {
 
             {activityHistory.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>Activity Snapshot — 7 days</Text>
+                <Text style={styles.cardTitle}>Activity Snapshot, 7 days</Text>
                 <Text style={styles.chartHint}>Steps</Text>
                 <WeeklyBarChart
                   data={activityHistory}
@@ -904,20 +942,20 @@ export default function AnalyticsDashboardScreen() {
             {activityHistory.length > 0 && (
               <>
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>Active energy — 7 days</Text>
-                  <WeeklyBarChart data={activityHistory} metric="calories" color="#FF8561" goal={400} />
+                  <Text style={styles.cardTitle}>Active energy, 7 days</Text>
+                  <WeeklyBarChart data={activityHistory} metric="calories" color="#E8833A" goal={400} />
                 </View>
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>Exercise minutes — 7 days</Text>
-                  <WeeklyBarChart data={activityHistory} metric="exerciseMinutes" color="#946BFA" goal={30} />
+                  <Text style={styles.cardTitle}>Exercise minutes, 7 days</Text>
+                  <WeeklyBarChart data={activityHistory} metric="exerciseMinutes" color="#A66BBF" goal={30} />
                 </View>
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>Distance — 7 days</Text>
-                  <WeeklyBarChart data={activityHistory} metric="distanceKm" color="#389EFA" />
+                  <Text style={styles.cardTitle}>Distance, 7 days</Text>
+                  <WeeklyBarChart data={activityHistory} metric="distanceKm" color="#8B42A3" />
                 </View>
                 {activityHistory.some((d) => (d.sleepHours ?? 0) > 0) && (
                   <View style={styles.card}>
-                    <Text style={styles.cardTitle}>Sleep — 7 days</Text>
+                    <Text style={styles.cardTitle}>Sleep, 7 days</Text>
                     <WeeklyBarChart data={activityHistory} metric="sleepHours" color="#5B6EE1" goal={8} />
                   </View>
                 )}
@@ -930,7 +968,7 @@ export default function AnalyticsDashboardScreen() {
                 <WeeklyBarChart
                   data={fourteenDayHistory}
                   metric="steps"
-                  color="#389EFA"
+                  color="#8B42A3"
                   height={56}
                 />
               </View>
@@ -1031,10 +1069,10 @@ export default function AnalyticsDashboardScreen() {
                       <Text style={[styles.insightRowTitle, isSelected && { color: cat.color }]}>{cat.label}</Text>
                       <Text style={styles.insightRowSub}>
                         {score < 4
-                          ? `Score ${score.toFixed(1)} — focus area this week`
+                          ? `Score ${score.toFixed(1)}, focus area this week`
                           : score < 7
-                            ? `Score ${score.toFixed(1)} — room for improvement`
-                            : `Score ${score.toFixed(1)} — keep it up!`}
+                            ? `Score ${score.toFixed(1)}, room for improvement`
+                            : `Score ${score.toFixed(1)}, keep it up!`}
                       </Text>
                     </View>
                     <Text style={[styles.insightScore, { color: scoreLabelColor(score) }]}>
@@ -1103,21 +1141,46 @@ export default function AnalyticsDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
-  header: { paddingHorizontal: Spacing.base, gap: Spacing.md },
+  safe: { flex: 1, backgroundColor: Colors.backgroundAlt },
+  header: { paddingHorizontal: Spacing.base, paddingTop: Spacing.sm, paddingBottom: Spacing.xs, gap: Spacing.sm },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  titleText: { flex: 1 },
+  kicker: { fontSize: Typography.size.xs, fontWeight: '700', letterSpacing: 1.2, color: Colors.primary, marginBottom: 2 },
+  headerTitle: { fontSize: Typography.size['2xl'], fontWeight: '700', color: Colors.text, letterSpacing: -0.6 },
+  headerActions: { flexDirection: 'row', gap: 8, marginBottom: 4 },
+  roundBtn: {
+    width: 38, height: 38, borderRadius: 19, backgroundColor: Colors.surface,
+    alignItems: 'center', justifyContent: 'center', ...Shadow.card,
+  },
+  tabs: { flexDirection: 'row', gap: 6 },
+  tabPill: {
+    flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: Radius.pill,
+    backgroundColor: Colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border,
+  },
+  tabPillActive: { backgroundColor: Colors.text, borderColor: Colors.text },
+  tabText: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.textSecondary },
+  tabTextActive: { color: Colors.white },
+  aiIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  summaryBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: Colors.text, borderRadius: Radius.pill, paddingVertical: 12,
+  },
+  summaryBtnText: { fontSize: Typography.size.sm, fontWeight: '800', color: Colors.white },
   scroll: { flex: 1 },
   content: {
-    padding: Spacing.base,
+    paddingHorizontal: Spacing.base,
+    paddingTop: Spacing.sm,
     gap: Spacing.md,
     paddingBottom: tabBarScrollPadding,
   },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     padding: Spacing.base,
     gap: Spacing.md,
+    ...Shadow.card,
   },
-  cardTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text, letterSpacing: -0.3 },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text, letterSpacing: -0.3 },
   cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   chartHint: { fontSize: Typography.size.xs, color: Colors.textTertiary, marginTop: -Spacing.sm },
 
@@ -1137,11 +1200,10 @@ const styles = StyleSheet.create({
 
   aiCard: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     padding: Spacing.base,
     gap: Spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.brandMuted,
+    ...Shadow.card,
   },
   aiHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   aiTitle: { fontSize: Typography.size.base, fontWeight: '800', color: Colors.text },
@@ -1161,7 +1223,7 @@ const styles = StyleSheet.create({
   aiSection: { gap: Spacing.xs, marginTop: Spacing.xs },
   aiSectionLabel: {
     fontSize: Typography.size.xs,
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.text,
     textTransform: 'uppercase',
     letterSpacing: 0.6,

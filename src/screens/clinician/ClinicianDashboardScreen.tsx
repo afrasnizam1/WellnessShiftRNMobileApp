@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import CareValueCard from '../../components/care/CareValueCard';
 import { Screen } from '../../navigation/screenNames';
 import {
   View,
@@ -14,16 +15,15 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
-import { ClinicianLayout, ClinicianTheme, ClinicianType } from '../../theme/clinicianTheme';
+import { ClinicianLayout, ClinicianTheme } from '../../theme/clinicianTheme';
 import { useAppStore } from '../../store';
 import { clinicianService } from '../../services/clinicianService';
 import type { ClinicianStackParamList } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
-import ClinicianHeroHeader from '../../components/clinician/ClinicianHeroHeader';
-import ClinicianStatsRow from '../../components/clinician/ClinicianStatsRow';
-import ClinicianPatientCard from '../../components/clinician/ClinicianPatientCard';
-import { ClinicianQuickActions } from '../../components/clinician/ClinicianQuickAction';
-import { AnimatedPressable, AppCard, ListRow } from '../../components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Polyline } from 'react-native-svg';
+import { AnimatedPressable } from '../../components/ui';
+import type { PatientSummary } from '../../types';
 
 type Nav = NativeStackNavigationProp<ClinicianStackParamList>;
 
@@ -31,15 +31,9 @@ function formatInviteCode(code: string): string {
   return code.trim().toUpperCase().split('').join(' ');
 }
 
-function Section({
-  title,
-  children,
-  action,
-}: {
-  title?: string;
-  children: React.ReactNode;
-  action?: React.ReactNode;
-}) {
+const INK = '#2E1240';
+
+function Section({ title, children, action }: { title?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <View style={styles.section}>
       {title ? (
@@ -53,8 +47,68 @@ function Section({
   );
 }
 
+function scoreTone(score: number): string {
+  if (score >= 7) return Colors.success;
+  if (score >= 5) return Colors.warning;
+  return Colors.error;
+}
+
+function initials(name: string): string {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || '?';
+}
+
+function Sparkline({ values, color }: { values: number[]; color: string }) {
+  const W = 64;
+  const H = 26;
+  if (values.length < 2) {
+    return <View style={{ width: W, height: H, justifyContent: 'center' }}><View style={{ height: 2, borderRadius: 1, backgroundColor: '#E6E8EC' }} /></View>;
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values
+    .map((v, i) => `${2 + (i * (W - 4)) / (values.length - 1)},${H - 3 - ((v - min) / span) * (H - 6)}`)
+    .join(' ');
+  return (
+    <Svg width={W} height={H} accessibilityLabel="Score trend">
+      <Polyline points={pts} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function PatientRow({ patient, trend, onPress, last }: { patient: PatientSummary; trend?: number[]; onPress: () => void; last?: boolean }) {
+  const tone = scoreTone(patient.wellnessScore);
+  const values = trend ?? [];
+  const delta = values.length >= 2 ? values[values.length - 1] - values[0] : 0;
+  const trendColor = values.length < 2 || Math.abs(delta) < 0.1 ? '#9AA1AE' : delta > 0 ? '#1E9E5A' : '#D93A4A';
+  const deltaText = values.length >= 2 && Math.abs(delta) >= 0.1 ? `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(1)}` : null;
+  return (
+    <AnimatedPressable onPress={onPress} style={[styles.patientRow, !last && styles.patientDivider]} accessibilityRole="button"
+      accessibilityLabel={`${patient.displayName}, wellness ${patient.wellnessScore.toFixed(1)}${deltaText ? `, ${delta > 0 ? 'up' : 'down'} ${Math.abs(delta).toFixed(1)}` : ''}`}>
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{initials(patient.displayName)}</Text>
+        {patient.needsAttention ? <View style={styles.avatarDot} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.patientName} numberOfLines={1}>{patient.displayName}</Text>
+        <Text style={styles.patientMeta} numberOfLines={1}>
+          {patient.needsAttention ? 'Needs attention · ' : ''}Active {patient.lastActive}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <Sparkline values={values} color={trendColor} />
+        {deltaText ? <Text style={[styles.delta, { color: trendColor }]}>{deltaText}</Text> : null}
+      </View>
+      <View style={[styles.scorePill, { backgroundColor: tone + '1A' }]}>
+        <Text style={[styles.scorePillText, { color: tone }]}>{patient.wellnessScore.toFixed(1)}</Text>
+      </View>
+    </AnimatedPressable>
+  );
+}
+
 export default function ClinicianDashboardScreen() {
   const navigation = useNavigation<Nav>();
+  const insets = useSafeAreaInsets();
   const user = useAppStore((s) => s.user);
   const [patients, setPatients] = useState<Awaited<ReturnType<typeof clinicianService.fetchLinkedPatients>>>([]);
   const [inviteCode, setInviteCode] = useState<string | null>(null);
@@ -62,6 +116,7 @@ export default function ClinicianDashboardScreen() {
   const [activePlans, setActivePlans] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [trends, setTrends] = useState<Record<string, number[]>>({});
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -87,6 +142,16 @@ export default function ClinicianDashboardScreen() {
     });
     return unsub;
   }, [user, load]);
+
+  // Score trends for the patients shown on Home (sparklines).
+  const trendKey = patients.slice(0, 8).map((p) => p.uid).join(',');
+  useEffect(() => {
+    if (!trendKey) return;
+    let live = true;
+    Promise.all(trendKey.split(',').map(async (uid) => [uid, await clinicianService.getScoreTrend(uid)] as const))
+      .then((rows) => { if (live) setTrends(Object.fromEntries(rows)); });
+    return () => { live = false; };
+  }, [trendKey, refreshing]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -128,7 +193,7 @@ export default function ClinicianDashboardScreen() {
   const QUICK_ACTIONS = [
     {
       icon: 'document-text-outline',
-      title: 'Care Plan',
+      title: 'New plan',
       subtitle: 'Create new',
       color: Colors.brand,
       bg: Colors.brandSubtle,
@@ -136,7 +201,7 @@ export default function ClinicianDashboardScreen() {
     },
     {
       icon: 'person-add-outline',
-      title: 'Add Patient',
+      title: 'Add patient',
       subtitle: 'Link by email',
       color: ClinicianTheme.accent,
       bg: ClinicianTheme.accentSoft,
@@ -171,6 +236,23 @@ export default function ClinicianDashboardScreen() {
     { icon: 'shield-checkmark-outline' as const, title: 'Legal', subtitle: 'Policies & terms', screen: Screen.clinicianLegal },
   ];
 
+  const hour = new Date().getHours();
+  const timeGreeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const goPatients = (attentionOnly: boolean) =>
+    navigation.navigate(Screen.clinicianTabs, { screen: Screen.patients, params: { attentionOnly } });
+  const avgScore = patients.length ? patients.reduce((n, p) => n + (p.wellnessScore || 0), 0) / patients.length : 0;
+  const ringR = 38;
+  const ringC = 2 * Math.PI * ringR;
+  const initialsMe = initials(user?.displayName ?? '');
+  const TILES = [
+    { icon: 'chatbubbles-outline', label: 'Inbox', color: Colors.physical, bg: '#FDEBF2', dot: unread > 0, onPress: () => navigation.navigate(Screen.clinicianInbox) },
+    { icon: 'library-outline', label: 'Modules', color: '#1E9E5A', bg: '#E6F6EE', dot: false, onPress: () => navigation.navigate(Screen.clinicianModuleLibrary) },
+    { icon: 'calendar-outline', label: 'Schedule', color: '#3478F6', bg: '#E8F0FE', dot: false, onPress: () => navigation.navigate(Screen.clinicianSchedule) },
+    { icon: 'notifications-outline', label: 'Nudges', color: '#D9822B', bg: '#FFF3E3', dot: false, onPress: () => navigation.navigate(Screen.betweenVisits) },
+  ];
+  const MORE_TOOLS = PRACTICE_TOOLS.filter((t) => t.screen !== Screen.clinicianSchedule && t.screen !== Screen.betweenVisits);
+
   if (loading) {
     return (
       <AppScreen mesh={false} backgroundColor={ClinicianTheme.canvas} style={styles.loading}>
@@ -181,365 +263,196 @@ export default function ClinicianDashboardScreen() {
 
   return (
     <View style={styles.root}>
-      <ClinicianHeroHeader
-        title={`Hello, ${greetingName}`}
-        subtitle={`${patients.length} patient${patients.length === 1 ? '' : 's'} · ${activePlans} active plan${activePlans === 1 ? '' : 's'}`}
-        actions={[
-          { icon: 'refresh-outline', onPress: onRefresh, accessibilityLabel: 'Refresh' },
-          {
-            icon: 'mail-unread-outline',
-            onPress: () => navigation.navigate(Screen.clinicianInbox),
-            badge: unread,
-            accessibilityLabel: 'Inbox',
-          },
-        ]}
-      />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.sm }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ClinicianTheme.accent} />}
+      >
+        {/* Greeting */}
+        <View style={styles.topRow}>
+          <View style={styles.me}><Text style={styles.meText}>{initialsMe}</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.date}>{today}</Text>
+            <Text style={styles.greeting} numberOfLines={1}>{timeGreeting}, {greetingName}</Text>
+          </View>
+          <AnimatedPressable onPress={() => navigation.navigate(Screen.clinicianInbox)} style={styles.roundBtn} accessibilityRole="button"
+            accessibilityLabel={unread > 0 ? `Inbox, ${unread} unread` : 'Inbox'}>
+            <Ionicons name="mail-outline" size={20} color={Colors.text} />
+            {unread > 0 ? <View style={styles.roundDot} /> : null}
+          </AnimatedPressable>
+        </View>
 
-      <AppScreen mesh={false} backgroundColor={ClinicianTheme.canvas} style={styles.body} edges={[]}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ClinicianTheme.accent} />
-          }
+        {/* Invite code, right at the top */}
+        {inviteCode ? (
+          <View style={styles.codeCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.codeLabel}>YOUR INVITE CODE</Text>
+              <Text style={styles.code} selectable numberOfLines={1} adjustsFontSizeToFit>{formatInviteCode(inviteCode)}</Text>
+              <Text style={styles.codeHint}>Patients enter this in My Care to join you</Text>
+            </View>
+            <AnimatedPressable style={styles.codeShare} onPress={shareInviteCode} accessibilityRole="button" accessibilityLabel="Share invite code">
+              <Ionicons name="share-outline" size={16} color={INK} />
+              <Text style={styles.codeShareText}>Share</Text>
+            </AnimatedPressable>
+          </View>
+        ) : null}
+
+        {/* Overview: average score ring + counts */}
+        <View style={styles.overview}>
+          <Svg width={96} height={96} viewBox="0 0 96 96" accessibilityLabel={`Average patient score ${avgScore.toFixed(1)} out of 10`}>
+            <Circle cx={48} cy={48} r={ringR} stroke="#EEE8F3" strokeWidth={10} fill="none" />
+            <Circle cx={48} cy={48} r={ringR} stroke={ClinicianTheme.accent} strokeWidth={10} fill="none" strokeLinecap="round"
+              strokeDasharray={`${(Math.min(10, avgScore) / 10) * ringC} ${ringC}`} transform="rotate(-90 48 48)" />
+          </Svg>
+          <View style={styles.ringCenter} pointerEvents="none">
+            <Text style={styles.ringValue}>{patients.length ? avgScore.toFixed(1) : '–'}</Text>
+          </View>
+          <View style={{ flex: 1, gap: 10 }}>
+            <Text style={styles.overviewLabel}>Average patient score</Text>
+            <View style={styles.countsRow}>
+              <AnimatedPressable onPress={() => goPatients(false)} accessibilityRole="button" accessibilityLabel={`${patients.length} patients`}>
+                <Text style={styles.countValue}>{patients.length}</Text>
+                <Text style={styles.countLabel}>Patients</Text>
+              </AnimatedPressable>
+              <AnimatedPressable onPress={() => goPatients(true)} accessibilityRole="button" accessibilityLabel={`${attentionPatients.length} need attention`}>
+                <Text style={[styles.countValue, attentionPatients.length > 0 && { color: '#C2185B' }]}>{attentionPatients.length}</Text>
+                <Text style={styles.countLabel}>Attention</Text>
+              </AnimatedPressable>
+              <View>
+                <Text style={styles.countValue}>{activePlans}</Text>
+                <Text style={styles.countLabel}>Plans</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Main actions */}
+        <View style={styles.mainActions}>
+          <AnimatedPressable style={[styles.bigBtn, styles.bigBtnPrimary]} onPress={openNewCarePlan} accessibilityRole="button">
+            <Ionicons name="document-text-outline" size={18} color={Colors.white} />
+            <Text style={styles.bigBtnPrimaryText}>New care plan</Text>
+          </AnimatedPressable>
+          <AnimatedPressable style={[styles.bigBtn, styles.bigBtnOutline]} onPress={() => navigation.navigate(Screen.addPatient)} accessibilityRole="button">
+            <Ionicons name="person-add-outline" size={18} color={Colors.text} />
+            <Text style={styles.bigBtnOutlineText}>Add patient</Text>
+          </AnimatedPressable>
+        </View>
+
+        {/* Quick tiles */}
+        <View style={styles.tilesRow}>
+          {TILES.map((t) => (
+            <AnimatedPressable key={t.label} style={styles.tile} onPress={t.onPress} accessibilityRole="button" accessibilityLabel={t.label}>
+              <View style={[styles.tileIcon, { backgroundColor: t.bg }]}>
+                <Ionicons name={t.icon as any} size={20} color={t.color} />
+                {t.dot ? <View style={styles.tileDot} /> : null}
+              </View>
+              <Text style={styles.tileLabel}>{t.label}</Text>
+            </AnimatedPressable>
+          ))}
+        </View>
+
+        {/* Patients */}
+        <Section
+          title={patients.length ? 'Your patients' : 'Get started'}
+          action={patients.length ? (
+            <AnimatedPressable onPress={() => goPatients(false)} hitSlop={8}>
+              <Text style={styles.seeAll}>See all</Text>
+            </AnimatedPressable>
+          ) : null}
         >
-          <View style={styles.statsBlock}>
-            <ClinicianStatsRow
-              stats={[
-                {
-                  label: 'Patients',
-                  value: patients.length,
-                  icon: 'people-outline',
-                  color: ClinicianTheme.accent,
-                  bg: ClinicianTheme.accentSoft,
-                  onPress: () =>
-                    navigation.navigate(Screen.clinicianTabs, {
-                      screen: Screen.patients,
-                      params: { attentionOnly: false },
-                    }),
-                },
-                {
-                  label: 'Attention',
-                  value: attentionPatients.length,
-                  icon: 'alert-circle-outline',
-                  color: Colors.error,
-                  bg: Colors.errorLight,
-                  alert: attentionPatients.length > 0,
-                  onPress: () =>
-                    navigation.navigate(Screen.clinicianTabs, {
-                      screen: Screen.patients,
-                      params: { attentionOnly: true },
-                    }),
-                },
-                {
-                  label: 'Unread',
-                  value: unread,
-                  icon: 'chatbubble-outline',
-                  color: Colors.physical,
-                  bg: Colors.primaryLight,
-                  alert: unread > 0,
-                  onPress: () => navigation.navigate(Screen.clinicianInbox),
-                },
-              ]}
-            />
-          </View>
-
-          {inviteCode ? (
-            <Section title="Invite patients">
-              <AppCard style={styles.inviteCard}>
-                <View style={styles.inviteHeader}>
-                  <View style={styles.inviteIcon}>
-                    <Ionicons name="qr-code-outline" size={18} color={ClinicianTheme.accent} />
-                  </View>
-                  <View style={styles.inviteHeaderText}>
-                    <Text style={styles.inviteLabel}>Patient invite code</Text>
-                    <Text style={styles.inviteHint}>Share so patients can link to your care team</Text>
-                  </View>
-                </View>
-
-                <View style={styles.inviteCodeBox}>
-                  <Text
-                    style={styles.inviteCode}
-                    selectable
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.75}
-                  >
-                    {formatInviteCode(inviteCode)}
-                  </Text>
-                </View>
-
-                <AnimatedPressable style={styles.shareButton} onPress={shareInviteCode} accessibilityRole="button">
-                  <Ionicons name="share-outline" size={18} color={Colors.white} />
-                  <Text style={styles.shareButtonText}>Share invite code</Text>
-                </AnimatedPressable>
-              </AppCard>
-            </Section>
-          ) : null}
-
-          <View style={styles.quickActionsBlock}>
-            <ClinicianQuickActions actions={QUICK_ACTIONS} />
-          </View>
-
-          {attentionPatients.length > 0 ? (
-            <Section
-              title="Needs attention"
-              action={
-                <View style={styles.countBadge}>
-                  <Text style={styles.countBadgeText}>{attentionPatients.length}</Text>
-                </View>
-              }
-            >
-              {attentionPatients.map((p) => (
-                <ClinicianPatientCard
-                  key={p.uid}
-                  patient={p}
-                  urgent
-                  onPress={() => navigation.navigate(Screen.patientDetail, { patient: p })}
-                />
+          {patients.length === 0 ? (
+            <CareValueCard variant="clinician" />
+          ) : (
+            <View style={styles.card}>
+              {[...attentionPatients, ...patients.filter((p) => !p.needsAttention)].slice(0, 6).map((p, i, arr) => (
+                <PatientRow key={p.uid} patient={p} trend={trends[p.uid]} last={i === arr.length - 1}
+                  onPress={() => navigation.navigate(Screen.patientDetail, { patient: p })} />
               ))}
-            </Section>
-          ) : null}
+            </View>
+          )}
+        </Section>
 
-          <Section
-            title={patients.length ? 'Your patients' : 'Get started'}
-            action={
-              patients.length > 5 ? (
-                <AnimatedPressable onPress={() => navigation.navigate(Screen.clinicianTabs, { screen: Screen.patients })} hitSlop={8}>
-                  <Text style={styles.seeAllInline}>View all</Text>
-                </AnimatedPressable>
-              ) : null
-            }
-          >
-            {patients.length === 0 ? (
-              <AppCard style={styles.emptyCard}>
-                <View style={styles.emptyIcon}>
-                  <Ionicons name="people-outline" size={28} color={ClinicianTheme.accent} />
-                </View>
-                <Text style={styles.emptyTitle}>No patients linked yet</Text>
-                <Text style={styles.emptyHint}>
-                  Share your invite code above or add a patient by email to start building care plans.
-                </Text>
-                <AnimatedPressable
-                  style={styles.emptyBtn}
-                  onPress={() => navigation.navigate(Screen.addPatient)}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.emptyBtnText}>Add first patient</Text>
-                </AnimatedPressable>
-              </AppCard>
-            ) : (
-              <>
-                {patients.slice(0, 5).map((p) => (
-                  <ClinicianPatientCard
-                    key={p.uid}
-                    patient={p}
-                    compact
-                    onPress={() => navigation.navigate(Screen.patientDetail, { patient: p })}
-                  />
+        <Section title="Practice tools">
+          <View style={styles.toolsGrid}>
+            {/* Two tiles per row, always side by side. */}
+            {Array.from({ length: Math.ceil(MORE_TOOLS.length / 2) }, (_, r) => MORE_TOOLS.slice(r * 2, r * 2 + 2)).map((row) => (
+              <View key={row[0].title} style={styles.toolsRow}>
+                {row.map((t) => (
+                  <View key={t.title} style={styles.toolCell}>
+                    <AnimatedPressable style={styles.tool} onPress={() => navigation.navigate(t.screen)} accessibilityRole="button">
+                      <View style={styles.toolIcon}><Ionicons name={t.icon} size={18} color={ClinicianTheme.accent} /></View>
+                      <Text style={styles.toolTitle} numberOfLines={1}>{t.title}</Text>
+                      <Text style={styles.toolSub} numberOfLines={1}>{t.subtitle}</Text>
+                    </AnimatedPressable>
+                  </View>
                 ))}
-                {patients.length > 5 ? (
-                  <AnimatedPressable
-                    style={styles.seeAll}
-                    onPress={() => navigation.navigate(Screen.clinicianTabs, { screen: Screen.patients })}
-                    accessibilityRole="button"
-                  >
-                    <Text style={styles.seeAllText}>View all {patients.length} patients</Text>
-                    <Ionicons name="arrow-forward" size={16} color={ClinicianTheme.accent} />
-                  </AnimatedPressable>
-                ) : null}
-              </>
-            )}
-          </Section>
-
-          <Section title="Practice tools">
-            <AppCard padded={false}>
-              {PRACTICE_TOOLS.map((t, i) => (
-                <ListRow
-                  key={t.title}
-                  title={t.title}
-                  subtitle={t.subtitle}
-                  iconName={t.icon}
-                  iconColor={ClinicianTheme.accent}
-                  onPress={() => navigation.navigate(t.screen)}
-                  showDivider={i < PRACTICE_TOOLS.length - 1}
-                />
-              ))}
-            </AppCard>
-          </Section>
-        </ScrollView>
-      </AppScreen>
+                {row.length === 1 ? <View style={styles.toolCell} /> : null}
+              </View>
+            ))}
+          </View>
+        </Section>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: ClinicianTheme.canvas,
-  },
-  loading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  body: {
-    flex: 1,
-  },
-  statsBlock: {
-    marginBottom: ClinicianLayout.sectionGap,
-    marginTop: Spacing.sm,
-  },
-  quickActionsBlock: {
-    marginBottom: ClinicianLayout.sectionGap,
-  },
-  content: {
-    paddingTop: Spacing.sm,
-    paddingBottom: ClinicianLayout.tabBarBottomInset + Spacing.xl,
-  },
-  section: {
-    paddingHorizontal: Spacing.base,
-    marginBottom: ClinicianLayout.sectionGap,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.sm,
-  },
-  sectionTitle: {
-    ...ClinicianType.sectionTitle,
-  },
-  inviteCard: {
-    gap: Spacing.md,
-  },
-  inviteHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-  },
-  inviteHeaderText: {
-    flex: 1,
-    gap: 2,
-  },
-  inviteIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: Radius.md,
-    backgroundColor: ClinicianTheme.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inviteLabel: {
-    fontSize: Typography.size.base,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  inviteHint: {
-    fontSize: Typography.size.sm,
-    color: Colors.textSecondary,
-    lineHeight: 18,
-  },
-  inviteCodeBox: {
-    width: '100%',
-    backgroundColor: Colors.backgroundSecondary,
-    borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 52,
-  },
-  inviteCode: {
-    width: '100%',
-    fontSize: Typography.size.lg,
-    fontWeight: '800',
-    color: ClinicianTheme.accentDark,
-    letterSpacing: 3,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
-  shareButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
-    backgroundColor: ClinicianTheme.accent,
-    borderRadius: Radius.lg,
-    paddingVertical: Spacing.md,
-  },
-  shareButtonText: {
-    color: Colors.white,
-    fontSize: Typography.size.sm,
-    fontWeight: '700',
-  },
-  countBadge: {
-    backgroundColor: Colors.errorLight,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
-  },
-  countBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.error,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingVertical: Spacing.xl,
-  },
-  emptyIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: Radius.lg,
-    backgroundColor: ClinicianTheme.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.xs,
-  },
-  emptyTitle: {
-    fontSize: Typography.size.lg,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
-  },
-  emptyHint: {
-    fontSize: Typography.size.sm,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: Spacing.sm,
-  },
-  emptyBtn: {
-    marginTop: Spacing.sm,
-    backgroundColor: ClinicianTheme.accent,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
-    borderRadius: Radius.lg,
-  },
-  emptyBtnText: {
-    color: Colors.white,
-    fontWeight: '700',
-    fontSize: Typography.size.sm,
-  },
-  seeAllInline: {
-    fontSize: Typography.size.sm,
-    fontWeight: '600',
-    color: ClinicianTheme.accent,
-  },
-  seeAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: Spacing.sm,
-  },
-  seeAllText: {
-    fontSize: Typography.size.sm,
-    fontWeight: '700',
-    color: ClinicianTheme.accent,
-  },
+  root: { flex: 1, backgroundColor: '#F6F7FA' },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  content: { paddingHorizontal: Spacing.base, paddingBottom: ClinicianLayout.tabBarBottomInset + Spacing.xl, gap: 14 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
+  me: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EFE4F5', alignItems: 'center', justifyContent: 'center' },
+  meText: { color: ClinicianTheme.accentDark, fontWeight: '800', fontSize: Typography.size.base },
+  date: { fontSize: Typography.size.sm, color: Colors.textSecondary },
+  greeting: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center' },
+  roundDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: Colors.physical, borderWidth: 2, borderColor: Colors.white },
+  codeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: INK, borderRadius: 22, paddingVertical: 16, paddingHorizontal: 18 },
+  codeLabel: { fontSize: Typography.size.xs, fontWeight: '700', letterSpacing: 1, color: 'rgba(255,255,255,0.65)' },
+  code: { fontSize: Typography.size['2xl'], fontWeight: '800', color: Colors.white, letterSpacing: 4, marginTop: 2 },
+  codeHint: { fontSize: Typography.size.xs, color: 'rgba(255,255,255,0.65)', marginTop: 2 },
+  codeShare: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.white, borderRadius: 999, paddingHorizontal: 16, height: 40 },
+  codeShareText: { color: INK, fontSize: Typography.size.sm, fontWeight: '800' },
+  overview: { flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: Colors.white, borderRadius: 24, padding: 18, borderWidth: 1, borderColor: '#ECEEF2' },
+  ringCenter: { position: 'absolute', left: 18, top: 18, width: 96, height: 96, alignItems: 'center', justifyContent: 'center' },
+  ringValue: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.text },
+  overviewLabel: { fontSize: Typography.size.sm, color: Colors.textSecondary },
+  countsRow: { flexDirection: 'row', gap: 18 },
+  countValue: { fontSize: Typography.size.xl, fontWeight: '800', color: Colors.text },
+  countLabel: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '600' },
+  mainActions: { flexDirection: 'row', gap: 8 },
+  bigBtn: { flex: 1, height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  bigBtnPrimary: { backgroundColor: ClinicianTheme.accent },
+  bigBtnPrimaryText: { color: Colors.white, fontSize: Typography.size.base, fontWeight: '700' },
+  bigBtnOutline: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.border },
+  bigBtnOutlineText: { color: Colors.text, fontSize: Typography.size.base, fontWeight: '700' },
+  tilesRow: { flexDirection: 'row', gap: 8 },
+  tile: { flex: 1, height: 82, borderRadius: 18, backgroundColor: Colors.white, borderWidth: 1, borderColor: '#ECEEF2', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  tileIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  tileDot: { position: 'absolute', top: 5, right: 5, width: 9, height: 9, borderRadius: 5, backgroundColor: Colors.physical, borderWidth: 2, borderColor: Colors.white },
+  tileLabel: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.text },
+  section: { marginTop: 8 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.sm },
+  sectionTitle: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text, letterSpacing: -0.3 },
+  seeAll: { fontSize: Typography.size.sm, fontWeight: '700', color: ClinicianTheme.accent },
+  card: { backgroundColor: Colors.white, borderRadius: 22, paddingHorizontal: Spacing.base, paddingVertical: Spacing.xs, borderWidth: 1, borderColor: '#ECEEF2' },
+  patientRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md },
+  patientDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
+  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#F1E8F6', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: Typography.size.sm, fontWeight: '800', color: ClinicianTheme.accentDark },
+  avatarDot: { position: 'absolute', top: 0, right: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: Colors.error, borderWidth: 2, borderColor: Colors.white },
+  patientName: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  patientMeta: { fontSize: Typography.size.xs, color: Colors.textSecondary },
+  scoreTrack: { height: 4, borderRadius: 2, backgroundColor: '#EEF0F4', marginTop: 4, overflow: 'hidden' },
+  scoreFill: { height: 4, borderRadius: 2 },
+  delta: { fontSize: 11, fontWeight: '800' },
+  scorePill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  scorePillText: { fontSize: Typography.size.sm, fontWeight: '800' },
+  toolsGrid: { gap: Spacing.sm },
+  toolsRow: { flexDirection: 'row', gap: Spacing.sm },
+  toolCell: { flex: 1 },
+  tool: { backgroundColor: Colors.white, borderRadius: 18, padding: Spacing.md, gap: 4, borderWidth: 1, borderColor: '#ECEEF2' },
+  toolIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: ClinicianTheme.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  toolTitle: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text },
+  toolSub: { fontSize: Typography.size.xs, color: Colors.textSecondary },
 });

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 const BAR_COUNT = 7;
-const ORANGE = '#FF9500';
+const ORANGE = '#E8833A';
 
 type Props = {
   values: number[];

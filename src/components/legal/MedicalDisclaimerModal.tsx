@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     alignItems: 'center',
   },
-  navTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  navTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   scroll: { padding: Spacing.base, paddingBottom: Spacing.xl, gap: Spacing.sm },
   iconWrap: { alignItems: 'center', marginVertical: Spacing.md },
   heading: {
@@ -82,10 +82,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 59, 48, 0.2)',
   },
   urgentCard: {
-    backgroundColor: 'rgba(0, 122, 255, 0.08)',
-    borderColor: 'rgba(0, 122, 255, 0.15)',
+    backgroundColor: 'rgba(139, 66, 163, 0.08)',
+    borderColor: 'rgba(139, 66, 163, 0.15)',
   },
-  sectionTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   sectionBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 21 },
   footer: {
     padding: Spacing.base,

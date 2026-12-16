@@ -17,7 +17,7 @@ const PARTS: Record<AdcPart, { title: string; body: string }> = {
   },
   payload: {
     title: 'Payload',
-    body: 'The orange spheres are the payload — a chemotherapy drug. The aim is to release it inside the cancer cell, rather than spreading that dose through the whole body.',
+    body: 'The orange spheres are the payload, a chemotherapy drug. The aim is to release it inside the cancer cell, rather than spreading that dose through the whole body.',
   },
 };
 

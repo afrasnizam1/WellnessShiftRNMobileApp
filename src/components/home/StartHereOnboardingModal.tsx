@@ -11,13 +11,13 @@ import { useAppStore } from '../../store';
 import { onboardingStorage } from '../../services/onboardingStorage';
 
 const LEGACY_GOALS: { id: string; label: string; icon: IoniconName; color: string }[] = [
-  { id: 'lose_weight', label: 'Lose Weight', icon: 'scale-outline', color: '#3498DB' },
-  { id: 'gain_strength', label: 'Gain Strength', icon: 'barbell-outline', color: '#E67E22' },
-  { id: 'stress_relief', label: 'Stress Relief', icon: 'flower-outline', color: '#9B59B6' },
-  { id: 'better_sleep', label: 'Better Sleep', icon: 'bed-outline', color: '#4338CA' },
-  { id: 'mindfulness', label: 'Mindfulness', icon: 'leaf-outline', color: '#946BFA' },
-  { id: 'improve_energy', label: 'Improve Energy', icon: 'flash-outline', color: '#F39C12' },
-  { id: 'mental_health', label: 'Mental Health Support', icon: 'happy-outline', color: '#3498DB' },
+  { id: 'lose_weight', label: 'Lose Weight', icon: 'scale-outline', color: '#8B42A3' },
+  { id: 'gain_strength', label: 'Gain Strength', icon: 'barbell-outline', color: '#E8833A' },
+  { id: 'stress_relief', label: 'Stress Relief', icon: 'flower-outline', color: '#8B42A3' },
+  { id: 'better_sleep', label: 'Better Sleep', icon: 'bed-outline', color: '#8B42A3' },
+  { id: 'mindfulness', label: 'Mindfulness', icon: 'leaf-outline', color: '#8B42A3' },
+  { id: 'improve_energy', label: 'Improve Energy', icon: 'flash-outline', color: '#E8833A' },
+  { id: 'mental_health', label: 'Mental Health Support', icon: 'happy-outline', color: '#8B42A3' },
   { id: 'nutrition', label: 'Better Nutrition', icon: 'nutrition-outline', color: '#27AE60' },
 ];
 

@@ -81,7 +81,7 @@ export default function TargetedTreatmentScreen() {
         </View>
 
         <Text style={styles.disclaimer}>
-          Education only — not a diagnosis, a treatment plan, or a reason to start or stop a cancer medicine. Decisions about treatment belong with your clinical team. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111 or speak to your GP.
+          Education only, not a diagnosis, a treatment plan, or a reason to start or stop a cancer medicine. Decisions about treatment belong with your clinical team. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111 or speak to your GP.
         </Text>
       </ScrollView>
     </AppScreen>

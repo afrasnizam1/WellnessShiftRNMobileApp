@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
   cardText: { flex: 1, gap: 4, backgroundColor: 'transparent' },
   cardTitle: {
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.2,

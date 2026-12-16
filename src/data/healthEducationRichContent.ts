@@ -33,17 +33,17 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'pulse-outline',
     accentColor: '#E74C3C',
     intro:
-      'When stress stays switched on for weeks or months, the body can start speaking louder than the mind — through pain, fatigue, gut upset, and burnout. Understanding the mind–body link is the first step to recovery.',
+      'When stress stays switched on for weeks or months, the body can start speaking louder than the mind, through pain, fatigue, gut upset, and burnout. Understanding the mind–body link is the first step to recovery.',
     keyTakeaways: [
       'Chronic stress keeps cortisol elevated and affects sleep, immunity, and mood',
-      'Physical symptoms are real — not “all in your head”',
+      'Physical symptoms are real, not “all in your head”',
       'Brief daily recovery practices can reset the nervous system',
       'Boundaries and sleep are medical priorities, not luxuries',
     ],
     sections: [
       {
         title: 'How stress shows up in the body',
-        intro: 'The nervous system cannot tell the difference between a deadline and a predator — both can trigger the same cascade.',
+        intro: 'The nervous system cannot tell the difference between a deadline and a predator, both can trigger the same cascade.',
         imageUrl: U('1571019614242-c5c5dee9f50b', 800),
         cards: [
           {
@@ -64,7 +64,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'moon-outline',
             title: 'Sleep disruption',
-            body: 'Racing thoughts and elevated cortisol make it harder to fall asleep and stay asleep — creating a vicious cycle.',
+            body: 'Racing thoughts and elevated cortisol make it harder to fall asleep and stay asleep, creating a vicious cycle.',
           },
         ],
       },
@@ -74,7 +74,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'search-outline',
             title: 'Map your triggers',
-            body: 'Track when symptoms flare — work overload, conflict, poor sleep, or skipped meals. Patterns reveal leverage points.',
+            body: 'Track when symptoms flare, work overload, conflict, poor sleep, or skipped meals. Patterns reveal leverage points.',
           },
           {
             icon: 'shield-checkmark-outline',
@@ -89,7 +89,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'bed-outline',
             title: 'Repair sleep debt',
-            body: 'Fixed wake time, dim light after 9 pm, and no screens in bed are foundational — not optional extras.',
+            body: 'Fixed wake time, dim light after 9 pm, and no screens in bed are foundational, not optional extras.',
           },
         ],
       },
@@ -104,12 +104,12 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'people-outline',
             title: 'Talking therapies',
-            body: 'CBT, ACT, and counselling are effective for stress-related conditions and burnout — often available via NHS or workplace schemes.',
+            body: 'CBT, ACT, and counselling are effective for stress-related conditions and burnout, often available via NHS or workplace schemes.',
           },
           {
             icon: 'alert-circle-outline',
             title: 'Urgent support',
-            body: 'If you feel unable to cope, have thoughts of self-harm, or experience chest pain or sudden neurological symptoms — seek urgent care.',
+            body: 'If you feel unable to cope, have thoughts of self-harm, or experience chest pain or sudden neurological symptoms, seek urgent care.',
           },
         ],
       },
@@ -117,7 +117,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     tips: [
       {
         title: 'Try the 4-7-8 breath',
-        body: 'Inhale 4 seconds, hold 7, exhale 8 — repeat 4 cycles before stressful meetings or at bedtime.',
+        body: 'Inhale 4 seconds, hold 7, exhale 8, repeat 4 cycles before stressful meetings or at bedtime.',
       },
       {
         title: 'Move every 90 minutes',
@@ -136,7 +136,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     keyTakeaways: [
       'Anxiety involves thoughts, body sensations, and avoidance behaviours',
       'Gradual exposure and breathing skills reduce the alarm over time',
-      'Lifestyle pillars — sleep, movement, caffeine — strongly affect symptoms',
+      'Lifestyle pillars, sleep, movement, caffeine, strongly affect symptoms',
       'Professional support is highly effective when anxiety limits daily life',
     ],
     sections: [
@@ -144,7 +144,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
         title: 'Understanding anxiety',
         imageUrl: U('1499203364128-a8f58955574f', 800),
         cards: [
-          { icon: 'flash-outline', title: 'Fight or flight', body: 'Rapid heart rate, sweating, and restlessness are normal alarm responses — uncomfortable but not dangerous.' },
+          { icon: 'flash-outline', title: 'Fight or flight', body: 'Rapid heart rate, sweating, and restlessness are normal alarm responses, uncomfortable but not dangerous.' },
           { icon: 'chatbubble-ellipses-outline', title: 'Worry loops', body: 'The mind searches for certainty. Naming “this is anxiety” can reduce the fear of fear itself.' },
           { icon: 'eye-off-outline', title: 'Avoidance', body: 'Skipping situations brings short relief but strengthens anxiety long term.' },
         ],
@@ -170,10 +170,10 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'sunny-outline',
     accentColor: '#3498DB',
     intro:
-      'Depression is more than sadness — it affects energy, sleep, concentration, and hope. It is a medical condition with effective treatments and real recovery paths.',
+      'Depression is more than sadness, it affects energy, sleep, concentration, and hope. It is a medical condition with effective treatments and real recovery paths.',
     keyTakeaways: [
       'Persistent low mood for 2+ weeks warrants professional assessment',
-      'Small actions — light, movement, connection — support recovery',
+      'Small actions, light, movement, connection, support recovery',
       'Treatment may include therapy, medication, or both',
       'Crisis support is available 24/7 if you have thoughts of self-harm',
     ],
@@ -190,7 +190,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
       {
         title: 'Evidence-based support',
         cards: [
-          { icon: 'walk-outline', title: 'Behavioural activation', body: 'Schedule one small pleasant or meaningful activity daily — action often precedes motivation.' },
+          { icon: 'walk-outline', title: 'Behavioural activation', body: 'Schedule one small pleasant or meaningful activity daily, action often precedes motivation.' },
           { icon: 'people-outline', title: 'Social connection', body: 'Brief contact with someone you trust reduces isolation, a key depression driver.' },
           { icon: 'medical-outline', title: 'Professional care', body: 'GPs can assess severity, rule out physical causes, and refer to talking therapies or medication.' },
         ],
@@ -199,7 +199,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
         title: 'Foods that support recovery',
         imageUrl: U('1546069901-ba9599a7e63c', 800),
         cards: [
-          { icon: 'fish-outline', title: 'Omega-3 fatty acids', body: 'Oily fish twice weekly, or walnuts and flaxseed — linked to lower depression risk in population studies.' },
+          { icon: 'fish-outline', title: 'Omega-3 fatty acids', body: 'Oily fish twice weekly, or walnuts and flaxseed, linked to lower depression risk in population studies.' },
           { icon: 'leaf-outline', title: 'Fibre & fermented foods', body: 'Yogurt, kefir, beans, and whole grains support gut bacteria that influence mood regulation.' },
           { icon: 'nutrition-outline', title: 'Regular protein', body: 'Eggs, poultry, tofu, and legumes at each meal stabilise blood sugar and provide tryptophan for serotonin.' },
         ],
@@ -208,7 +208,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
         title: 'Exercises that help',
         cards: [
           { icon: 'walk-outline', title: 'Walking', body: 'Start with 10 minutes daily, build to 30. Outdoor light adds benefit for circadian rhythm.' },
-          { icon: 'barbell-outline', title: 'Resistance training', body: '2× weekly bodyweight squats, push-ups, and bands — improves mood and energy within weeks.' },
+          { icon: 'barbell-outline', title: 'Resistance training', body: '2× weekly bodyweight squats, push-ups, and bands, improves mood and energy within weeks.' },
           { icon: 'leaf-outline', title: 'Yoga & stretching', body: 'Gentle yoga reduces rumination and muscle tension held from low mood.' },
         ],
       },
@@ -221,7 +221,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'moon-outline',
     accentColor: '#4338CA',
     intro:
-      'Poor sleep erodes mood, immunity, and pain tolerance. Insomnia is treatable — often without medication — using behavioural strategies backed by clinical research.',
+      'Poor sleep erodes mood, immunity, and pain tolerance. Insomnia is treatable, often without medication, using behavioural strategies backed by clinical research.',
     keyTakeaways: [
       'Fixed wake time is more important than a fixed bedtime',
       'The bed should be strongly linked with sleep, not worry',
@@ -233,7 +233,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
         title: 'Why sleep fails',
         imageUrl: U('1520206183501-b80d02d6b9a0', 800),
         cards: [
-          { icon: 'pulse-outline', title: 'Hyperarousal', body: 'Stress keeps the brain in alert mode — racing thoughts at bedtime are a hallmark sign.' },
+          { icon: 'pulse-outline', title: 'Hyperarousal', body: 'Stress keeps the brain in alert mode, racing thoughts at bedtime are a hallmark sign.' },
           { icon: 'time-outline', title: 'Irregular schedule', body: 'Shifting bed and wake times confuses the body clock and deepens insomnia.' },
           { icon: 'phone-portrait-outline', title: 'Screen light', body: 'Blue light delays melatonin. Dim screens 60–90 minutes before bed.' },
         ],
@@ -241,7 +241,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
       {
         title: 'CBT-I foundations',
         cards: [
-          { icon: 'alarm-outline', title: 'Anchor wake time', body: 'Wake at the same time daily — including weekends — to stabilise circadian rhythm.' },
+          { icon: 'alarm-outline', title: 'Anchor wake time', body: 'Wake at the same time daily, including weekends, to stabilise circadian rhythm.' },
           { icon: 'bed-outline', title: 'Stimulus control', body: 'If awake 20+ minutes, leave the bed briefly. Return when sleepy. Bed = sleep only.' },
           { icon: 'leaf-outline', title: 'Wind-down ritual', body: '10-minute breathing, reading, or stretching signals safety to the nervous system.' },
         ],
@@ -255,19 +255,19 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'body-outline',
     accentColor: '#E67E22',
     intro:
-      'Lower back pain is one of the most common health complaints — and one of the most misunderstood. Movement, not prolonged rest, is usually the best medicine.',
+      'Lower back pain is one of the most common health complaints, and one of the most misunderstood. Movement, not prolonged rest, is usually the best medicine.',
     keyTakeaways: [
       'Most back pain is not caused by serious structural damage',
       'Gentle movement and strengthening reduce recurrence',
       'Fear and avoidance often prolong pain more than tissue injury',
-      'Red flags — leg weakness, numbness, bladder changes — need urgent review',
+      'Red flags, leg weakness, numbness, bladder changes, need urgent review',
     ],
     sections: [
       {
         title: 'Understanding back pain',
         imageUrl: U('1518611012118-696072aa5798', 800),
         cards: [
-          { icon: 'fitness-outline', title: 'Muscle & joint strain', body: 'Lifting, sitting, or deconditioning can irritate tissues — usually self-limiting within weeks.' },
+          { icon: 'fitness-outline', title: 'Muscle & joint strain', body: 'Lifting, sitting, or deconditioning can irritate tissues, usually self-limiting within weeks.' },
           { icon: 'desktop-outline', title: 'Desk posture', body: 'Prolonged sitting loads the lumbar spine. Micro-breaks every 30–45 minutes help.' },
           { icon: 'warning-outline', title: 'Red flags', body: 'Seek urgent care for saddle numbness, bilateral leg weakness, or loss of bladder control.' },
         ],
@@ -278,6 +278,24 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           { icon: 'walk-outline', title: 'Stay active', body: 'Short walks and gentle mobility beat bed rest for most non-specific back pain.' },
           { icon: 'barbell-outline', title: 'Core & glutes', body: 'Progressive strengthening of deep abdominals and hip muscles supports the spine.' },
           { icon: 'thermometer-outline', title: 'Heat & pacing', body: 'Heat for muscle spasm; pace activities to avoid boom-bust flare cycles.' },
+        ],
+      },
+      {
+        title: 'Exercises that help (daily, gently)',
+        intro: 'Move within comfort. Mild discomfort is OK; sharp or increasing pain means ease off.',
+        cards: [
+          { icon: 'sync-outline', title: 'Cat–cow', body: 'On hands and knees, slowly arch and round your back 10 times to loosen the spine.' },
+          { icon: 'body-outline', title: 'Knee hugs and rotations', body: 'Lying on your back, hug one or both knees for 20 seconds, then let bent knees roll gently side to side 10 times.' },
+          { icon: 'fitness-outline', title: 'Bridges and bird dog', body: '2 sets of 10 of each to build the glutes and deep core that support your back. Try the Back-Friendly Core workout.' },
+          { icon: 'walk-outline', title: 'Walk little and often', body: 'Several short walks a day beat one long one while it is sore. Bed rest slows recovery.' },
+        ],
+      },
+      {
+        title: 'Treatments and when to get help',
+        cards: [
+          { icon: 'medkit-outline', title: 'What else helps', body: 'Heat, massage, and anti-inflammatory gel or simple painkillers (follow the pack). Most back pain improves within 2 to 6 weeks.' },
+          { icon: 'medical-outline', title: 'Physio', body: 'If it is not improving after 2 weeks, keeps coming back, or limits work, see a physio. In many areas you can self-refer on the NHS.' },
+          { icon: 'call-outline', title: 'Go to A&E or call 999 if', body: 'Numbness around your bottom or genitals, new problems controlling your bladder or bowels, weakness in both legs, or back pain after a serious fall or accident.' },
         ],
       },
     ],
@@ -309,9 +327,26 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
       {
         title: 'Relief strategies',
         cards: [
-          { icon: 'refresh-outline', title: 'Mobility drills', body: 'Slow chin tucks and upper-back extensions — 2 minutes every few hours.' },
+          { icon: 'refresh-outline', title: 'Mobility drills', body: 'Slow chin tucks and upper-back extensions, 2 minutes every few hours.' },
           { icon: 'barbell-outline', title: 'Deep neck flexors', body: 'Gentle strengthening improves head carriage over time.' },
           { icon: 'thermometer-outline', title: 'Heat & release', body: 'Warm shower or heat pack on upper back eases muscle guarding.' },
+        ],
+      },
+      {
+        title: 'Exercises for a stiff, sore neck',
+        intro: 'Do these slowly 2 to 3 times a day. Warm the neck first with a shower or heat pack.',
+        cards: [
+          { icon: 'arrow-back-outline', title: 'Chin tucks', body: 'Glide your chin straight back (double chin), hold 3 seconds. 10 reps. Great after screen time.' },
+          { icon: 'sync-outline', title: 'Turns and tilts', body: 'Slowly turn to look over each shoulder, then tip each ear towards the shoulder. 5 each way, holding 10 seconds.' },
+          { icon: 'body-outline', title: 'Shoulder blade squeezes', body: 'Squeeze shoulder blades back and down, hold 5 seconds, 10 reps. Takes load off the neck.' },
+          { icon: 'hand-left-outline', title: 'Release knots', body: 'Use a ball against a wall on the upper back and shoulder muscles. See the Self-Massage Release routine.' },
+        ],
+      },
+      {
+        title: 'When to get help',
+        cards: [
+          { icon: 'alert-circle-outline', title: 'See your GP or a physio if', body: 'It has not improved in 2 weeks, pain spreads down an arm, or you have pins and needles, numbness or weakness in your arms or hands.' },
+          { icon: 'call-outline', title: 'Call 999 or go to A&E if', body: 'Neck pain after a fall or accident, or a stiff neck with high temperature, headache, being sick, sensitivity to light or a rash.' },
         ],
       },
     ],
@@ -323,7 +358,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'flash-outline',
     accentColor: '#9B59B6',
     intro:
-      'Chronic stress keeps the sympathetic nervous system dominant — elevating cortisol, disrupting sleep, and dulling immunity. Recovery requires deliberate parasympathetic activation.',
+      'Chronic stress keeps the sympathetic nervous system dominant, elevating cortisol, disrupting sleep, and dulling immunity. Recovery requires deliberate parasympathetic activation.',
     keyTakeaways: [
       'Prolonged fight-or-flight depletes physical and mental reserves',
       'Nature, breath, and social connection activate recovery mode',
@@ -344,8 +379,25 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
         title: 'Recovery practices',
         cards: [
           { icon: 'leaf-outline', title: 'Parasympathetic daily', body: 'Breathing exercises, yoga, or 10-minute nature walks shift autonomic balance.' },
-          { icon: 'people-outline', title: 'Connection', body: 'Quality social contact lowers cortisol — isolation amplifies stress biology.' },
+          { icon: 'people-outline', title: 'Connection', body: 'Quality social contact lowers cortisol, isolation amplifies stress biology.' },
           { icon: 'pause-circle-outline', title: 'Deliberate rest', body: 'Non-productive rest (not scrolling) is when the nervous system repairs.' },
+        ],
+      },
+      {
+        title: 'How stress shows up in your body',
+        cards: [
+          { icon: 'body-outline', title: 'Tight neck, shoulders and back', body: 'Muscles brace and stay switched on, causing knots, aches and tension headaches. See Stress & Tight Neck, Shoulders.' },
+          { icon: 'happy-outline', title: 'Clenched jaw', body: 'Clenching or grinding, often at night, leads to jaw pain and headaches.' },
+          { icon: 'nutrition-outline', title: 'Gut and appetite', body: 'Stress can cause butterflies, IBS flare-ups, comfort eating or loss of appetite.' },
+          { icon: 'moon-outline', title: 'Sleep', body: 'Racing thoughts at bedtime and waking at 3 to 4 am are classic stress signs.' },
+        ],
+      },
+      {
+        title: 'Quick resets and getting support',
+        cards: [
+          { icon: 'leaf-outline', title: 'Physiological sigh', body: 'Two short breaths in through the nose, one long slow breath out through the mouth. Repeat 3 to 5 times to calm your body fast.' },
+          { icon: 'walk-outline', title: 'Move it out', body: 'A brisk 10 to 20 minute walk or run burns off stress hormones and loosens tight muscles.' },
+          { icon: 'chatbubbles-outline', title: 'Talk to someone', body: 'Your GP can help, and in England you can self-refer to NHS Talking Therapies. If you ever feel unable to cope, call 111 or talk to someone you trust.' },
         ],
       },
     ],
@@ -357,11 +409,11 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'heart-outline',
     accentColor: '#E74C3C',
     intro:
-      'High blood pressure often has no symptoms but quietly damages arteries, kidneys, and the heart. Lifestyle changes and medication — when needed — prevent complications.',
+      'High blood pressure often has no symptoms but quietly damages arteries, kidneys, and the heart. Lifestyle changes and medication, when needed, prevent complications.',
     keyTakeaways: [
       'Home monitoring gives a clearer picture than occasional clinic readings',
       'Salt reduction and daily movement are first-line interventions',
-      'Most adults aim below 140/90 mmHg — lower if diabetic',
+      'Most adults aim below 140/90 mmHg, lower if diabetic',
       'Never stop prescribed medication without medical advice',
     ],
     sections: [
@@ -383,7 +435,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'water-outline',
     accentColor: '#C0392B',
     intro:
-      'Diabetes affects how the body regulates blood sugar. With active management — monitoring, nutrition, movement, and medication — most people live full, healthy lives.',
+      'Diabetes affects how the body regulates blood sugar. With active management, monitoring, nutrition, movement, and medication, most people live full, healthy lives.',
     keyTakeaways: [
       'Type 1 is autoimmune; type 2 involves insulin resistance',
       'Regular meals and fibre stabilise glucose swings',
@@ -409,21 +461,21 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'flower-outline',
     accentColor: '#E91E63',
     intro:
-      'Menopause is a natural transition with real symptoms — hot flushes, sleep disruption, mood shifts, and joint stiffness. Support exists, and options should be personalised with your GP.',
+      'Menopause is a natural transition with real symptoms, hot flushes, sleep disruption, mood shifts, and joint stiffness. Support exists, and options should be personalised with your GP.',
     keyTakeaways: [
       'Symptoms vary widely and can last several years',
       'HRT benefits and risks depend on age, history, and symptom burden',
       'Bone and heart health need extra attention after menopause',
-      'Lifestyle — sleep, strength training, stress care — underpins all treatment',
+      'Lifestyle, sleep, strength training, stress care, underpins all treatment',
     ],
     sections: [
       {
         title: 'What changes',
         imageUrl: U('1544367567-0f2fcb009e0b', 800),
         cards: [
-          { icon: 'thermometer-outline', title: 'Hot flushes', body: 'Sudden heat and sweating — often worse with stress, alcohol, and spicy food.' },
+          { icon: 'thermometer-outline', title: 'Hot flushes', body: 'Sudden heat and sweating, often worse with stress, alcohol, and spicy food.' },
           { icon: 'moon-outline', title: 'Sleep', body: 'Night sweats fragment sleep, worsening mood and concentration next day.' },
-          { icon: 'fitness-outline', title: 'Bone & muscle', body: 'Declining oestrogen increases osteoporosis risk — weight-bearing exercise is protective.' },
+          { icon: 'fitness-outline', title: 'Bone & muscle', body: 'Declining oestrogen increases osteoporosis risk, weight-bearing exercise is protective.' },
         ],
       },
     ],
@@ -435,21 +487,39 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'medkit-outline',
     accentColor: '#3498DB',
     intro:
-      'Long COVID describes persistent symptoms weeks or months after infection — fatigue, brain fog, breathlessness, and post-exertional crashes. Pacing and specialist support are central to recovery.',
+      'Long COVID describes persistent symptoms weeks or months after infection, fatigue, brain fog, breathlessness, and post-exertional crashes. Pacing and specialist support are central to recovery.',
     keyTakeaways: [
       'Symptoms are real and not simply deconditioning',
       'Pacing prevents boom-bust crash cycles',
       'Gradual return to activity must respect energy limits',
-      'Multidisciplinary clinics exist for complex cases — ask your GP',
+      'Multidisciplinary clinics exist for complex cases, ask your GP',
     ],
     sections: [
       {
         title: 'Common symptoms',
         imageUrl: U('1576091160399-112ba8d25d1d', 800),
         cards: [
-          { icon: 'battery-dead-outline', title: 'Fatigue', body: 'Disproportionate exhaustion after minimal activity — rest alone may not restore energy.' },
+          { icon: 'battery-dead-outline', title: 'Fatigue', body: 'Disproportionate exhaustion after minimal activity, rest alone may not restore energy.' },
           { icon: 'cloud-outline', title: 'Brain fog', body: 'Difficulty concentrating, word-finding, and mental fatigue.' },
-          { icon: 'fitness-outline', title: 'PEM', body: 'Post-exertional malaise — symptoms worsen 24–48 hours after physical or mental effort.' },
+          { icon: 'fitness-outline', title: 'PEM', body: 'Post-exertional malaise, symptoms worsen 24–48 hours after physical or mental effort.' },
+        ],
+      },
+      {
+        title: 'Pacing: your main recovery tool',
+        intro: 'The aim is to stay within your energy envelope so you avoid crashes, then expand it slowly.',
+        cards: [
+          { icon: 'battery-half-outline', title: 'Plan, prioritise, pace', body: 'Spread tasks through the day and week. Break jobs into smaller chunks and rest before you feel exhausted, not after.' },
+          { icon: 'timer-outline', title: 'Rest properly', body: 'Short, planned rests (lying down, eyes closed, no screens) work better than one long collapse.' },
+          { icon: 'trending-up-outline', title: 'Build slowly', body: 'Only increase activity by about 10% when you have had a stable week with no crash. If symptoms flare 24 to 48 hours later, step back.' },
+          { icon: 'leaf-outline', title: 'Breathing retraining', body: 'Slow nose breathing and the breathing exercises in the Fitness Hub help breathlessness and calm the nervous system.' },
+        ],
+      },
+      {
+        title: 'Getting support',
+        cards: [
+          { icon: 'medical-outline', title: 'See your GP', body: 'Especially if symptoms last more than 4 weeks. Tests can rule out other causes, and you can be referred to a specialist post-COVID service.' },
+          { icon: 'briefcase-outline', title: 'Work and study', body: 'A phased return, flexible hours and a fit note from your GP can help. Talk to your employer early.' },
+          { icon: 'call-outline', title: 'Urgent help', body: 'Call 999 for chest pain, severe breathlessness, fainting, or sudden confusion.' },
         ],
       },
     ],
@@ -461,10 +531,10 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'ban-outline',
     accentColor: '#27AE60',
     intro:
-      'Quitting smoking is one of the highest-impact health decisions you can make — benefits begin within hours and compound for decades. Support doubles success rates.',
+      'Quitting smoking is one of the highest-impact health decisions you can make, benefits begin within hours and compound for decades. Support doubles success rates.',
     keyTakeaways: [
       'Nicotine replacement and prescription aids improve quit rates',
-      'Triggers — stress, alcohol, social settings — need a plan',
+      'Triggers, stress, alcohol, social settings, need a plan',
       'Lung function begins improving within weeks of quitting',
       'Slips are common; recommit rather than giving up entirely',
     ],
@@ -476,6 +546,23 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           { icon: 'calendar-outline', title: 'Set a quit date', body: 'Tell supporters, remove cigarettes from home, and line up NRT or medication with your GP.' },
           { icon: 'pulse-outline', title: 'Manage cravings', body: 'Cravings peak at 3–5 minutes. Delay, deep-breathe, drink water, change location.' },
           { icon: 'people-outline', title: 'Get support', body: 'NHS Stop Smoking services and apps with coaching improve long-term abstinence.' },
+        ],
+      },
+      {
+        title: 'What happens when you stop',
+        cards: [
+          { icon: 'time-outline', title: '20 minutes to 2 days', body: 'Pulse settles, carbon monoxide leaves the blood, and taste and smell start to improve.' },
+          { icon: 'fitness-outline', title: '2 to 12 weeks', body: 'Circulation improves, making walking and exercise easier. Coughing and wheezing ease within months.' },
+          { icon: 'heart-outline', title: '1 year and beyond', body: 'Heart attack risk roughly halves after a year; stroke and cancer risks keep falling for years.' },
+        ],
+      },
+      {
+        title: 'Stop smoking aids that work',
+        cards: [
+          { icon: 'medkit-outline', title: 'Nicotine replacement', body: 'Patches plus a fast-acting form (gum, spray, lozenge) work better than one alone. Your pharmacy can advise.' },
+          { icon: 'cloud-outline', title: 'Vapes', body: 'The NHS says vaping is far less harmful than smoking and can help people quit. Aim to stop vaping too once you are smoke-free.' },
+          { icon: 'medical-outline', title: 'Prescription medicines', body: 'Ask your GP or local stop smoking service about tablets such as varenicline or cytisine.' },
+          { icon: 'chatbubbles-outline', title: 'Free NHS support', body: 'Local stop smoking services make you about three times more likely to quit than going it alone.' },
         ],
       },
     ],
@@ -498,13 +585,13 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
       {
         title: 'Important foods for eyes',
         intro:
-          'Lutein and zeaxanthin build macular pigment (natural blue-light filtering). Omega-3s support the retina and tear quality. Vitamins A, C, E, and zinc add antioxidant support — best from food first.',
+          'Lutein and zeaxanthin build macular pigment (natural blue-light filtering). Omega-3s support the retina and tear quality. Vitamins A, C, E, and zinc add antioxidant support, best from food first.',
         imageUrl: U('1490645935967-10de6ba17061', 800),
         cards: [
           {
             icon: 'leaf-outline',
             title: 'Leafy greens',
-            body: 'Spinach, kale, and collards are top sources of lutein and zeaxanthin — carotenoids concentrated in the macula.',
+            body: 'Spinach, kale, and collards are top sources of lutein and zeaxanthin, carotenoids concentrated in the macula.',
           },
           {
             icon: 'fish-outline',
@@ -519,7 +606,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'medical-outline',
             title: 'Supplements',
-            body: 'AREDS2-style formulas may help some people with macular disease — only under optometrist/ophthalmologist or GP advice, not DIY megadoses.',
+            body: 'AREDS2-style formulas may help some people with macular disease, only under optometrist/ophthalmologist or GP advice, not DIY megadoses.',
           },
         ],
       },
@@ -530,7 +617,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'water-outline',
             title: 'Drink regularly',
-            body: 'Most adults need about 1.5–2 litres of fluid daily — more with heat or exercise. Sip through the day rather than one late gulp.',
+            body: 'Most adults need about 1.5–2 litres of fluid daily, more with heat or exercise. Sip through the day rather than one late gulp.',
           },
           {
             icon: 'eye-outline',
@@ -557,7 +644,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'swap-horizontal-outline',
             title: 'Near–far focus',
-            body: 'Focus on a thumb at arm’s length, then a distant object — 10 slow reps. Palming (warm hands over closed eyes) rests photostress.',
+            body: 'Focus on a thumb at arm’s length, then a distant object, 10 slow reps. Palming (warm hands over closed eyes) rests photostress.',
           },
           {
             icon: 'walk-outline',
@@ -577,7 +664,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'sunny-outline',
             title: 'UV sunglasses',
-            body: 'Wear UV-blocking lenses outdoors — including bright winter or reflective water/snow days.',
+            body: 'Wear UV-blocking lenses outdoors, including bright winter or reflective water/snow days.',
           },
           {
             icon: 'moon-outline',
@@ -610,10 +697,10 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
     heroIcon: 'sparkles-outline',
     accentColor: '#9B59B6',
     intro:
-      'Energy is not only calories and sleep — it is also what happens between people. Emotional contagion and relational energy research show we “catch” moods and capacity from others, and we pass our own state on. This module blends that science with honest quantum metaphors — inspiring, without pretending physics replaces psychology.',
+      'Energy is not only calories and sleep, it is also what happens between people. Emotional contagion and relational energy research show we “catch” moods and capacity from others, and we pass our own state on. This module blends that science with honest quantum metaphors, inspiring, without pretending physics replaces psychology.',
     keyTakeaways: [
       'Biological energy (sleep, food, movement) is the foundation; social energy rides on top',
-      'Quantum physics describes atoms — not a licence for unverified energy-healing claims',
+      'Quantum physics describes atoms, not a licence for unverified energy-healing claims',
       'You receive energy through safe, high-quality connection and emotional contagion',
       'You pass energy on by regulating yourself first, then offering presence, warmth, and help',
     ],
@@ -636,12 +723,12 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'people-outline',
             title: 'Relational energy',
-            body: 'Interactions that leave you more resourceful — or depleted. Organisational research calls this relational energy; daily life calls it “that person lights me up.”',
+            body: 'Interactions that leave you more resourceful, or depleted. Organisational research calls this relational energy; daily life calls it “that person lights me up.”',
           },
         ],
       },
       {
-        title: 'Quantum metaphors — kept honest',
+        title: 'Quantum metaphors, kept honest',
         intro:
           'Quantum mechanics is real science of the very small. Wellness culture often uses its language poetically. Use the poetry; keep the claims careful.',
         imageUrl: U('1462331940025-5067ab60f09e', 800),
@@ -649,7 +736,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'planet-outline',
             title: 'What physics actually says',
-            body: 'Particles, atoms, and light follow quantum rules. Your body is made of those — but that does not mean thoughts telepathically rearrange someone’s health.',
+            body: 'Particles, atoms, and light follow quantum rules. Your body is made of those, but that does not mean thoughts telepathically rearrange someone’s health.',
           },
           {
             icon: 'bulb-outline',
@@ -687,7 +774,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'leaf-outline',
             title: 'Pair people with nature',
-            body: 'Walk-and-talks combine social co-regulation with daylight and movement — a triple refill.',
+            body: 'Walk-and-talks combine social co-regulation with daylight and movement, a triple refill.',
           },
         ],
       },
@@ -710,7 +797,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'heart-outline',
             title: 'Specific appreciation',
-            body: '“I noticed how you handled X” lands harder than generic praise — it deposits real relational fuel.',
+            body: '“I noticed how you handled X” lands harder than generic praise, it deposits real relational fuel.',
           },
           {
             icon: 'hand-left-outline',
@@ -726,7 +813,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'arrow-down-outline',
             title: 'Receive',
-            body: 'One intentional energising contact each morning — message, hug, or shared coffee.',
+            body: 'One intentional energising contact each morning, message, hug, or shared coffee.',
           },
           {
             icon: 'arrow-up-outline',
@@ -736,7 +823,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
           {
             icon: 'moon-outline',
             title: 'Recover',
-            body: 'Solo downtime is not selfish — empty batteries cannot charge others. Sleep is energy physics you can measure.',
+            body: 'Solo downtime is not selfish, empty batteries cannot charge others. Sleep is energy physics you can measure.',
           },
         ],
       },
@@ -748,7 +835,7 @@ export const HEALTH_EDUCATION_RICH: Record<string, RichHealthEducation> = {
       },
       {
         title: 'Track patterns',
-        body: 'Log energy before/after key interactions in the Energy Level Tracker — data reveals your true energisers.',
+        body: 'Log energy before/after key interactions in the Energy Level Tracker, data reveals your true energisers.',
       },
     ],
     relatedModuleIds: ['breathing', 'energy-level', 'five-minute-calm', 'loving-kindness', 'stress-mindfulness'],

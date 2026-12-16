@@ -51,7 +51,7 @@ export default function LearningGuideDetailScreen() {
             <Text style={styles.heroSub}>{guide.subtitle}</Text>
           </ImageBackground>
         ) : (
-          <LinearGradient colors={guide?.fallbackColors ?? ['#946BFA', '#389EFA']} style={styles.heroFallback}>
+          <LinearGradient colors={guide?.fallbackColors ?? ['#A66BBF', '#8B42A3']} style={styles.heroFallback}>
             <Text style={styles.heroTitle}>{title}</Text>
             <Text style={styles.heroSub}>{guide?.subtitle}</Text>
           </LinearGradient>
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   backText: { fontSize: 32, color: Colors.primary, fontWeight: '300', marginTop: -4 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   hero: { height: 180, borderRadius: Radius.lg, overflow: 'hidden', justifyContent: 'flex-end', padding: Spacing.base },
   heroImage: { borderRadius: Radius.lg },

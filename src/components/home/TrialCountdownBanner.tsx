@@ -76,7 +76,7 @@ function TrialCountdownBanner() {
 
       <View style={styles.topRow}>
         <View style={styles.titleRow}>
-          <Ionicons name="diamond" size={18} color="#F59E0B" />
+          <Ionicons name="diamond" size={18} color="#E8833A" />
           <Text style={styles.title}>Complimentary preview</Text>
         </View>
         <AnimatedPressable
@@ -140,6 +140,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     overflow: 'hidden',
   },
-  progressFill: { height: '100%', backgroundColor: '#F59E0B', borderRadius: 3 },
+  progressFill: { height: '100%', backgroundColor: '#E8833A', borderRadius: 3 },
   progressLabel: { fontSize: Typography.size.xs, color: Colors.textTertiary },
 });

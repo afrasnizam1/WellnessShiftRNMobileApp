@@ -61,7 +61,7 @@ export default function ActivityRingsCompact({
   return (
     <View style={[styles.wrap, { width: size, height: size }]}>
       <View style={styles.centered}>
-        <Ring diameter={44} stroke={5} color="#007AFF" progress={standProgress} />
+        <Ring diameter={44} stroke={5} color="#8B42A3" progress={standProgress} />
       </View>
       <View style={styles.centered}>
         <Ring diameter={34} stroke={5} color="#34C759" progress={exerciseProgress} />

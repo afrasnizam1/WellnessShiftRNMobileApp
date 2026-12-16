@@ -26,6 +26,8 @@ export type ScoreProgress = {
   delta: number | null;
   /** Oldest → newest overall scores for the trend line (includes the current score). */
   trend: number[];
+  /** Dates (ISO) of the trend points, same order. */
+  trendDates: string[];
   biggestGain: CategoryMove | null;
   biggestDrop: CategoryMove | null;
   /** Lowest-scoring category now (for the "focus next" line). */
@@ -93,10 +95,11 @@ export function buildScoreProgress(
     }
   }
 
-  const trend = [...history.filter((s) => time(s) > 0 && time(s) < now), current]
+  const trendRows = [...history.filter((s) => time(s) > 0 && time(s) < now), current]
     .sort((a, b) => time(a) - time(b))
-    .slice(-trendPoints)
-    .map((s) => s.overall);
+    .slice(-trendPoints);
+  const trend = trendRows.map((s) => s.overall);
+  const trendDates = trendRows.map((s) => s.date);
 
   return {
     current: current.overall,
@@ -109,6 +112,7 @@ export function buildScoreProgress(
       : null,
     delta: baselineScore ? current.overall - baselineScore.overall : null,
     trend,
+    trendDates,
     biggestGain: gain && gain.delta >= MEANINGFUL_DELTA ? gain : null,
     biggestDrop: drop && drop.delta <= -MEANINGFUL_DELTA ? drop : null,
     focus,

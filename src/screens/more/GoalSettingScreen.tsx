@@ -81,7 +81,7 @@ export default function GoalSettingScreen() {
         title="Goals"
         onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? null : goals.length === 0 && !adding ? (
           <AppCard style={styles.empty}>
             <Ionicons name="flag-outline" size={40} color={Colors.textTertiary} />

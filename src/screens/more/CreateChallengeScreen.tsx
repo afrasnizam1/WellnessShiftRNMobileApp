@@ -113,7 +113,7 @@ export default function CreateChallengeScreen() {
 
   return (
     <AppScreen style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title}>Create Challenge</Text>
           <Text style={styles.subtitle}>Motivate your community with a fun wellness challenge</Text>

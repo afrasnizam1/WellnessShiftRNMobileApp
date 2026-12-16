@@ -33,7 +33,7 @@ export default function ExploreCategoriesGrid({ modules, selectedCategory, onSel
             >
               <View style={[styles.icon, { backgroundColor: cat.color + '22' }]}>
                 <Ionicons
-                  name={cat.icon in Ionicons.glyphMap ? cat.icon : 'ellipse-outline'}
+                  name={(Ionicons as any).hasIcon?.(cat.icon) ? cat.icon : 'ellipse-outline'}
                   size={20}
                   color={cat.color}
                 />

@@ -29,7 +29,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Beating Heart Hologram',
     icon: 'pulse',
     color: '#E74C3C',
-    description: 'Animated realistic heart with smooth beating motion — rotate and zoom to explore chambers and vessels.',
+    description: 'Animated realistic heart with smooth beating motion, rotate and zoom to explore chambers and vessels.',
     funFacts: [
       'Beats ~100,000 times per day pumping ~5 L/min',
       'Morph targets drive the beating animation in the native model',
@@ -42,7 +42,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Heart & Lungs Hologram',
     icon: 'heart-circle-outline',
     color: '#C0392B',
-    description: 'Adult heart seated within the bronchial tree and lung fields — the native cardio-respiratory hologram.',
+    description: 'Adult heart seated within the bronchial tree and lung fields, the native cardio-respiratory hologram.',
     funFacts: [
       'Shows primary, secondary, and segmental bronchi',
       'Heart rate at rest is typically 60–100 bpm',
@@ -55,7 +55,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Heart & Bronchial Airways',
     icon: 'git-network-outline',
     color: '#E74C3C',
-    description: 'Adult heart with bronchial airways — native 3D anatomy model for cardio-respiratory study.',
+    description: 'Adult heart with bronchial airways, native 3D anatomy model for cardio-respiratory study.',
     funFacts: [
       'Shows heart seated within the bronchial tree',
       'Useful for understanding cardio-respiratory anatomy together',
@@ -68,7 +68,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Brain Hologram',
     icon: 'bulb-outline',
     color: '#9B59B6',
-    description: 'High-detail human brain hologram — gyri, sulci, and cerebellum in native SceneKit 3D.',
+    description: 'High-detail human brain hologram, gyri, sulci, and cerebellum in native SceneKit 3D.',
     funFacts: [
       '~86 billion neurons, 100 trillion synapses',
       'Uses ~20% of the body\'s energy at rest',
@@ -81,9 +81,9 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Lung Hologram',
     icon: 'fitness-outline',
     color: '#3498DB',
-    description: 'Bilateral lungs with trachea and bronchi — native lung hologram on a black SceneKit canvas.',
+    description: 'Bilateral lungs with trachea and bronchi, native lung hologram on a black SceneKit canvas.',
     funFacts: [
-      '~300 million alveoli — tennis-court surface area',
+      '~300 million alveoli, tennis-court surface area',
       'Right lung has three lobes; left has two',
       'You breathe ~22,000 times per day',
     ],
@@ -94,7 +94,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Stomach Hologram',
     icon: 'nutrition-outline',
     color: '#27AE60',
-    description: 'Realistic isolated stomach with surface detail — curvature, fundus, and pyloric region in 3D.',
+    description: 'Realistic isolated stomach with surface detail, curvature, fundus, and pyloric region in 3D.',
     funFacts: [
       'Produces up to 3 L of gastric acid daily',
       'Mucosal lining renews every 3–4 days',
@@ -107,7 +107,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Skeleton Hologram',
     icon: 'skull-outline',
     color: '#95A5A6',
-    description: 'Full standing human skeleton with textured bone detail — native SceneKit hologram viewer.',
+    description: 'Full standing human skeleton with textured bone detail, native SceneKit hologram viewer.',
     funFacts: [
       'Babies have ~270 bones; many fuse with age',
       'Femur is the longest and strongest bone',
@@ -120,7 +120,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Ecorche Hologram',
     icon: 'barbell-outline',
     color: '#E67E22',
-    description: 'Full-body écorché muscle anatomy study — same Male_Full_Body_Ecorche.usdz as native iOS.',
+    description: 'Full-body écorché muscle anatomy study, same Male_Full_Body_Ecorche.usdz as native iOS.',
     funFacts: [
       '600+ skeletal muscles in the human body',
       'Muscles generate ~85% of body heat during exercise',
@@ -133,7 +133,7 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     title: 'Anatomy Study Hologram',
     icon: 'body-outline',
     color: '#E67E22',
-    description: 'Écorché anatomy study figure — native Ecorche_-_Anatomy_study.usdz hologram.',
+    description: 'Écorché anatomy study figure, native Ecorche_-_Anatomy_study.usdz hologram.',
     funFacts: [
       'Classic anatomy study pose for muscle identification',
       '650+ muscles and 206 bones in the human body',

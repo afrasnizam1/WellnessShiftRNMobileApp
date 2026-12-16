@@ -1,6 +1,6 @@
 // src/components/home/CarePlanBanner.tsx
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
@@ -11,9 +11,11 @@ interface Props {
   carePlan: CarePlan;
   onPress: () => void;
   isNew?: boolean;
+  /** Hides the banner (the plan stays in My Care). */
+  onDismiss?: () => void;
 }
 
-export default function CarePlanBanner({ carePlan, onPress, isNew = false }: Props) {
+export default function CarePlanBanner({ carePlan, onPress, isNew = false, onDismiss }: Props) {
   const pendingCount = carePlan.tasks.filter((t) => !t.isComplete).length;
   const fromLabel = carePlan.clinicianName
     ? `From ${carePlan.clinicianName}`
@@ -60,7 +62,19 @@ export default function CarePlanBanner({ carePlan, onPress, isNew = false }: Pro
             </Text>
           ) : null}
         </View>
-        <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
+        {onDismiss ? (
+          <Pressable
+            onPress={onDismiss}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss care plan notice"
+            style={styles.dismiss}
+          >
+            <Ionicons name="close" size={18} color={Colors.textTertiary} />
+          </Pressable>
+        ) : (
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
+        )}
       </View>
     </AnimatedPressable>
   );
@@ -87,6 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { flex: 1, minWidth: 0 },
+  dismiss: { padding: 4, marginLeft: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: {
     flexShrink: 1,

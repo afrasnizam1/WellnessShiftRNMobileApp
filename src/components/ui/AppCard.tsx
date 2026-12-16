@@ -11,7 +11,7 @@ type Props = {
   onPress?: () => void;
 };
 
-/** Modern grouped card with subtle elevation and optional press feedback. */
+/** Flat white card (Sweat style): soft border, generous radius, optional press feedback. */
 export default function AppCard({ children, style, padded = true, elevated = true, onPress }: Props) {
   const card = (
     <View style={[
@@ -39,15 +39,15 @@ const styles = StyleSheet.create({
   pressWrap: { alignSelf: 'stretch' },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.xl,
+    borderRadius: Radius['2xl'],
     overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   elevated: {
-    ...Shadow.sm,
+    ...Shadow.card,
   },
   padded: {
-    padding: Spacing.base,
+    padding: Spacing.lg,
   },
 });

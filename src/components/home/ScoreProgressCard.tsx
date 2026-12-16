@@ -6,7 +6,7 @@
  */
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient as SvgGradient, Path, Polygon, Polyline, Stop, Text as SvgText } from 'react-native-svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { format } from 'date-fns';
 import { Colors, Spacing, Typography } from '../../theme';
@@ -26,8 +26,10 @@ type Props = {
   csqScreen: string;
 };
 
-const SPARK_H = 44;
+const SPARK_H = 150;
 const SPARK_PAD = 5;
+/** Chart margins: room for score labels on the left, dates below, arrows above/below points. */
+const M = { left: 30, right: 10, top: 18, bottom: 22 };
 
 function ScoreProgressCard({ uid, wellnessScore, refreshKey = 0, onOpenAnalytics, onTakeAssessment, csqScreen }: Props) {
   const [history, setHistory] = useState<WellnessScore[]>([]);
@@ -70,7 +72,7 @@ function ScoreProgressCard({ uid, wellnessScore, refreshKey = 0, onOpenAnalytics
     );
   }
 
-  const { baseline, delta, trend, biggestGain, biggestDrop, focus } = progress;
+  const { baseline, delta, trend, trendDates, biggestGain, biggestDrop, focus } = progress;
   const comparisonLabel = baseline
     ? baseline.daysAgo >= 6 && baseline.daysAgo <= 8
       ? 'vs last week'
@@ -113,9 +115,10 @@ function ScoreProgressCard({ uid, wellnessScore, refreshKey = 0, onOpenAnalytics
             trend.length - 1
           ].toFixed(1)}`}
         >
-          {sparkW > 0 ? <Sparkline values={trend} width={sparkW} height={SPARK_H} /> : null}
+          {sparkW > 0 ? <TrendChart values={trend} dates={trendDates} width={sparkW} height={SPARK_H} /> : null}
         </View>
       ) : null}
+      {trend.length >= 2 ? <TrendStats values={trend} /> : null}
 
       {biggestGain || biggestDrop ? (
         <View style={styles.moves}>
@@ -130,7 +133,7 @@ function ScoreProgressCard({ uid, wellnessScore, refreshKey = 0, onOpenAnalytics
         <View style={styles.focusRow}>
           <View style={[styles.dot, { backgroundColor: focus.color }]} />
           <Text style={styles.focusText} numberOfLines={2}>
-            Focus next on <Text style={styles.strong}>{focus.label}</Text> ({focus.score.toFixed(1)}) — see
+            Focus next on <Text style={styles.strong}>{focus.label}</Text> ({focus.score.toFixed(1)}): see
             how to improve it below.
           </Text>
         </View>
@@ -172,6 +175,121 @@ function MoveRow({ label, move }: { label: string; move: CategoryMove }) {
         <Text style={styles.moveDelta}>{formatDelta(move.delta)}</Text>
       </View>
     </View>
+  );
+}
+
+/** High / low / average / count under the chart. */
+function TrendStats({ values }: { values: number[] }) {
+  const hi = Math.max(...values);
+  const lo = Math.min(...values);
+  const avg = values.reduce((a, b) => a + b, 0) / values.length;
+  const cells: [string, string][] = [
+    ['High', hi.toFixed(1)],
+    ['Low', lo.toFixed(1)],
+    ['Average', avg.toFixed(1)],
+    ['Scores', String(values.length)],
+  ];
+  return (
+    <View style={styles.statsRow}>
+      {cells.map(([k, v]) => (
+        <View key={k} style={styles.statCell}>
+          <Text style={styles.statValue}>{v}</Text>
+          <Text style={styles.statLabel}>{k}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Trend chart: shaded area, light grid with score labels, a dot per score,
+ * a green ▲ / red ▼ with the change wherever the score moved, and start / end dates.
+ */
+function TrendChart({ values, dates, width, height }: { values: number[]; dates: string[]; width: number; height: number }) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(1, max - min);
+  const lo = Math.max(0, Math.floor((min - span * 0.25) * 2) / 2);
+  const hi = Math.min(10, Math.ceil((max + span * 0.25) * 2) / 2);
+  const w = width - M.left - M.right;
+  const h = height - M.top - M.bottom;
+  const x = (i: number) => M.left + (values.length === 1 ? w / 2 : (i * w) / (values.length - 1));
+  const y = (v: number) => M.top + (1 - (v - lo) / Math.max(0.5, hi - lo)) * h;
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const area = `${M.left},${M.top + h} ${pts.join(' ')} ${x(values.length - 1).toFixed(1)},${M.top + h}`;
+  const grid = [lo, (lo + hi) / 2, hi];
+  const label = (iso: string | undefined, isLast: boolean) => {
+    if (isLast) return 'Today';
+    try {
+      return format(new Date(iso ?? ''), 'd MMM');
+    } catch {
+      return '';
+    }
+  };
+  // Only label moves that matter, so small wobbles don't clutter it.
+  const moves = values.map((v, i) => (i === 0 ? 0 : v - values[i - 1]));
+  const showLabels = values.length <= 8;
+  return (
+    <Svg width={width} height={height}>
+      <Defs>
+        <SvgGradient id="progressFill" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={Colors.primary} stopOpacity={0.22} />
+          <Stop offset="1" stopColor={Colors.primary} stopOpacity={0} />
+        </SvgGradient>
+      </Defs>
+      {grid.map((g, i) => (
+        <React.Fragment key={i}>
+          <Line x1={M.left} x2={width - M.right} y1={y(g)} y2={y(g)} stroke="#E3E5EA" strokeWidth={1} strokeDasharray={i === 1 ? '3,4' : undefined} />
+          <SvgText fontFamily="Figtree-SemiBold" x={M.left - 6} y={y(g) + 3.5} fontSize={10} fill={Colors.textTertiary} textAnchor="end">
+            {g.toFixed(1)}
+          </SvgText>
+        </React.Fragment>
+      ))}
+      <Polygon points={area} fill="url(#progressFill)" />
+      <Polyline points={pts.join(' ')} fill="none" stroke={Colors.primary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      {values.map((v, i) => {
+        const d = moves[i];
+        const up = d > 0;
+        const big = Math.abs(d) >= 0.1;
+        const cx = x(i);
+        const cy = y(v);
+        const last = i === values.length - 1;
+        return (
+          <React.Fragment key={i}>
+            <Circle cx={cx} cy={cy} r={last ? 5 : 3.5} fill={last ? Colors.primary : '#FFFFFF'} stroke={Colors.primary} strokeWidth={2} />
+            {big ? (
+              <>
+                {/* Small triangle above a rise, below a drop. */}
+                <Path
+                  d={up
+                    ? `M ${cx - 4} ${cy - 9} L ${cx + 4} ${cy - 9} L ${cx} ${cy - 15} Z`
+                    : `M ${cx - 4} ${cy + 9} L ${cx + 4} ${cy + 9} L ${cx} ${cy + 15} Z`}
+                  fill={up ? Colors.success : Colors.error}
+                />
+                {showLabels ? (
+                  <SvgText fontFamily="Figtree-SemiBold"
+                    x={cx}
+                    y={up ? cy - 18 : cy + 25}
+                    fontSize={9.5}
+                    fontWeight="700"
+                    fill={up ? Colors.success : Colors.error}
+                    textAnchor="middle"
+                  >
+                    {`${up ? '+' : '−'}${Math.abs(d).toFixed(1)}`}
+                  </SvgText>
+                ) : null}
+              </>
+            ) : null}
+          </React.Fragment>
+        );
+      })}
+      <SvgText fontFamily="Figtree-SemiBold" x={x(0)} y={height - 4} fontSize={10} fill={Colors.textTertiary} textAnchor="start">
+        {label(dates[0], false)}
+      </SvgText>
+      <SvgText fontFamily="Figtree-SemiBold" x={x(values.length - 1)} y={height - 4} fontSize={10} fill={Colors.textTertiary} textAnchor="end">
+        {label(dates[dates.length - 1], true)}
+      </SvgText>
+    </Svg>
   );
 }
 
@@ -228,6 +346,10 @@ const styles = StyleSheet.create({
   deltaText: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text },
   empty: { fontSize: Typography.size.sm, color: Colors.textSecondary, marginTop: Spacing.xs, lineHeight: 19 },
   spark: { height: SPARK_H, marginTop: Spacing.sm },
+  statsRow: { flexDirection: 'row', marginTop: 10, paddingVertical: 10, borderRadius: 14, backgroundColor: '#F4F5F8' },
+  statCell: { flex: 1, alignItems: 'center' },
+  statValue: { fontSize: 15, fontWeight: '700', color: Colors.text },
+  statLabel: { fontSize: 11, color: Colors.textSecondary, marginTop: 1 },
   moves: { marginTop: Spacing.sm, gap: 6 },
   moveRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   moveLabel: { fontSize: Typography.size.sm, color: Colors.textSecondary },

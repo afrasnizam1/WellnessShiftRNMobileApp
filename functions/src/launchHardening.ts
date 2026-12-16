@@ -2,6 +2,9 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
+/** Accounts that always get the top plan. Mirrors appConfig.maxPlanEmails in the app. */
+const MAX_PLAN_EMAILS = ['afrasnizam@gmail.com', 'afras.nizam@contentsquare.com'];
+
 const PRODUCT_TIERS: Record<string, 'growth' | 'pro'> = {
   'com.wellnessshift.growth.monthly': 'growth',
   'com.wellnessshift.growth.yearly': 'growth',
@@ -202,6 +205,17 @@ export const syncSubscriptionEntitlement = onCall(
 
     const db = getFirestore();
     const ref = db.collection('entitlements').doc(uid);
+
+    // Owner accounts always stay on the top plan, whatever the store reports.
+    const email = String(request.auth?.token?.email ?? '').toLowerCase();
+    if (email && MAX_PLAN_EMAILS.includes(email)) {
+      await ref.set(
+        { tier: 'pro', productId: null, platform: platform || null, updatedAt: new Date().toISOString(), source: 'max_plan_account' },
+        { merge: true },
+      );
+      await db.collection('users').doc(uid).set({ subscriptionTier: 'pro' }, { merge: true });
+      return { tier: 'pro' };
+    }
 
     if (clear) {
       await ref.set(

@@ -110,7 +110,7 @@ export default function FoodScanScreen() {
           onBack={() => navigation.goBack()}
         />
       </View>
-      <ScrollView
+      <ScrollView automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -118,7 +118,7 @@ export default function FoodScanScreen() {
         {showCapture ? (
           <AppCard style={styles.card}>
             <Text style={styles.help}>
-              Snap or upload a meal. Add a short description (optional) — AI estimates macros and
+              Snap or upload a meal. Add a short description (optional): AI estimates macros and
               micronutrients, then shows a full nutritional report.
             </Text>
             <View style={styles.row}>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   mealThumb: { width: 64, height: 64, borderRadius: 14 },
   resultTitle: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text },
   confidence: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginTop: 4 },
-  sectionTitle: { fontSize: Typography.size.lg, fontWeight: '800', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   quality: { fontSize: Typography.size.sm, color: Colors.textSecondary, marginTop: -4 },
   logRow: {
     flexDirection: 'row',

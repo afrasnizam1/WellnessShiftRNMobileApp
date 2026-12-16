@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { format, isToday, isYesterday, parseISO } from 'date-fns';
 import { Colors, Typography } from '../../theme';
 
-const ORANGE = '#FF9500';
+const ORANGE = '#E8833A';
 
 type Props = {
   date: string;

@@ -42,13 +42,13 @@ function localCoachReply(messages: ChatMessage[], wellnessScore: WellnessScore |
     return `Your sleep score${sleep ? ` (${sleep}/10)` : ''} is a key lever right now (overall wellness: ${score}/10). Try a consistent wind-down: no screens 30 minutes before bed, same bedtime each night, and a short breathing exercise. Small changes over 7 days usually show up in your score.`;
   }
   if (last.includes('stress') || last.includes('anx')) {
-    return `For stress relief, try box breathing: inhale 4s, hold 4s, exhale 4s, hold 4s — repeat 4 rounds. Pair it with a 10-minute walk. Your stress category will respond better to daily consistency than intensity.`;
+    return `For stress relief, try box breathing: inhale 4s, hold 4s, exhale 4s, hold 4s, repeat 4 rounds. Pair it with a 10-minute walk. Your stress category will respond better to daily consistency than intensity.`;
   }
   if (last.includes('eat') || last.includes('food') || last.includes('nutrition')) {
-    return `Focus on protein and fibre at each meal, and hydrate before you feel thirsty. With your current score (${score}/10), steady energy beats strict diets — aim for one more serving of vegetables at lunch and dinner this week.`;
+    return `Focus on protein and fibre at each meal, and hydrate before you feel thirsty. With your current score (${score}/10), steady energy beats strict diets, aim for one more serving of vegetables at lunch and dinner this week.`;
   }
   if (last.includes('exercise') || last.includes('workout') || last.includes('fitness')) {
-    return `Start where you are: 20 minutes of movement you enjoy beats an ambitious plan you skip. Check Fitness Hub for modules matched to your lowest categories. Your overall score is ${score}/10 — consistency will move it faster than intensity.`;
+    return `Start where you are: 20 minutes of movement you enjoy beats an ambitious plan you skip. Check Fitness Hub for modules matched to your lowest categories. Your overall score is ${score}/10, consistency will move it faster than intensity.`;
   }
   if (last.includes('why') && last.includes('score')) {
     const ranked = wellnessScore
@@ -59,11 +59,11 @@ function localCoachReply(messages: ChatMessage[], wellnessScore: WellnessScore |
       : [];
     const weak = ranked[0];
     return weak
-      ? `Your overall score is ${score}/10. The lowest area right now is ${weak.label} (${weak.value.toFixed(1)}/10). Focus on one small action there today — that usually moves the overall score faster than spreading effort thin.`
+      ? `Your overall score is ${score}/10. The lowest area right now is ${weak.label} (${weak.value.toFixed(1)}/10). Focus on one small action there today, that usually moves the overall score faster than spreading effort thin.`
       : `Your overall score is ${score}/10. Take the wellness assessment (or retake it) so I can point to your weakest category with a concrete next step.`;
   }
 
-  return `Thanks for sharing. Based on your wellness score (${score}/10), pick one small habit from today's plan and complete it before noon. What would you like to focus on — sleep, stress, fitness, or nutrition?`;
+  return `Thanks for sharing. Based on your wellness score (${score}/10), pick one small habit from today's plan and complete it before noon. What would you like to focus on, sleep, stress, fitness, or nutrition?`;
 }
 
 function rankedCategories(score: WellnessScore): { key: WellnessCategoryKey; label: string; value: number }[] {
@@ -83,9 +83,9 @@ function trendSentence(recent?: number[]): string {
     return `Your overall score has stayed fairly steady across recent check-ins (around ${last.toFixed(1)}/10).`;
   }
   if (delta > 0) {
-    return `Your overall score has trended up by about ${delta.toFixed(1)} points recently — momentum is on your side.`;
+    return `Your overall score has trended up by about ${delta.toFixed(1)} points recently, momentum is on your side.`;
   }
-  return `Your overall score has dipped by about ${Math.abs(delta).toFixed(1)} points recently — a good moment to protect sleep and stick to one daily habit.`;
+  return `Your overall score has dipped by about ${Math.abs(delta).toFixed(1)} points recently, a good moment to protect sleep and stick to one daily habit.`;
 }
 
 function activitySentence(activity: ActivitySnapshot | null): string {
@@ -98,7 +98,7 @@ function activitySentence(activity: ActivitySnapshot | null): string {
       activity.steps >= 8000
         ? `${activity.steps.toLocaleString()} steps today is a strong movement day`
         : activity.steps >= 4000
-          ? `${activity.steps.toLocaleString()} steps today is a solid base — a short evening walk would push you further`
+          ? `${activity.steps.toLocaleString()} steps today is a solid base, a short evening walk would push you further`
           : `${activity.steps.toLocaleString()} steps today is on the low side for cardiovascular benefit`,
     );
   }
@@ -108,17 +108,17 @@ function activitySentence(activity: ActivitySnapshot | null): string {
       h >= 7 && h <= 9
         ? `last night’s ${h}h sleep looks restorative`
         : h < 6.5
-          ? `last night’s ${h}h sleep is short — recovery and mood usually suffer when this repeats`
+          ? `last night’s ${h}h sleep is short, recovery and mood usually suffer when this repeats`
           : `${h}h sleep is outside the typical 7–9h sweet spot`,
     );
   }
   if (activity.exerciseMinutes >= 30) {
     parts.push(`${activity.exerciseMinutes} minutes of exercise is excellent load for today`);
   } else if (activity.exerciseMinutes > 0 && activity.exerciseMinutes < 20) {
-    parts.push(`${activity.exerciseMinutes} minutes of exercise is a start — aim closer to 20–30 when you can`);
+    parts.push(`${activity.exerciseMinutes} minutes of exercise is a start, aim closer to 20–30 when you can`);
   }
   if (parts.length === 0) {
-    return 'Activity readings look quiet today — even a 10-minute walk would give the AI more signal to work with.';
+    return 'Activity readings look quiet today, even a 10-minute walk would give the AI more signal to work with.';
   }
   return `${parts.join('; ')}.`;
 }
@@ -159,7 +159,7 @@ export function buildAnalyticsAiSummary(input: AnalyticsSummaryInput): Analytics
     return {
       headline: 'Complete your wellness assessment first',
       body:
-        'There isn’t enough scored data to summarise yet. Take the wellness assessment, sync health data, and log a few check-ins — then Summarise with Coach will highlight what’s going well versus what needs work.',
+        'There isn’t enough scored data to summarise yet. Take the wellness assessment, sync health data, and log a few check-ins, then Summarise with Coach will highlight what’s going well versus what needs work.',
       strengths: [],
       improvements: ['Take the wellness assessment to unlock category scores.'],
     };
@@ -179,7 +179,7 @@ export function buildAnalyticsAiSummary(input: AnalyticsSummaryInput): Analytics
     (c) => `${c.label} (${c.value.toFixed(1)}/10)`,
   );
   const improveLines = (improvements.length ? improvements : ranked.slice(-2).reverse()).map(
-    (c) => `${c.label} (${c.value.toFixed(1)}/10) — ${tipForCategory(c.key)}`,
+    (c) => `${c.label} (${c.value.toFixed(1)}/10): ${tipForCategory(c.key)}`,
   );
 
   const engagementBits: string[] = [];
@@ -188,24 +188,26 @@ export function buildAnalyticsAiSummary(input: AnalyticsSummaryInput): Analytics
       engagementBits.push(
         engagement.checkInStreak >= 7
           ? `a ${engagement.checkInStreak}-day check-in streak shows real consistency`
-          : `your ${engagement.checkInStreak}-day check-in streak is building — keep the chain going`,
+          : `your ${engagement.checkInStreak}-day check-in streak is building, keep the chain going`,
       );
     } else {
-      engagementBits.push('check-ins are sparse right now — a daily mood check-in would sharpen this summary');
+      engagementBits.push('check-ins are sparse right now, a daily mood check-in would sharpen this summary');
     }
     if (engagement.planCompletionRate != null) {
-      const pct = Math.round(engagement.planCompletionRate * 100);
+      // planCompletionRate is already a percentage (0–100); older callers passed 0–1.
+      const rate = engagement.planCompletionRate;
+      const pct = Math.round(rate <= 1 ? rate * 100 : rate);
       engagementBits.push(
         pct >= 70
           ? `plan completion at ~${pct}% is strong`
-          : `plan completion at ~${pct}% has room to grow — finish one task before noon`,
+          : `plan completion at ~${pct}% has room to grow, finish one task before noon`,
       );
     }
   }
 
   const paragraphs = [
     `Overall you’re in ${status} at ${overall.toFixed(1)}/10. ${trendSentence(recentOverallTrend)}`.trim(),
-    `Doing well: ${strengthLines.join('; ')}. Your strongest signal is ${strongest.label} — protect the habits that got you there.`,
+    `Doing well: ${strengthLines.join('; ')}. Your strongest signal is ${strongest.label}, protect the habits that got you there.`,
     `Needs improvement: ${improveLines.join(' ')}`,
     activitySentence(activity),
     engagementBits.length ? `Habits: ${engagementBits.join('; ')}.` : '',

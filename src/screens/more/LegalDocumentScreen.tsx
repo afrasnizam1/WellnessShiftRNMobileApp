@@ -93,14 +93,14 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },
   content: { padding: Spacing.base, gap: Spacing.lg, paddingBottom: tabBarScrollPadding },
   updated: { fontSize: Typography.size.xs, color: Colors.textTertiary },
   section: { gap: Spacing.xs },
-  sectionTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   sectionBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
   webLink: {
     backgroundColor: Colors.primaryBg,

@@ -60,7 +60,7 @@ export default function AIChatScreen() {
       addChatMessage({
         id: 'welcome',
         role: 'assistant',
-        content: `Hi — I'm your Wellness Coach.\n\nI use your wellness score and simple coaching rules (not a generative AI) to suggest practical next steps. ${wellnessScore ? `Your current wellness score is ${wellnessScore.overall.toFixed(1)}/10.` : ''}\n\nWhat would you like to work on today?`,
+        content: `Hi. I'm your Wellness Coach.\n\nI use your wellness score and simple coaching rules (not a generative AI) to suggest practical next steps. ${wellnessScore ? `Your current wellness score is ${wellnessScore.overall.toFixed(1)}/10.` : ''}\n\nWhat would you like to work on today?`,
         timestamp: new Date().toISOString(),
       });
     }
@@ -73,7 +73,7 @@ export default function AIChatScreen() {
   const promptUpgrade = () => {
     Alert.alert(
       'Free limit reached',
-      'Upgrade to Growth or Pro for a higher Wellness Coach message allowance.',
+      'Upgrade to Plus or Premium for unlimited Wellness Coach messages.',
       [
         { text: 'Not now', style: 'cancel' },
         { text: 'Upgrade', onPress: () => navigation.navigate(Screen.subscriptionPaywall, { feature: 'aiChat' }) },
@@ -218,8 +218,8 @@ export default function AIChatScreen() {
           />
           <Text style={[styles.tierBannerText, isLimited && styles.tierBannerTextLimited]}>
             {isLimited
-              ? 'Free limit reached — tap to upgrade'
-              : `${freeMessagesLeft} free message${freeMessagesLeft !== 1 ? 's' : ''} left — upgrade for more`}
+              ? 'Free limit reached, tap to upgrade'
+              : `${freeMessagesLeft} free message${freeMessagesLeft !== 1 ? 's' : ''} left, upgrade for more`}
           </Text>
           <Ionicons name="chevron-forward" size={14} color={isLimited ? Colors.brandDark : Colors.brand} />
         </TouchableOpacity>
@@ -280,7 +280,7 @@ export default function AIChatScreen() {
 
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>
           <Text style={styles.disclaimer}>
-            Educational wellness guidance only — not medical advice.
+            Educational wellness guidance only, not medical advice.
           </Text>
           <View style={styles.inputBar}>
             <TextInput
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   },
   headerCopy: { flex: 1, minWidth: 0 },
   headerTitle: {
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.2,
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.brandMuted,
   },
   tierBannerLimited: {
-    backgroundColor: 'rgba(242, 77, 128, 0.12)',
+    backgroundColor: 'rgba(245, 99, 137, 0.12)',
     borderColor: Colors.brand,
   },
   tierBannerText: {

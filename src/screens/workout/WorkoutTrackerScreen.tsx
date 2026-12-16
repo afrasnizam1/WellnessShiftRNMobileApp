@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
   },
   headerTitle: {
-    fontSize: Typography.size.lg,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

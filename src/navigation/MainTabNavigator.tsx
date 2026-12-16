@@ -1,7 +1,7 @@
 // src/navigation/MainTabNavigator.tsx
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/native';
 import { Platform, StyleSheet, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { MainTabParamList } from '../types';
@@ -15,6 +15,7 @@ import AIInsightsStackNavigator from './stacks/AIInsightsStackNavigator';
 import AnalyticsStackNavigator from './stacks/AnalyticsStackNavigator';
 import MoreStackNavigator from './stacks/MoreStackNavigator';
 import MyCareStackNavigator from './stacks/MyCareStackNavigator';
+import { useHomeLook } from '../screens/home/homeLook';
 import { Screen } from './screenNames';
 
 const AI_INSIGHTS_HIDE_TAB: ReadonlySet<string> = new Set([Screen.aiHealthCoach, Screen.insightDetail]);
@@ -54,6 +55,7 @@ function TabIcon({
 export function MainTabNavigator() {
   const hasClinician = useAppStore((s) => !!s.user?.clinicianId);
   const hasUnseenCarePlan = useAppStore((s) => s.hasUnseenCarePlan);
+  const homeLook = useHomeLook();
 
   return (
     <View style={styles.root}>
@@ -61,6 +63,16 @@ export function MainTabNavigator() {
     <CarePlanArrivalNotice />
     <Tab.Navigator
       backBehavior="history"
+      // Tapping a tab always opens that tab's first page, not wherever you left it.
+      screenListeners={({ navigation, route }) => ({
+        tabPress: () => {
+          const tab = navigation.getState().routes.find((r: { key: string }) => r.key === route.key);
+          const nested = tab?.state as { key?: string; index?: number } | undefined;
+          if (nested?.key && (nested.index ?? 0) > 0) {
+            navigation.dispatch({ ...StackActions.popToTop(), target: nested.key });
+          }
+        },
+      })}
       screenOptions={({ route }) => ({
         headerShown: false,
         sceneContainerStyle: [styles.scene, styles.sceneWithTab],
@@ -86,7 +98,16 @@ export function MainTabNavigator() {
       <Tab.Screen
         name={Screen.tabHome}
         component={HomeStackNavigator}
-        options={{ tabBarLabel: 'Home', tabBarAccessibilityLabel: 'Home tab' }}
+        options={({ route }) => {
+          // Home design #5 (Midnight glass): a dark tab bar while the Home page itself is showing.
+          const inner = getFocusedRouteNameFromRoute(route) ?? Screen.homeDashboard;
+          const dark = homeLook === 'glass' && inner === Screen.homeDashboard;
+          return {
+            tabBarLabel: 'Home',
+            tabBarAccessibilityLabel: 'Home tab',
+            ...(dark ? { tabBarStyle: [styles.tabBar, styles.tabBarDark], tabBarInactiveTintColor: '#9AA1AE' } : null),
+          };
+        }}
       />
       <Tab.Screen
         name={Screen.tabFitness}
@@ -154,6 +175,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
     ...Shadow.lg,
     elevation: 12,
+  },
+  tabBarDark: {
+    backgroundColor: 'rgba(24,26,38,0.94)',
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   tabLabel: {
     fontSize: 10,

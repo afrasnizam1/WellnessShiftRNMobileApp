@@ -64,7 +64,7 @@ export const CYCLE_PHASES: Record<CyclePhaseName, { color: string; tip: string }
   },
   Follicular: {
     color: '#3498DB',
-    tip: 'Energy often rises — a good window for strength training and trying new workouts.',
+    tip: 'Energy often rises, a good window for strength training and trying new workouts.',
   },
   Ovulation: {
     color: '#27AE60',

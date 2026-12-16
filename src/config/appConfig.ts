@@ -44,12 +44,24 @@ export const appConfig = {
   enableDevSubscriptionBypass: false,
 
   /**
+   * Simulator test builds only: use the Firebase emulators on this Mac (local test backend).
+   * Has no effect on phone builds (guarded by config/buildTarget.ts LOCAL_BACKEND_BUILD).
+   */
+  useFirebaseEmulators: false,
+
+  /**
    * In-app "complimentary preview" that unlocks Pro for 14 days without a purchase.
    * Off for store builds: Apple expects subscription trials to be App Store
    * introductory offers (configured in App Store Connect / Play Console) instead.
    */
   enableComplimentaryPreview: false,
   devSubscriptionTier: 'growth' as 'free' | 'growth' | 'pro',
+
+  /**
+   * Owner / admin accounts: always on the top plan (Premium / `pro`) with every feature unlocked, whatever the store says.
+   * Lower-case emails. Mirrored in functions/src/launchHardening.ts (MAX_PLAN_EMAILS).
+   */
+  maxPlanEmails: ['afrasnizam@gmail.com', 'afras.nizam@contentsquare.com'] as readonly string[],
 
   websiteUrl: 'https://wellnesshift.co.uk',
   privacyPolicyUrl: 'https://wellnesshift.co.uk/privacy',
@@ -86,21 +98,8 @@ export const appConfig = {
   /** true = Session Replay masks UI by default (safer for health data). */
   contentsquareDefaultMasking: true,
 
-  /**
-   * Feature gates for App Store v1 — hide unfinished / mock surfaces from navigation.
-   * Screens remain registered so deep links do not crash; entry points are removed.
-   */
-  enableSocialFeed: false,
-  enableCommunityLeaderboard: false,
-  enablePremiumShop: false,
-  /** Local-only fake community. Keep off until posts are real. */
-  enableCommunityForum: false,
-  /** Local-only coach booking. Keep off until sessions are real. */
-  enableCoachingBookings: false,
-  /** Local-only “subscribed” alert. Keep off until a real list exists. */
-  enableNewsletterSignup: false,
-  /** false = hide Google Sign-In for v1 (Apple + email only). */
-  enableGoogleSignIn: false,
+  /** Google Sign-In on the sign-in, sign-up and Save your plan screens. */
+  enableGoogleSignIn: true,
 
   /** Canonical app IDs — must match Xcode / Android / Firebase / ASC. */
   iosBundleId: 'afras.wellnessshiftrn.ios',

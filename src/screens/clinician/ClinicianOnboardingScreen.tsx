@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import CareValueCard from '../../components/care/CareValueCard';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView,
   ActivityIndicator, KeyboardAvoidingView, Platform,
@@ -95,6 +96,9 @@ export default function ClinicianOnboardingScreen() {
               <Text style={styles.subtitle}>
                 For doctors, clinicians, neurosurgeons, physiotherapists, physical therapists, and other registered practitioners. Patients connect with the invite code you share.
               </Text>
+              <View style={{ marginTop: 14, marginBottom: 6 }}>
+                <CareValueCard variant="clinician" />
+              </View>
 
               <Text style={styles.label}>Practice / clinic name</Text>
               <TextInput

@@ -3,9 +3,13 @@ import { Screen } from '../../navigation/screenNames';
 import { navigationRef } from '../../navigation/navigationRef';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  RefreshControl, Platform,
+  RefreshControl, Platform, Alert, Pressable,
 } from 'react-native';
 import AppScreen from '../../components/common/AppScreen';
+import { SurfaceToneContext } from '../../theme/surfaceTone';
+import { HOME_LOOKS, setHomeLook, useHomeLook } from './homeLook';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppCard, SectionHeader, QuickActionCard, AnimatedPressable, ListRow, IconBadge } from '../../components/ui';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -19,7 +23,6 @@ import { useWellnessScoreChangeFeedback } from '../../hooks/useWellnessScoreChan
 import ActivityBar from '../../components/home/ActivityBar';
 import TrialCountdownBanner from '../../components/home/TrialCountdownBanner';
 import MarketingHero from '../../components/home/MarketingHero';
-import ProgressSignals from '../../components/home/ProgressSignals';
 import StartHereOnboardingModal from '../../components/home/StartHereOnboardingModal';
 import DayOneChecklistModal from '../../components/home/DayOneChecklistModal';
 import InAppGuideModal, { type InAppGuideDestination } from '../../components/home/InAppGuideModal';
@@ -32,10 +35,9 @@ import { SensitiveCSQMask } from '../../components/common/SensitiveCSQMask';
 import CheckInStreakCard from '../../components/home/CheckInStreakCard';
 import StreakRecoveryCard from '../../components/home/StreakRecoveryCard';
 import GoalReminderCard from '../../components/home/GoalReminderCard';
-import NextBestActions from '../../components/home/NextBestActions';
 import WeeklyStepChallenge from '../../components/home/WeeklyStepChallenge';
-import AssessmentInsights from '../../components/home/AssessmentInsights';
 import BiologicalAgeCard from '../../components/home/BiologicalAgeCard';
+import VirtualTwinCard from '../../components/home/VirtualTwinCard';
 import RefineWellnessCard from '../../components/home/RefineWellnessCard';
 import { isDeeperCheckInComplete } from '../../utils/wellnessAssessmentScoring';
 import ScoreImprovementCard from '../../components/wellness/ScoreImprovementCard';
@@ -47,6 +49,9 @@ import HomeCycleCard from '../../components/home/HomeCycleCard';
 import ClinicianRecommendationsCard from '../../components/home/ClinicianRecommendationsCard';
 import { healthKitService } from '../../services/healthkit';
 import BodyHudCard from '../../components/home/bodyHud/BodyHudCard';
+import WellnessOrbIntro from '../../components/home/bodyHud/WellnessOrbIntro';
+import { analyticsHelper } from '../../services/analyticsHelper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applyLifestyleMetricsToWellnessScore } from '../../services/lifestyleScoreService';
 import { clinicianService } from '../../services/clinicianService';
 import { gamificationService } from '../../services/gamificationService';
@@ -63,11 +68,40 @@ import { checkInService } from '../../services/checkInService';
 import { onboardingStorage } from '../../services/onboardingStorage';
 import type { AppPurpose } from '../../types/onboardingPrefs';
 import { format } from 'date-fns';
+import { buildTodayPulse } from '../../utils/todayPulse';
 
 const HEALTH_SYNC_MIN_MS = 60_000;
 const CSQ_SCREEN = 'Home - Dashboard';
 
 export default function HomeScreen() {
+  // Home design being tried. The palette button next to the date switches it.
+  const homeLook = useHomeLook();
+  // Date of birth / height / weight entered during onboarding, for accounts whose profile
+  // doesn't have them yet (e.g. Apple or Google sign-ups): keeps the biological age showing.
+  const [baseline, setBaseline] = useState<{ dateOfBirth?: string; heightCm?: number; weightKg?: number } | null>(null);
+  const baselineUid = useAppStore((s) => s.user?.uid);
+  useEffect(() => {
+    if (!baselineUid) return;
+    onboardingStorage.getBaselineMetrics(baselineUid).then(setBaseline).catch(() => {});
+  }, [baselineUid]);
+  const GLASS = homeLook === 'glass';
+  const PORTAL = homeLook === 'portal';
+  const AURORA = homeLook === 'aurora';
+  const SHEET = homeLook === 'sheet';
+  const DUSK = homeLook === 'dusk';
+  const pickHomeLook = () => {
+    Alert.alert(
+      'Home design',
+      'Pick a design to try. You can switch back any time.',
+      [
+        ...HOME_LOOKS.map((l) => ({
+          text: l.key === homeLook ? `${l.label}  ✓` : l.label,
+          onPress: () => setHomeLook(l.key),
+        })),
+        { text: 'Cancel', style: 'cancel' as const },
+      ],
+    );
+  };
   const navigation = useNavigation<any>();
   const {
     user,
@@ -123,6 +157,9 @@ export default function HomeScreen() {
   // sphere stops rendering once it's scrolled past (state flips only on change).
   const [hudOnScreen, setHudOnScreen] = useState(true);
   const hudBox = useRef({ top: 0, height: 0 });
+  // The sphere sits inside the dark top area, so its offset in the scroll content is hero top + its own y.
+  const heroTop = useRef(0);
+  const insets = useSafeAreaInsets();
   const hudViewport = useRef({ y: 0, height: 0 });
   const updateHudOnScreen = useCallback(() => {
     const { top, height } = hudBox.current;
@@ -150,6 +187,10 @@ export default function HomeScreen() {
   const healthSyncInFlight = useRef(false);
   const lastHomeInitUid = useRef<string | null>(null);
   const funnelComplete = !!user?.onboardingComplete;
+  // "Meet your Wellness Orb": shown once, the first time Home opens after the questionnaire.
+  const [showOrbIntro, setShowOrbIntro] = useState(false);
+  const orbIntroOpen = useRef(false);
+  const dayOneQueued = useRef(false);
 
   const toggleCategory = useCallback((key: WellnessCategoryKey) => {
     setSelectedCategory((prev) => (prev === key ? null : key));
@@ -343,6 +384,11 @@ export default function HomeScreen() {
 
   const maybeOfferDayOne = useCallback(() => {
     if (!user || dayOneDone || offeredDayOne.current) return;
+    // Wait for the orb introduction to close first (only one modal can show at a time).
+    if (orbIntroOpen.current) {
+      dayOneQueued.current = true;
+      return;
+    }
     offeredDayOne.current = true;
     setTimeout(() => setShowDayOne(true), 700);
   }, [user, dayOneDone]);
@@ -505,8 +551,65 @@ export default function HomeScreen() {
   const nameForGreeting = greetingName(user);
 
   const weeklyStepsTotal = weeklySteps || (activity?.steps ?? 0) * 5;
+  // The Pulse (the sphere's beating core): today's check-in, steps and plan tasks.
+  const todayPulse = useMemo(
+    () =>
+      buildTodayPulse({
+        checkedIn: !!hasCheckedInToday,
+        tasks: dailyPlan?.tasks,
+        steps: activity?.steps ?? 0,
+      }),
+    [hasCheckedInToday, dailyPlan, activity?.steps],
+  );
   const scoreImproved = wellnessScore && wellnessScore.overall >= 8;
   const hasAssessment = !!wellnessScore;
+
+  const orbIntroKey = user?.uid ? `wellnessOrbIntroSeen:${user.uid}` : null;
+  // First Home visit with a score: introduce the orb, once nothing else is on screen.
+  // Care-plan notice at the top of Home: the patient can dismiss it. Remembered per
+  // plan, so it comes back only when the clinician sends a new plan.
+  const planBannerKey = user?.uid ? `carePlanBannerDismissed:${user.uid}` : null;
+  const [dismissedPlanBannerId, setDismissedPlanBannerId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!planBannerKey) return;
+    AsyncStorage.getItem(planBannerKey)
+      .then((v) => setDismissedPlanBannerId(v))
+      .catch(() => {});
+  }, [planBannerKey]);
+  const dismissPlanBanner = useCallback(
+    (planId: string) => {
+      setDismissedPlanBannerId(planId);
+      if (planBannerKey) AsyncStorage.setItem(planBannerKey, planId).catch(() => {});
+    },
+    [planBannerKey],
+  );
+
+  useEffect(() => {
+    if (!orbIntroKey || !hasAssessment || !screenFocused) return;
+    if (showOrbIntro || showDayOne || showStartHere || showInAppGuide) return;
+    let cancelled = false;
+    AsyncStorage.getItem(orbIntroKey)
+      .then((seen) => {
+        if (cancelled || seen) return;
+        orbIntroOpen.current = true;
+        setTimeout(() => !cancelled && setShowOrbIntro(true), 600);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [orbIntroKey, hasAssessment, screenFocused, showOrbIntro, showDayOne, showStartHere, showInAppGuide]);
+
+  const closeOrbIntro = useCallback(() => {
+    setShowOrbIntro(false);
+    orbIntroOpen.current = false;
+    if (orbIntroKey) AsyncStorage.setItem(orbIntroKey, '1').catch(() => {});
+    analyticsHelper.trackFeatureInteraction('Body HUD', 'orb_intro_done', CSQ_SCREEN);
+    if (dayOneQueued.current) {
+      dayOneQueued.current = false;
+      setTimeout(() => setShowDayOne(true), 500);
+    }
+  }, [orbIntroKey]);
   const deeperComplete =
     !!user?.deeperCheckInComplete ||
     storedDeeperComplete ||
@@ -518,7 +621,20 @@ export default function HomeScreen() {
   );
 
   return (
-    <AppScreen>
+    <AppScreen
+      edges={['left', 'right']}
+      statusBarStyle={PORTAL ? 'dark-content' : 'light-content'}
+      style={GLASS ? styles.glassScreen : undefined}
+    >
+      {GLASS ? (
+        <LinearGradient
+          colors={GLASS_BG}
+          locations={[0, 0.45, 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
+      <SurfaceToneContext.Provider value={GLASS ? 'dark' : null}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -537,12 +653,47 @@ export default function HomeScreen() {
         }}
         scrollEventThrottle={100}
       >
+        {/* Pull-to-refresh: fill above the content in the top's colour, so no white gap shows. */}
+        <View
+          style={[
+            styles.pullFill,
+            { backgroundColor: PORTAL ? Colors.background : GLASS ? '#130D26' : DUSK ? '#0D1022' : HOME_DARK },
+          ]}
+          pointerEvents="none"
+        />
+        {/* Dark top: greeting and wellness sphere on one edge-to-edge surface. */}
+        <View
+          style={[styles.hero, GLASS && styles.heroGlass, PORTAL && styles.heroPortal, AURORA && styles.heroAurora, SHEET && styles.heroSheet, DUSK && styles.heroDusk, { paddingTop: insets.top + Spacing.sm }]}
+          onLayout={(e) => {
+            heroTop.current = e.nativeEvent.layout.y;
+          }}
+        >
+        <View style={[styles.heroOverscroll, GLASS && styles.glassTop, PORTAL && styles.portalTop, DUSK && styles.duskTop]} pointerEvents="none" />
+        {DUSK ? (
+          <LinearGradient
+            colors={DUSK_BG}
+            locations={[0, 0.45, 0.76, 0.92, 1]}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+        ) : null}
+        {AURORA ? <AuroraGlow /> : null}
+        {AURORA || DUSK ? (
+          // Bottom of the dark top melts, glows and all, into the white page.
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', '#FFFFFF']}
+            locations={[0, 0.55, 1]}
+            style={styles.auroraFade}
+            pointerEvents="none"
+          />
+        ) : null}
         <TrialCountdownBanner />
 
-        {carePlan ? (
+        {carePlan && dismissedPlanBannerId !== carePlan.id ? (
           <CarePlanBanner
             carePlan={carePlan}
             isNew={hasUnseenCarePlan}
+            onDismiss={() => dismissPlanBanner(carePlan.id)}
             onPress={() => {
               if (user?.clinicianId) {
                 navigation.navigate(Screen.tabMyCare, { screen: Screen.carePlan });
@@ -563,7 +714,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open profile"
           >
-            <LinearGradient colors={['#F24D80', '#FF6699']} style={styles.avatarCircle}>
+            <LinearGradient colors={['#F56389', '#F78AA6']} style={styles.avatarCircle}>
               <SensitiveCSQMask>
                 <Text style={styles.avatarLetter}>
                   {nameForGreeting[0]?.toUpperCase() ?? 'P'}
@@ -572,21 +723,29 @@ export default function HomeScreen() {
             </LinearGradient>
           </AnimatedPressable>
           <View style={styles.greetingText}>
-            <Text style={styles.greetingLine}>{greeting()} 👋</Text>
+            <Text style={[styles.greetingLine, PORTAL && styles.greetingLineLt]}>{greeting()} 👋</Text>
             <SensitiveCSQMask>
-              <Text style={styles.greetingName}>{nameForGreeting}</Text>
+              <Text style={[styles.greetingName, PORTAL && styles.greetingNameLt]}>{nameForGreeting}</Text>
             </SensitiveCSQMask>
           </View>
-          <View style={styles.datePill}>
-            <Text style={styles.dateText}>{format(new Date(), 'EEE, d MMM')}</Text>
+          <View style={[styles.datePill, PORTAL && styles.datePillLt]}>
+            <Text style={[styles.dateText, PORTAL && styles.dateTextLt]}>{format(new Date(), 'EEE, d MMM')}</Text>
           </View>
+          <Pressable
+            onPress={pickHomeLook}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Change Home design"
+            testID="home_design_picker"
+            style={({ pressed }) => [styles.lookBtn, PORTAL && styles.datePillLt, pressed && { opacity: 0.7 }]}
+          >
+            <Ionicons name="color-palette-outline" size={18} color={PORTAL ? Colors.text : '#C9CDD5'} />
+          </Pressable>
         </View>
-
-        <DailyMotivationQuote />
 
         <View
           onLayout={(e) => {
-            hudBox.current = { top: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height };
+            hudBox.current = { top: heroTop.current + e.nativeEvent.layout.y, height: e.nativeEvent.layout.height };
             updateHudOnScreen();
           }}
         >
@@ -596,78 +755,31 @@ export default function HomeScreen() {
             selectedCategory={selectedCategory}
             onSelectCategory={toggleCategory}
             streakDays={checkInStreak}
+            todayPulse={todayPulse}
             // The 3D sphere only renders while Home is focused AND the card is on screen.
-            focused={screenFocused && hudOnScreen}
+            focused={screenFocused && hudOnScreen && !showOrbIntro}
             refreshKey={hudRefreshKey}
             csqScreen={CSQ_SCREEN}
+            variant={PORTAL ? 'portal' : SHEET ? 'sheet' : 'dark'}
+            onOpenIntro={() => {
+              orbIntroOpen.current = true;
+              setShowOrbIntro(true);
+            }}
           />
         </View>
+        </View>
 
-        {/* Wellness Index above shows today's score; this card shows what's changed. */}
-        <ScoreProgressCard
-          uid={user?.uid}
+        {/* Virtual twin: always shown right under the sphere so it's easy to find. */}
+        <VirtualTwinCard
+          onPress={openVirtualTwin}
+          dateOfBirth={user?.dateOfBirth ?? baseline?.dateOfBirth}
           wellnessScore={wellnessScore}
-          refreshKey={hudRefreshKey}
-          onOpenAnalytics={() => navigation.navigate(Screen.tabAnalytics)}
-          onTakeAssessment={openWellnessQuiz}
-          csqScreen={CSQ_SCREEN}
+          heightCm={user?.heightCm ?? baseline?.heightCm}
+          weightKg={user?.weightKg ?? baseline?.weightKg}
         />
 
-        {showRefinePrompt ? (
-          <RefineWellnessCard
-            onStart={openDeeperCheckIn}
-            onLater={() => setHideRefinePrompt(true)}
-          />
-        ) : null}
-
-        {user?.primaryGoal && (
-          <GoalReminderCard goal={user.primaryGoal as any} />
-        )}
-
-        {appPurpose ? (
-          <HomePurposeLeadCard
-            purpose={appPurpose}
-            linkedToClinician={!!user?.clinicianId}
-            onPress={openPurposeLead}
-          />
-        ) : null}
-
-        <HomeCycleCard />
-
-        <BiologicalAgeCard
-          dateOfBirth={user?.dateOfBirth}
-          wellnessScore={wellnessScore}
-          heightCm={user?.heightCm}
-          weightKg={user?.weightKg}
-          onImproveScore={showRefinePrompt ? openDeeperCheckIn : undefined}
-          showAccuracyPrompt={showRefinePrompt}
-          onAddDateOfBirth={openProfile}
-          onOpenVirtualTwin={openVirtualTwin}
-        />
-
-        {hasAssessment ? (
-          <ScoreImprovementCard
-            plan={improvementPlan}
-            canOpenModules
-            onOpenModule={(title) => navigateToLinkedModule(navigation, title)}
-          />
-        ) : null}
-
-        <BodyMetricsCard
-          activity={activity}
-          healthConnected={healthAvailable}
-          onPress={openBodyMetrics}
-          onConnectHealth={openHealthPermissions}
-        />
-
-        <ActivityBar
-          activity={activity}
-          onRefresh={() => {
-            void syncHealthKit({ force: true, applyLifestyle: true });
-          }}
-          onPress={openActivityDashboard}
-        />
-
+        {/* Below the sphere, sorted from most to least important. */}
+        {/* 1. What to do next */}
         <View style={styles.guidanceGroup}>
           {hasAssessment && (
             <HomeNextSteps
@@ -690,16 +802,13 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {showDisclaimer && (
-          <MedicalDisclaimerBanner onDismiss={() => setShowDisclaimer(false)} />
-        )}
-
         {scoreImproved && !scoreFeedback && (
           <View style={styles.celebrationBanner}>
             <Text style={styles.celebrationText}>🎉 Your wellness score is excellent! Keep it up!</Text>
           </View>
         )}
 
+        {/* 2. Streak / daily check-in */}
         {streakBroken && !hasCheckedInToday ? (
           <StreakRecoveryCard
             longest={longestStreak}
@@ -714,37 +823,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {clinicianRecommendations && (
-          <ClinicianRecommendationsCard
-            recommendation={clinicianRecommendations}
-            onModulePress={openClinicianModule}
-            onViewAll={() => navigation.navigate(Screen.tabFitness, { screen: Screen.fitnessHub })}
-          />
-        )}
-
-        {hasAssessment && dailyPlan && (
-          <ProgressSignals
-            streak={checkInStreak}
-            dailyPlan={dailyPlan}
-            wellnessScore={wellnessScore}
-            hideStreak={!hasCheckedInToday}
-          />
-        )}
-
-        {hasAssessment && (
-          <AnimatedPressable onPress={() => navigation.navigate(Screen.activityDashboard)}>
-            <AppCard style={styles.activityDashCard}>
-              <ListRow
-                title="Today's Activity"
-                subtitle={`${activity?.steps?.toLocaleString() ?? '—'} steps · tap for dashboard`}
-                iconName="pulse-outline"
-                iconColor={Colors.brand}
-                showDivider={false}
-              />
-            </AppCard>
-          </AnimatedPressable>
-        )}
-
+        {/* 3. Today's plan */}
         {hasAssessment && dailyPlan ? (
           <DailyPlanCard
             plan={dailyPlan}
@@ -764,10 +843,83 @@ export default function HomeScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {hasAssessment && wellnessScore && (
-          <AssessmentInsights wellnessScore={wellnessScore} />
+        {/* 4. From your clinician */}
+        {clinicianRecommendations && (
+          <ClinicianRecommendationsCard
+            recommendation={clinicianRecommendations}
+            onModulePress={openClinicianModule}
+            onViewAll={() => navigation.navigate(Screen.tabFitness, { screen: Screen.fitnessHub })}
+          />
         )}
 
+        {/* 5. Biological age + virtual twin */}
+        <BiologicalAgeCard
+          dateOfBirth={user?.dateOfBirth ?? baseline?.dateOfBirth}
+          wellnessScore={wellnessScore}
+          heightCm={user?.heightCm ?? baseline?.heightCm}
+          weightKg={user?.weightKg ?? baseline?.weightKg}
+          onImproveScore={showRefinePrompt ? openDeeperCheckIn : undefined}
+          showAccuracyPrompt={showRefinePrompt}
+          onAddDateOfBirth={openProfile}
+          onOpenVirtualTwin={openVirtualTwin}
+        />
+
+        {/* 5. Your progress */}
+        <ScoreProgressCard
+          uid={user?.uid}
+          wellnessScore={wellnessScore}
+          refreshKey={hudRefreshKey}
+          onOpenAnalytics={() => navigation.navigate(Screen.tabAnalytics)}
+          onTakeAssessment={openWellnessQuiz}
+          csqScreen={CSQ_SCREEN}
+        />
+
+        {/* 6. Today's activity */}
+        <ActivityBar
+          activity={activity}
+          onRefresh={() => {
+            void syncHealthKit({ force: true, applyLifestyle: true });
+          }}
+          onPress={openActivityDashboard}
+        />
+
+        <BodyMetricsCard
+          activity={activity}
+          healthConnected={healthAvailable}
+          onPress={openBodyMetrics}
+          onConnectHealth={openHealthPermissions}
+        />
+
+        {/* 8. How to improve your score */}
+        {hasAssessment ? (
+          <ScoreImprovementCard
+            plan={improvementPlan}
+            canOpenModules
+            onOpenModule={(title) => navigateToLinkedModule(navigation, title)}
+          />
+        ) : null}
+
+        {showRefinePrompt ? (
+          <RefineWellnessCard
+            onStart={openDeeperCheckIn}
+            onLater={() => setHideRefinePrompt(true)}
+          />
+        ) : null}
+
+        {/* 9. Goals and focus */}
+        {user?.primaryGoal && (
+          <GoalReminderCard goal={user.primaryGoal as any} />
+        )}
+
+        {appPurpose ? (
+          <HomePurposeLeadCard
+            purpose={appPurpose}
+            linkedToClinician={!!user?.clinicianId}
+            onPress={openPurposeLead}
+          />
+        ) : null}
+
+        {/* 10. This week */}
         {hasAssessment && (
           <View style={styles.groupedSection}>
             <Text style={styles.groupedTitle}>Today's Insights</Text>
@@ -775,13 +927,15 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {hasAssessment && (
-          <NextBestActions
-            activity={activity}
-            carePlan={carePlan}
-            onCheckIn={() => navigation.navigate(Screen.dailyCheckIn)}
-              onCarePlan={() => navigation.navigate(Screen.tabMyCare, { screen: Screen.carePlan })}
-          />
+        {/* 11. Women's health */}
+        <HomeCycleCard />
+
+        {/* 12. Daily quote */}
+        <DailyMotivationQuote />
+
+        {/* 13. Medical disclaimer */}
+        {showDisclaimer && (
+          <MedicalDisclaimerBanner onDismiss={() => setShowDisclaimer(false)} />
         )}
 
         <SectionHeader title="Quick Access" icon="flash-outline" />
@@ -821,7 +975,13 @@ export default function HomeScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      </SurfaceToneContext.Provider>
 
+      <WellnessOrbIntro
+        visible={showOrbIntro}
+        wellnessScore={wellnessScore}
+        onClose={closeOrbIntro}
+      />
       <StartHereOnboardingModal
         visible={showStartHere}
         onClose={() => setShowStartHere(false)}
@@ -841,25 +1001,58 @@ export default function HomeScreen() {
           setShowDayOne(false);
           navigation.navigate(Screen.dailyCheckIn);
         }}
-        onOpenAchievements={() => {
+        onOpenCareTeam={() => {
           setShowDayOne(false);
-          navigation.navigate(Screen.tabMore, { screen: Screen.achievements });
+          navigation.navigate(Screen.tabMyCare, { screen: Screen.connectClinician });
         }}
       />
+      {/* Keeps the status bar readable once the dark top has scrolled away. */}
+      <View style={[styles.statusBackdrop, GLASS && styles.glassTop, PORTAL && styles.portalTop, DUSK && styles.duskTop, { height: insets.top }]} pointerEvents="none" />
     </AppScreen>
   );
 }
 
 const SHORTCUTS = [
-  { icon: 'camera-outline', label: 'Food Scan', subtitle: 'AI macros', colors: ['#2EDBBD', '#27AE60'] as [string, string], tab: Screen.tabHome, params: { screen: Screen.foodScan } },
-  { icon: 'pulse-outline', label: 'Recovery', subtitle: 'Strain & sleep', colors: ['#389EFA', '#5B6EE1'] as [string, string], tab: Screen.tabHome, params: { screen: Screen.bodyMetrics } },
-  { icon: 'folder-open-outline', label: 'Records', subtitle: 'GP vault', colors: ['#F24D80', '#FF8561'] as [string, string], tab: Screen.tabMyCare, params: { screen: Screen.healthRecords } },
-  { icon: 'game-controller-outline', label: 'Brain Games', subtitle: 'Train focus', colors: ['#7A57F5', '#946BFA'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.brainGame, params: { gameId: 'memory-match' } } },
-  { icon: 'leaf-outline', label: 'Breathing', subtitle: 'Calm down', colors: ['#2EDBBD', '#389EFA'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.breathingExercise } },
-  { icon: 'moon-outline', label: 'Meditate', subtitle: 'Mindfulness', colors: ['#946BFA', '#7A57F5'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.meditationTimer } },
-  { icon: 'trending-up-outline', label: 'Progress', subtitle: 'Your stats', colors: ['#389EFA', '#2EDBBD'] as [string, string], tab: Screen.tabAnalytics, params: { screen: Screen.analyticsDashboard } },
-  { icon: 'chatbubble-ellipses-outline', label: 'Coach', subtitle: 'Ask anything', colors: ['#F24D80', '#FF6699'] as [string, string], tab: Screen.tabAiInsights, params: { screen: Screen.aiHealthCoach } },
+  { icon: 'camera-outline', label: 'Food Scan', subtitle: 'AI macros', colors: ['#A66BBF', '#27AE60'] as [string, string], tab: Screen.tabHome, params: { screen: Screen.foodScan } },
+  { icon: 'pulse-outline', label: 'Recovery', subtitle: 'Strain & sleep', colors: ['#8B42A3', '#5B6EE1'] as [string, string], tab: Screen.tabHome, params: { screen: Screen.bodyMetrics } },
+  { icon: 'folder-open-outline', label: 'Records', subtitle: 'GP vault', colors: ['#F56389', '#E8833A'] as [string, string], tab: Screen.tabMyCare, params: { screen: Screen.healthRecords } },
+  { icon: 'game-controller-outline', label: 'Brain Games', subtitle: 'Train focus', colors: ['#7A57F5', '#A66BBF'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.brainGame, params: { gameId: 'memory-match' } } },
+  { icon: 'leaf-outline', label: 'Breathing', subtitle: 'Calm down', colors: ['#A66BBF', '#8B42A3'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.breathingExercise } },
+  { icon: 'moon-outline', label: 'Meditate', subtitle: 'Mindfulness', colors: ['#A66BBF', '#7A57F5'] as [string, string], tab: Screen.tabFitness, params: { screen: Screen.meditationTimer } },
+  { icon: 'trending-up-outline', label: 'Progress', subtitle: 'Your stats', colors: ['#8B42A3', '#A66BBF'] as [string, string], tab: Screen.tabAnalytics, params: { screen: Screen.analyticsDashboard } },
+  { icon: 'chatbubble-ellipses-outline', label: 'Coach', subtitle: 'Ask anything', colors: ['#F56389', '#F78AA6'] as [string, string], tab: Screen.tabAiInsights, params: { screen: Screen.aiHealthCoach } },
 ];
+
+/** Background of the dark top of Home (greeting + wellness sphere). */
+const HOME_DARK = '#0B0D12';
+/** Design #5 Midnight glass: one deep gradient behind all of Home, cards become frosted glass. */
+const GLASS_BG = ['#130D26', '#0E1024', '#0A0C16'];
+/** Design #7 Dusk sky: navy through violet to lavender, then the fade melts it into white. */
+const DUSK_BG = ['#0D1022', '#181A3A', '#3E3470', '#7E6FB0', '#A898CF'];
+/** Design #8 Portal: light page, the sphere in its own dark circle. */
+/** Design #9 Aurora glow: charcoal top with soft category-colour glows fading into the light page. */
+
+/** Soft pink / violet / blue glows low in the dark top (design #9). */
+function AuroraGlow() {
+  const glow = (id: string, color: string, cx: string, cy: string, o: number) => (
+    <RadialGradient id={id} cx={cx} cy={cy} rx="55%" ry="38%" gradientUnits="objectBoundingBox">
+      <Stop offset="0" stopColor={color} stopOpacity={o} />
+      <Stop offset="1" stopColor={color} stopOpacity={0} />
+    </RadialGradient>
+  );
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        {glow('gPurple', '#8B42A3', '50%', '45%', 0.42)}
+        {glow('gPink', '#F56389', '18%', '82%', 0.38)}
+        {glow('gBlue', '#5B8CFF', '85%', '78%', 0.34)}
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#gPurple)" />
+      <Rect width="100%" height="100%" fill="url(#gPink)" />
+      <Rect width="100%" height="100%" fill="url(#gBlue)" />
+    </Svg>
+  );
+}
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
@@ -889,17 +1082,55 @@ const styles = StyleSheet.create({
   },
   avatarLetter: { color: Colors.white, fontSize: Typography.size.sm, fontWeight: '800' },
   greetingText: { flex: 1 },
-  greetingLine: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '500' },
-  greetingName: { fontSize: Typography.size.md, fontWeight: '800', color: Colors.text, letterSpacing: -0.4 },
+  greetingLine: { fontSize: Typography.size.xs, color: '#A3ACB9', fontWeight: '500' },
+  greetingName: { fontSize: Typography.size.md, fontWeight: '800', color: '#F5F7FA', letterSpacing: -0.4 },
   datePill: {
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
-  dateText: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '600' },
+  dateText: { fontSize: Typography.size.xs, color: '#C9CDD5', fontWeight: '600' },
+  hero: {
+    backgroundColor: HOME_DARK,
+    marginHorizontal: -Spacing.base,
+    marginTop: -Spacing.base,
+    paddingHorizontal: Spacing.base,
+    paddingBottom: Spacing.md,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    gap: Spacing.sm,
+  },
+  glassScreen: { backgroundColor: '#0A0C16' },
+  pullFill: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000 },
+  heroSheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: 0 },
+  heroDusk: { backgroundColor: 'transparent', borderBottomLeftRadius: 0, borderBottomRightRadius: 0, overflow: 'hidden', paddingBottom: 84 },
+  duskTop: { backgroundColor: '#0D1022' },
+  heroPortal: { backgroundColor: 'transparent', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  portalTop: { backgroundColor: Colors.background },
+  heroAurora: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, overflow: 'hidden', paddingBottom: 72 },
+  auroraFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 68 },
+  greetingLineLt: { color: Colors.textSecondary },
+  greetingNameLt: { color: Colors.text },
+  lookBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  datePillLt: { backgroundColor: Colors.surface, borderColor: Colors.border },
+  dateTextLt: { color: Colors.text },
+  heroGlass: { backgroundColor: 'transparent', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  glassTop: { backgroundColor: '#130D26' },
+  // Fills the gap above the dark top when pulling to refresh.
+  heroOverscroll: { position: 'absolute', left: 0, right: 0, top: -800, height: 800, backgroundColor: HOME_DARK },
+  statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: HOME_DARK },
   planEmptyCTA: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -936,7 +1167,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: 'rgba(242, 77, 128, 0.08)',
+    backgroundColor: 'rgba(245, 99, 137, 0.08)',
     borderRadius: Radius.lg,
     padding: Spacing.md,
     borderWidth: StyleSheet.hairlineWidth,

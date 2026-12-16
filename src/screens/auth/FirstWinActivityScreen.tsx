@@ -67,11 +67,11 @@ export default function FirstWinActivityScreen() {
           <IconBadge name="flower-outline" color={Colors.brand} size="lg" />
           <Text style={styles.title}>Your first win</Text>
           <Text style={styles.subtitle}>
-            Try a 60-second breathing exercise — pre-loaded and ready. Most people feel calmer right away.
+            Try a 60-second breathing exercise, pre-loaded and ready. Most people feel calmer right away.
           </Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Box breathing · 1 min</Text>
-            <Text style={styles.cardSub}>Guided inhale and exhale — a quick preview of what's inside.</Text>
+            <Text style={styles.cardSub}>Guided inhale and exhale, a quick preview of what's inside.</Text>
           </View>
           <BrandButton label="Start 1-minute breath" onPress={() => { setSecondsLeft(SESSION_SECONDS); setMode('active'); }} />
           <BrandButton label="Skip for now" variant="outline" onPress={() => advance(false)} disabled={saving} />
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.borderLight,
   },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardSub: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 20 },
   circle: {
     width: 160,

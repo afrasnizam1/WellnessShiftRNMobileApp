@@ -2,10 +2,10 @@
 
 export const WELLNESS_HELIX_COLORS = [
   '#7A57F5',
-  '#FA5C94',
-  '#FF8561',
-  '#2EDBBD',
-  '#389EFA',
+  '#F56389',
+  '#E8833A',
+  '#A66BBF',
+  '#8B42A3',
   '#9470FA',
 ];
 

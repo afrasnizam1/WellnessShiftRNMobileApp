@@ -37,7 +37,7 @@ export function AuthNavigator({ route }: Props) {
     requested === Screen.signIn ? route.params?.params : undefined;
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={initial}>
+    <Stack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }} initialRouteName={initial}>
       <Stack.Screen
         name={Screen.signIn}
         component={SignInScreen}

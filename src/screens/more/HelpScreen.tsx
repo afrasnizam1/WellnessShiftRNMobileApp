@@ -14,7 +14,7 @@ const FAQS = [
   { q: 'Who can use clinician features?', a: 'Anyone with an invite code from a registered practitioner on Wellness Shift can link for care plans and messaging. This is not a directory or a drop-in booking service. You can use the rest of the app without linking anyone.' },
   { q: 'Is my data shared with anyone?', a: 'Your data is only shared with clinicians you explicitly connect with. We never sell or share your health data. See our Privacy Policy for full details.' },
   { q: 'How do I cancel my subscription?', a: 'Cancel anytime via iPhone Settings → Apple ID → Subscriptions → Wellness Shift. You keep access until the period ends.' },
-  { q: 'Can I use the app without Apple Health?', a: 'Yes — Apple Health is optional. Connecting it enhances your wellness score with real activity data, but the app works fully without it.' },
+  { q: 'Can I use the app without Apple Health?', a: 'Yes. Apple Health is optional. Connecting it enhances your wellness score with real activity data, but the app works fully without it.' },
   { q: 'What is the Wellness Coach?', a: 'An in-app wellness coach that answers general lifestyle questions using your wellness score and coaching rules (not a generative AI). Free users get a daily message allowance; Growth and Pro increase that allowance. It is not medical advice and does not replace a clinician.' },
   { q: 'Is this a medical service?', a: 'No. Wellness Shift provides wellness support and education only. For medical advice, consult a qualified healthcare professional. Call 999 for emergencies.' },
 ];
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, backgroundColor: Colors.white, borderBottomWidth: 1, borderBottomColor: Colors.border },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.sm, paddingBottom: tabBarScrollPadding },
   faqCard: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, ...Shadow.sm, gap: Spacing.sm },
   faqHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },

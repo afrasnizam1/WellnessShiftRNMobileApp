@@ -49,18 +49,18 @@ export default function CategoryDetailScreen() {
   const insights = useMemo(() => {
     const lines: string[] = [];
     if (score < 5) {
-      lines.push(`${meta?.label} is a priority focus area — small daily habits will help most.`);
+      lines.push(`${meta?.label} is a priority focus area, small daily habits will help most.`);
     } else if (score < 7) {
-      lines.push(`You're making progress in ${meta?.label?.toLowerCase()} — consistency is key.`);
+      lines.push(`You're making progress in ${meta?.label?.toLowerCase()}, consistency is key.`);
     } else {
-      lines.push(`${meta?.label} is a strength — maintain your current routines.`);
+      lines.push(`${meta?.label} is a strength, maintain your current routines.`);
     }
     if (scoreHistory.length >= 2) {
       const first = scoreHistory[0].categories[category] ?? 0;
       const last = scoreHistory[scoreHistory.length - 1].categories[category] ?? 0;
       const delta = last - first;
       if (delta > 0.2) lines.push(`Up ${delta.toFixed(1)} points over the last 30 days.`);
-      else if (delta < -0.2) lines.push(`Down ${Math.abs(delta).toFixed(1)} points — revisit your daily plan tasks.`);
+      else if (delta < -0.2) lines.push(`Down ${Math.abs(delta).toFixed(1)} points, revisit your daily plan tasks.`);
     }
     lines.push('Explore related modules in Fitness Hub to improve this category.');
     return lines;

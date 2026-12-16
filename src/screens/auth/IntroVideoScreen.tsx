@@ -15,6 +15,7 @@ import Video from 'react-native-video';
 import { Colors, Typography, Spacing, Shadow } from '../../theme';
 import { BrandButton, AnimatedPressable } from '../../components/ui';
 import WellnessShiftLogoBadge from '../../components/auth/WellnessShiftLogoBadge';
+import OnboardingFilm from '../../components/onboarding/OnboardingFilm';
 import { appConfig } from '../../config/appConfig';
 import { isFirstRunAccount, onboardingStorage } from '../../services/onboardingStorage';
 import {
@@ -34,15 +35,19 @@ const BREATH_HALF_MS = BREATH_CYCLE_MS / 2;
 const SCENES = [
   {
     title: 'Welcome to Wellness Shift',
-    subtitle: 'One wellness score — powered by your habits and your clinician’s care.',
+    subtitle: 'One wellness score, powered by your habits and your clinician’s care.',
   },
   {
     title: 'Built around you',
     subtitle: 'Workouts, nutrition, sleep, mood, and care plans all move the same number.',
   },
   {
+    title: 'Your clinician, between visits',
+    subtitle: 'Link your doctor, physio or therapist. They send your plan and see how you’re doing between appointments.',
+  },
+  {
     title: 'Ready when you are',
-    subtitle: 'Track progress alone — or loop in your doctor when you need them.',
+    subtitle: 'Use it on your own, or with your care team, your care doesn’t stop when the appointment ends.',
   },
 ] as const;
 
@@ -63,6 +68,8 @@ export default function IntroVideoScreen() {
   const [videoReady, setVideoReady] = useState(false);
   const [useVideo, setUseVideo] = useState(Boolean(appConfig.introVideoUrl?.trim()));
   const [videoUri, setVideoUri] = useState(appConfig.introVideoUrl.trim());
+  // The rendered welcome film plays in the welcome stage; the animated scenes are only a fallback.
+  const [filmFailed, setFilmFailed] = useState(false);
   const finishingRef = useRef(false);
   const triedFallback = useRef(false);
   const breathDoneRef = useRef(false);
@@ -340,6 +347,10 @@ export default function IntroVideoScreen() {
     return <View style={styles.root} />;
   }
 
+  if (stage === 'welcome' && !filmFailed) {
+    return <OnboardingFilm onDone={finish} onError={() => setFilmFailed(true)} doneLabel="Get started" />;
+  }
+
   const scene = SCENES[sceneIndex];
   const showCinematic = !useVideo || !videoReady;
   const progressWidth = progress.interpolate({
@@ -409,8 +420,8 @@ export default function IntroVideoScreen() {
               </Text>
               <Text style={styles.hint}>
                 {breathPhase === 'in'
-                  ? 'Slowly fill your lungs — you’re warming up'
-                  : 'Gently release — then we’ll begin'}
+                  ? 'Slowly fill your lungs, you’re warming up'
+                  : 'Gently release, then we’ll begin'}
               </Text>
 
               <View style={styles.orbStage}>
@@ -427,7 +438,7 @@ export default function IntroVideoScreen() {
                   style={[styles.breathOrbHost, { transform: [{ scale: orb }] }]}
                 >
                   <LinearGradient
-                    colors={['#FF8FB3', '#F24D80', '#D93A6A']}
+                    colors={['#FF8FB3', '#F56389', '#D94A72']}
                     start={{ x: 0.2, y: 0 }}
                     end={{ x: 0.9, y: 1 }}
                     style={styles.breathOrb}
@@ -437,7 +448,7 @@ export default function IntroVideoScreen() {
 
               <Text style={styles.countdown}>{secondsLeft}</Text>
               <Text style={styles.sub}>
-                Eleven seconds to arrive — then your welcome begins.
+                Eleven seconds to arrive, then your welcome begins.
               </Text>
             </>
           ) : showCinematic ? (
@@ -466,7 +477,7 @@ export default function IntroVideoScreen() {
         <View style={styles.footer}>
           {stage === 'breath' ? (
             <>
-              <Text style={styles.footerHint}>Follow the orb — inhale, then exhale</Text>
+              <Text style={styles.footerHint}>Follow the orb, inhale, then exhale</Text>
               <AnimatedPressable
                 onPress={skipBreath}
                 accessibilityRole="button"
@@ -497,7 +508,7 @@ export default function IntroVideoScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Clinician sign in"
                   >
-                    <Text style={styles.clinicianSignIn}>I'm a clinician — Sign in</Text>
+                    <Text style={styles.clinicianSignIn}>I'm a clinician. Sign in</Text>
                   </AnimatedPressable>
                   <AnimatedPressable
                     onPress={() =>
@@ -536,7 +547,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(242, 77, 128, 0.14)',
+    backgroundColor: 'rgba(245, 99, 137, 0.14)',
   },
   ambientTop: { top: -90, right: -70 },
   ambientBottom: {
@@ -585,7 +596,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brandLight,
   },
   progressDotDone: {
-    backgroundColor: 'rgba(242, 77, 128, 0.7)',
+    backgroundColor: 'rgba(245, 99, 137, 0.7)',
   },
   stage: {
     flex: 1,
@@ -630,7 +641,7 @@ const styles = StyleSheet.create({
     borderRadius: 110,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 143, 179, 0.35)',
-    backgroundColor: 'rgba(242, 77, 128, 0.06)',
+    backgroundColor: 'rgba(245, 99, 137, 0.06)',
   },
   ringMid: {
     position: 'absolute',
@@ -693,7 +704,7 @@ const styles = StyleSheet.create({
     borderRadius: 118,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 143, 179, 0.35)',
-    backgroundColor: 'rgba(242, 77, 128, 0.06)',
+    backgroundColor: 'rgba(245, 99, 137, 0.06)',
   },
   title: {
     color: Colors.white,

@@ -200,7 +200,7 @@ const bannerStyles = StyleSheet.create({
   },
   accent: { width: 4, alignSelf: 'stretch' },
   body: { flex: 1, padding: Spacing.md, gap: 2 },
-  title: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  title: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   value: { fontSize: Typography.size['2xl'], fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: Typography.size.sm, color: Colors.text, fontWeight: '600' },
   hint: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginTop: 4, lineHeight: 16 },

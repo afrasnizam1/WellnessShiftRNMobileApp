@@ -102,7 +102,7 @@ export default function GoalSelectionScreen() {
         <Text style={styles.eyebrow}>Focus areas</Text>
         <Text style={styles.title}>What should we prioritise?</Text>
         <Text style={styles.subtitle}>
-          Pick all that apply. These feed your wellness score — and help us tailor plans,
+          Pick all that apply. These feed your wellness score, and help us tailor plans,
           modules, and (if you want) clinician support.
         </Text>
 
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   cardTitle: {
-    fontSize: Typography.size.sm,
+    fontSize: Typography.size.base,
     fontWeight: '700',
     color: Colors.text,
     textAlign: 'center',

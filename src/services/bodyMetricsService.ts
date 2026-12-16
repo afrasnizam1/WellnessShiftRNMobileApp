@@ -92,19 +92,19 @@ export function computeBodyDayMetrics(activity: ActivitySnapshot | null): BodyDa
     recoveryScore === 0
       ? 'Connect Apple Health / Watch to unlock recovery from sleep and load.'
       : recoveryBand === 'optimal' || recoveryBand === 'high'
-        ? 'Body looks ready — keep strain productive and protect tonight’s sleep.'
+        ? 'Body looks ready, keep strain productive and protect tonight’s sleep.'
         : recoveryBand === 'moderate'
-          ? 'Moderate recovery — ease intensity or prioritise earlier bedtime.'
-          : 'Low recovery — favour rest, hydration, and sleep tonight.';
+          ? 'Moderate recovery, ease intensity or prioritise earlier bedtime.'
+          : 'Low recovery, favour rest, hydration, and sleep tonight.';
 
   const strainSummary =
     strainScore < 4
-      ? 'Light day — a short walk or mobility session can still help wellness.'
+      ? 'Light day, a short walk or mobility session can still help wellness.'
       : strainScore < 10
-        ? 'Balanced load — good for building fitness without overreaching.'
+        ? 'Balanced load, good for building fitness without overreaching.'
         : strainScore < 16
-          ? 'Elevated strain — pair with solid sleep for recovery tomorrow.'
-          : 'High strain — schedule recovery and watch sleep quality tonight.';
+          ? 'Elevated strain, pair with solid sleep for recovery tomorrow.'
+          : 'High strain, schedule recovery and watch sleep quality tonight.';
 
   return {
     recoveryScore,

@@ -10,8 +10,9 @@ import { clinicianService, normalizeInviteCode, formatClinicianConnectedMessage 
 import { carePlanService } from '../../services/firebase';
 import { gamificationService } from '../../services/gamificationService';
 import type { ConnectionRequest } from '../../types';
+import { Screen } from '../../navigation/screenNames';
 import AppScreen from '../../components/common/AppScreen';
-import { CLINICIAN_CONNECT_ELIGIBILITY } from '../../types/onboardingPrefs';
+import CareValueCard from '../../components/care/CareValueCard';
 
 /** Focused connect flow — opened from My Care hub */
 export default function ConnectClinicianScreen() {
@@ -84,15 +85,42 @@ export default function ConnectClinicianScreen() {
   return (
     <AppScreen style={styles.safe}>
       <ScreenHeader title="Connect Clinician" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.eligibilityCard} accessibilityRole="text">
-          <Text style={styles.eligibilityTitle}>Who this is for</Text>
-          <Text style={styles.eligibilityBody}>{CLINICIAN_CONNECT_ELIGIBILITY}</Text>
-          <Text style={styles.eligibilityNote}>
-            If you do not have an invite code yet, you can still use Wellness Shift for your
-            wellness score, learning, and fitness — without linking a clinician.
+      <ScrollView
+        contentContainerStyle={styles.content}
+        // Keep the code box and Connect button above the keyboard.
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+      >
+        <View style={styles.connectCard}>
+          <Text style={styles.connectTitle}>Enter invite code</Text>
+          <Text style={styles.connectSub}>
+            Your doctor, clinician, neurosurgeon, physiotherapist, or physical therapist creates this code in their app. Enter it when they give it to you.
           </Text>
+          <TextInput
+            style={styles.codeInput}
+            placeholder="e.g. ABC123"
+            placeholderTextColor={Colors.textTertiary}
+            value={connectCode}
+            onChangeText={(text) => setConnectCode(normalizeInviteCode(text))}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={12}
+            returnKeyType="go"
+            onSubmitEditing={handleConnect}
+          />
+          <TouchableOpacity
+            style={[styles.connectBtn, connecting && { opacity: 0.6 }]}
+            onPress={handleConnect}
+            disabled={connecting}
+          >
+            {connecting ? <ActivityIndicator color={Colors.white} /> : <Text style={styles.connectBtnText}>Connect</Text>}
+          </TouchableOpacity>
         </View>
+        <CareValueCard
+          variant="patient"
+          onWhatTheySee={() => navigation.navigate(Screen.clinicianSharing)}
+        />
 
         {pendingRequests.map((req) => (
           <View key={req.id} style={styles.requestCard}>
@@ -109,29 +137,6 @@ export default function ConnectClinicianScreen() {
           </View>
         ))}
 
-        <View style={styles.connectCard}>
-          <Text style={styles.connectTitle}>Enter invite code</Text>
-          <Text style={styles.connectSub}>
-            Your doctor, clinician, neurosurgeon, physiotherapist, or physical therapist creates this code in their app. Enter it when they give it to you.
-          </Text>
-          <TextInput
-            style={styles.codeInput}
-            placeholder="e.g. ABC123"
-            placeholderTextColor={Colors.textTertiary}
-            value={connectCode}
-            onChangeText={(text) => setConnectCode(normalizeInviteCode(text))}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={12}
-          />
-          <TouchableOpacity
-            style={[styles.connectBtn, connecting && { opacity: 0.6 }]}
-            onPress={handleConnect}
-            disabled={connecting}
-          >
-            {connecting ? <ActivityIndicator color={Colors.white} /> : <Text style={styles.connectBtnText}>Connect</Text>}
-          </TouchableOpacity>
-        </View>
       </ScrollView>
     </AppScreen>
   );
@@ -141,16 +146,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.background },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   eligibilityCard: {
-    backgroundColor: 'rgba(242, 77, 128, 0.08)',
+    backgroundColor: 'rgba(245, 99, 137, 0.08)',
     borderRadius: Radius.xl,
     padding: Spacing.base,
     gap: Spacing.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(242, 77, 128, 0.25)',
+    borderColor: 'rgba(245, 99, 137, 0.25)',
   },
   eligibilityTitle: {
-    fontSize: Typography.size.sm,
-    fontWeight: '800',
+    fontSize: Typography.size.xs,
+    fontWeight: '700',
     color: Colors.brandDark,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -170,7 +175,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white, borderRadius: Radius.xl, padding: Spacing.base,
     gap: Spacing.sm, ...Shadow.md, borderLeftWidth: 4, borderLeftColor: Colors.primary,
   },
-  requestTitle: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
+  requestTitle: { fontSize: Typography.size.xs, color: Colors.textSecondary, fontWeight: '700', textTransform: 'uppercase' },
   requestName: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   requestActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   declineBtn: { flex: 1, borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.md, paddingVertical: Spacing.md, alignItems: 'center' },

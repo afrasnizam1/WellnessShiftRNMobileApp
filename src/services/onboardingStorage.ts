@@ -131,6 +131,14 @@ export const onboardingStorage = {
     try { return JSON.parse(raw); } catch { return null; }
   },
 
+  getBaselineMetrics: async (
+    uid: string,
+  ): Promise<{ dateOfBirth?: string; heightCm?: number; weightKg?: number } | null> => {
+    const raw = await AsyncStorage.getItem(userKey('baselineMetrics', uid));
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  },
+
   setBaselineMetrics: async (
     uid: string,
     data: { dateOfBirth?: string; heightCm?: number; weightKg?: number },

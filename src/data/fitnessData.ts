@@ -81,7 +81,7 @@ const CORE_MODULES: FitnessModule[] = [
   { id: 'mindfulness-tracker',title: 'Mindfulness Tracker',       subtitle: 'Log meditation and mindfulness sessions',    category: 'trackers',     icon: '🧘',  color: Colors.mindfulness, isPremium: false, wellnessCategory: 'mindfulness' },
 
   // Workouts & Sports
-  { id: 'workout-library',    title: 'Workout Library',           subtitle: 'Browse and follow guided workouts',          category: 'workouts',     icon: '🏋️',  color: Colors.fitness,    isPremium: true,  wellnessCategory: 'fitness' },
+  { id: 'workout-library',    title: 'Workout Library',           subtitle: '15 guided workouts with sets, reps and rest timer',          category: 'workouts',     icon: '🏋️',  color: Colors.fitness,    isPremium: true,  wellnessCategory: 'fitness' },
   { id: 'sports-injury',      title: 'Sports Injury Education',   subtitle: 'Prevention and recovery guidance',           category: 'workouts',     icon: '🩻',  color: '#E67E22',         isPremium: false, wellnessCategory: 'physical' },
   { id: 'senior-fitness',     title: 'Senior Fitness & Balance',  subtitle: 'Low-impact exercises for all ages',          category: 'workouts',     icon: '🧓',  color: '#27AE60',         isPremium: false, wellnessCategory: 'fitness' },
   { id: 'walking-running',    title: 'Walking & Running',         subtitle: 'Outdoor activity guidance & plans',          category: 'workouts',     icon: '🏃',  color: Colors.physical,   isPremium: false, wellnessCategory: 'fitness' },
@@ -91,7 +91,7 @@ const CORE_MODULES: FitnessModule[] = [
   { id: 'depression',         title: 'Depression',                subtitle: 'Mental health support & guidance',           category: 'education',    icon: '💙',  color: Colors.mental,     isPremium: false, wellnessCategory: 'mental' },
   { id: 'stress-disorders',   title: 'Stress-Related Disorders',  subtitle: 'Burnout causing physical symptoms',          category: 'education',    icon: '🔥',  color: '#E74C3C',         isPremium: false, wellnessCategory: 'stress' },
   { id: 'insomnia',           title: 'Insomnia & Sleep Disorders', subtitle: 'Exhaustion & mental health collapse',       category: 'education',    icon: '🌙',  color: Colors.sleep,      isPremium: false, wellnessCategory: 'sleep' },
-  { id: 'back-pain',          title: 'Lower Back Pain',           subtitle: 'Top GP visit reason — movement is medicine', category: 'education',    icon: '🦴',  color: '#E67E22',         isPremium: false, wellnessCategory: 'physical' },
+  { id: 'back-pain',          title: 'Lower Back Pain',           subtitle: 'Top GP visit reason, movement is medicine', category: 'education',    icon: '🦴',  color: '#E67E22',         isPremium: false, wellnessCategory: 'physical' },
   { id: 'neck-pain',          title: 'Neck Pain',                 subtitle: 'Nerve compression & arm weakness',           category: 'education',    icon: '🦴',  color: '#E67E22',         isPremium: false, wellnessCategory: 'physical' },
   { id: 'posture-analyzer',   title: 'Posture Analyzer',          subtitle: 'Posture assessment & correction',            category: 'education',    icon: '🧍',  color: Colors.physical,   isPremium: false, wellnessCategory: 'physical' },
   { id: 'stress-assessment',  title: 'Stress Assessment',         subtitle: 'Stress level evaluation',                    category: 'education',    icon: '📊',  color: Colors.stress,     isPremium: false, wellnessCategory: 'stress' },
@@ -152,7 +152,43 @@ function enrichModuleTags(m: FitnessModule): FitnessModule {
   };
 }
 
-export const FITNESS_MODULES: FitnessModule[] = merged.map(enrichModuleTags);
+/**
+ * Modules that duplicate another one (same topic or tool under a second id). They are hidden
+ * from the hub and search, and any old link, care plan or recommendation to them opens the
+ * module they point to instead.
+ */
+export const MODULE_REDIRECTS: Record<string, string> = {
+  'posture-analyzer-tool': 'posture-analyzer',
+  'stress-assessment-tool': 'stress-assessment',
+  hypertension: 'high-bp',
+  'hypertension-management': 'high-bp',
+  'heart-attack-prevention': 'heart-disease',
+  'long-covid': 'long-covid-ext',
+  'smoking-cessation': 'smoking-cessation-ext',
+  'uti-prevention': 'uti',
+  'alcohol-awareness': 'alcohol-reduction',
+  'sports-injury': 'sports-injuries',
+  'blood-pressure-log': 'blood-pressure',
+  'heart-monitoring': 'heart-rate-tracker',
+  'resting-heart-rate': 'heart-rate-tracker',
+  'diabetes-management': 'blood-glucose',
+  'recovery-tracker': 'body-metrics',
+  'wellness-tracker-tool': 'energy-level',
+  'sleep-tools': 'sleep-debt',
+  mindfulness: 'mindfulness-toolkit',
+  'autonomic-nervous-system': 'chronic-stress',
+  'functional-movement': 'strength-assessment',
+};
+
+/** Every module including hidden duplicates (for resolving old links). */
+export const ALL_FITNESS_MODULES: FitnessModule[] = merged.map(enrichModuleTags);
+
+export const FITNESS_MODULES: FitnessModule[] = ALL_FITNESS_MODULES.filter((m) => !MODULE_REDIRECTS[m.id]);
+
+/** The visible module for an id, following duplicate redirects. */
+export function resolveModuleId(id: string): string {
+  return MODULE_REDIRECTS[id] ?? id;
+}
 
 /** iOS-style recommended modules from lowest wellness categories */
 export function getRecommendedModules(
@@ -199,28 +235,61 @@ function inferDomain(m: FitnessModule): FitnessDomainSection {
   }
 }
 
-export const FITNESS_DOMAIN_GROUPS: { title: FitnessDomainSection; data: FitnessModule[] }[] = [
-  'Activity & progress',
-  'Cardiovascular',
-  'Metabolic',
-  'Respiratory',
-  'Musculoskeletal',
-  'Mental Health',
-  'Digestive',
+/** Hub sections, in the order users see them. Every visible module appears in exactly one. */
+export const HUB_SECTION_ORDER = [
+  'Aches, pains & tension',
+  'Mind & relaxation',
+  'Brain training',
   'Sleep',
-  'Weight',
-  "Women's Health",
-  'Pediatric',
-  'Sports',
-  'Immune',
-  'Health Tracking',
-  'Nutrition & Meal Planning',
-  'Assessments & Analysis',
-  'Health Education',
-].map((title) => ({
-  title: title as FitnessDomainSection,
-  data: getModulesByDomain(title as FitnessDomainSection),
-})).filter((s) => s.data.length > 0);
+  'Workouts & movement',
+  'Trackers',
+  'Calculators & checks',
+  'Nutrition & meals',
+  '3D body explorer',
+  'Heart & circulation',
+  'Muscles, bones & joints',
+  'Mental health',
+  'Metabolic & weight',
+  'Digestion & kidneys',
+  "Women's & men's health",
+  'Skin, allergies & immunity',
+  'Everyday health',
+] as const;
+export type HubSection = (typeof HUB_SECTION_ORDER)[number];
+
+export function hubSectionFor(m: FitnessModule): HubSection {
+  const d = m.domain ?? '';
+  const tags = m.exploreTags ?? [];
+  if (d === 'Aches, pains & tension') return 'Aches, pains & tension';
+  if (m.category === 'brainGames' || d === 'Brain & Focus') return 'Brain training';
+  if (m.category === 'anatomy') return '3D body explorer';
+  if (m.wellnessCategory === 'sleep' || d === 'Sleep') return 'Sleep';
+  if (m.category === 'mindBody') {
+    return ['stretching', 'yoga'].includes(m.id) ? 'Workouts & movement' : 'Mind & relaxation';
+  }
+  if (m.category === 'workouts') return 'Workouts & movement';
+  if (m.category === 'trackers') return 'Trackers';
+  if (m.category === 'calculators' || d === 'Assessments & Analysis') {
+    return d === 'Nutrition & Meal Planning' ? 'Nutrition & meals' : 'Calculators & checks';
+  }
+  if (d === 'Nutrition & Meal Planning' || ['poor-diet', 'malnutrition', 'child-nutrition'].includes(m.id)) return 'Nutrition & meals';
+  if (d === 'Cardiovascular' || tags.includes('Heart Health') && m.category === 'education'
+    || ['high-bp', 'cholesterol', 'arrhythmias', 'chest-pain', 'heart-disease', 'stroke-tia', 'anaemia'].includes(m.id)) return 'Heart & circulation';
+  if (d === 'Musculoskeletal' || d === 'Sports' || d === 'Senior Health' || d === 'Recovery'
+    || ['back-pain', 'neck-pain', 'sciatica', 'runner-knee', 'acl-injury', 'achilles-tendonitis', 'plantar-fasciitis', 'tennis-elbow', 'joint-pain-arthritis', 'fibromyalgia', 'concussion', 'sports-injuries', 'posture-analyzer', 'pelvic-floor', 'workplace-ergonomics'].includes(m.id)) return 'Muscles, bones & joints';
+  if (d === 'Mental Health' || d === 'Energy & Connection'
+    || ['anxiety', 'depression', 'stress-disorders', 'chronic-stress', 'stress-assessment', 'bipolar', 'ocd', 'ptsd', 'panic-disorder', 'social-anxiety', 'grief', 'addiction', 'adhd'].includes(m.id)) return 'Mental health';
+  if (d === 'Metabolic' || d === 'Weight' || ['diabetes', 'obesity', 'metabolic-syndrome', 'thyroid', 'hypoglycaemia', 'physical-inactivity'].includes(m.id)) return 'Metabolic & weight';
+  if (d === 'Digestive' || d === 'Kidney & Urinary' || ['acid-reflux', 'ibs', 'constipation', 'diarrhoea', 'liver-health', 'kidney-disease', 'uti'].includes(m.id)) return 'Digestion & kidneys';
+  if (d === "Women's Health" || d === "Men's Health" || ['menopause', 'menstrual-health', 'pcos', 'endometriosis', 'breast-health'].includes(m.id)) return "Women's & men's health";
+  if (['Dermatology', 'Allergies', 'Autoimmune', 'Immune', 'Preventive Care'].includes(d)
+    || ['allergies', 'skin-conditions', 'autoimmune', 'frequent-infections'].includes(m.id)) return 'Skin, allergies & immunity';
+  return 'Everyday health';
+}
+
+export const FITNESS_DOMAIN_GROUPS: { title: string; data: FitnessModule[] }[] = HUB_SECTION_ORDER
+  .map((title) => ({ title: title as string, data: FITNESS_MODULES.filter((m) => hubSectionFor(m) === title) }))
+  .filter((s) => s.data.length > 0);
 
 // ─── Sections for SectionList ─────────────────────────────────────────────────
 

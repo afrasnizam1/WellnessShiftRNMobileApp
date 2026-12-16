@@ -12,6 +12,7 @@ import { signOutCurrentUser } from '../../services/authSession';
 import { deleteCurrentUserAccount } from '../../services/accountDeletion';
 import { useAppStore } from '../../store';
 import AppScreen from '../../components/common/AppScreen';
+import { IconBadge } from '../../components/ui';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -133,7 +134,7 @@ export default function EmailVerificationScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.content}>
-        <Text style={styles.icon}>✉️</Text>
+        <IconBadge name="mail-outline" size="lg" style={styles.icon} />
         <Text style={styles.title}>Verify your email</Text>
         <Text style={styles.subtitle}>
           We've sent a verification email to{'\n'}
@@ -191,7 +192,7 @@ export default function EmailVerificationScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut} disabled={busy}>
-          <Text style={styles.signOutText}>I'll verify later — sign out</Text>
+          <Text style={styles.signOutText}>I'll verify later, sign out</Text>
         </TouchableOpacity>
       </View>
     </AppScreen>
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.md,
   },
-  icon: { fontSize: 72, marginBottom: Spacing.sm },
+  icon: { marginBottom: Spacing.sm, transform: [{ scale: 1.4 }] },
   title: { fontSize: Typography.size['2xl'], fontWeight: '700', color: Colors.text },
   subtitle: {
     fontSize: Typography.size.base,

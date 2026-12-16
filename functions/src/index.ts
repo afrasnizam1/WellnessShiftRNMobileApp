@@ -7,6 +7,7 @@ export {
   syncSubscriptionEntitlement,
   sendBrandedVerificationEmail,
 } from './launchHardening';
+export { onCarePlanTaskCompleted, weeklyClinicianDigest } from './clinicianUpdates';
 
 initializeApp();
 

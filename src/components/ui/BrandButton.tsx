@@ -8,8 +8,7 @@ import {
   Platform,
   type ViewStyle,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Colors, Typography, Radius, Gradients, Shadow } from '../../theme';
+import { Colors, Typography, Radius } from '../../theme';
 import AnimatedPressable from './AnimatedPressable';
 
 type Props = {
@@ -44,7 +43,7 @@ export default function BrandButton({
       >
         <View style={[styles.outlineBtn, compact && styles.btnCompact, isDisabled && styles.disabled]}>
           {loading ? (
-            <ActivityIndicator color={Colors.primary} size="small" />
+            <ActivityIndicator color={Colors.text} size="small" />
           ) : (
             <Text style={[styles.outlineLabel, compact && styles.labelCompact]}>{label}</Text>
           )}
@@ -53,25 +52,19 @@ export default function BrandButton({
     );
   }
 
-  const colors = variant === 'primary' ? [...Gradients.primary] : [...Gradients.brandDeep];
+  // Solid pill (Sweat style): pink for the main action, purple for 'primary'.
+  const fill = variant === 'primary' ? Colors.primary : Colors.brand;
 
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={isDisabled}
       activeOpacity={0.88}
-      style={[styles.wrap, styles.wrapGlow, style, isDisabled && styles.disabled]}
+      style={[styles.wrap, style, isDisabled && styles.disabled]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <View style={[styles.btn, compact && styles.btnCompact]}>
-        <LinearGradient
-          colors={colors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
+      <View style={[styles.btn, { backgroundColor: fill }, compact && styles.btnCompact]}>
         <View style={styles.labelWrap} pointerEvents="none">
           {loading ? (
             <ActivityIndicator color={Colors.white} size="small" />
@@ -91,10 +84,9 @@ export default function BrandButton({
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
-  wrapGlow: { ...Shadow.glow(Colors.brand) },
   btn: {
     width: '100%',
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: Radius.pill,
     paddingVertical: 16,
     paddingHorizontal: 24,
@@ -116,7 +108,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: Colors.primary,
+    borderColor: Colors.text,
     backgroundColor: Colors.surface,
   },
   btnCompact: {
@@ -127,16 +119,16 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.55 },
   label: {
     color: '#FFFFFF',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     textAlign: 'center',
     ...(Platform.OS === 'android' ? { includeFontPadding: false } : null),
   },
   outlineLabel: {
-    color: Colors.primary,
-    fontSize: Typography.size.base,
-    fontWeight: '700',
+    color: Colors.text,
+    fontSize: Typography.size.md,
+    fontWeight: '600',
   },
   labelCompact: {
     fontSize: Typography.size.sm,

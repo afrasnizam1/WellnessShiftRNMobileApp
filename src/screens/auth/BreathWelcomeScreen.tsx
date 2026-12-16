@@ -149,7 +149,7 @@ export default function BreathWelcomeScreen() {
             />
             <Animated.View style={[styles.orbWrap, { transform: [{ scale }] }]}>
               <LinearGradient
-                colors={['#FF8FB3', '#F24D80', '#D93A6A']}
+                colors={['#FF8FB3', '#F56389', '#D94A72']}
                 start={{ x: 0.2, y: 0 }}
                 end={{ x: 0.9, y: 1 }}
                 style={styles.orb}
@@ -158,7 +158,7 @@ export default function BreathWelcomeScreen() {
           </View>
 
           <Text style={styles.sub}>
-            Next: tell us why you’re here — then we’ll build around your wellness score.
+            Next: tell us why you’re here, then we’ll build around your wellness score.
           </Text>
         </View>
 
@@ -176,7 +176,7 @@ export default function BreathWelcomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clinician sign in"
           >
-            <Text style={styles.clinicianSignIn}>I'm a clinician — Sign in</Text>
+            <Text style={styles.clinicianSignIn}>I'm a clinician. Sign in</Text>
           </AnimatedPressable>
           <AnimatedPressable
             onPress={async () => {
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: 'rgba(242, 77, 128, 0.14)',
+    backgroundColor: 'rgba(245, 99, 137, 0.14)',
   },
   ambientTop: { top: -80, right: -60 },
   ambientBottom: { bottom: 40, left: -100, backgroundColor: 'rgba(148, 107, 250, 0.12)' },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brandLight,
   },
   progressDotDone: {
-    backgroundColor: 'rgba(242, 77, 128, 0.7)',
+    backgroundColor: 'rgba(245, 99, 137, 0.7)',
   },
   stage: {
     flex: 1,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     borderRadius: 110,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 143, 179, 0.35)',
-    backgroundColor: 'rgba(242, 77, 128, 0.06)',
+    backgroundColor: 'rgba(245, 99, 137, 0.06)',
   },
   ringMid: {
     position: 'absolute',

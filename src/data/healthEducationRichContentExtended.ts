@@ -11,7 +11,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
     heroIcon: 'fitness-outline',
     accentColor: '#2980B9',
     intro:
-      'An ACL (anterior cruciate ligament) tear is a common knee injury in sports that involve pivoting, jumping, or sudden direction changes. Recovery is a marathon, not a sprint — structured rehab, nutrition, and patience determine how well you return to activity.',
+      'An ACL (anterior cruciate ligament) tear is a common knee injury in sports that involve pivoting, jumping, or sudden direction changes. Recovery is a marathon, not a sprint, structured rehab, nutrition, and patience determine how well you return to activity.',
     keyTakeaways: [
       'A pop, rapid swelling, and knee instability often signal an ACL tear',
       'Early physiotherapy improves outcomes whether or not you have surgery',
@@ -30,11 +30,11 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         ],
       },
       {
-        title: 'Phase 1 — Initial recovery (weeks 0–2)',
+        title: 'Phase 1. Initial recovery (weeks 0–2)',
         cards: [
           { icon: 'snow-outline', title: 'RICE protocol', body: 'Rest from pivoting sports, Ice 15–20 min every 2–3 hours, Compression sleeve, Elevation above heart level to reduce swelling.' },
           { icon: 'walk-outline', title: 'Mobility & swelling', body: 'Gentle knee bending within pain-free range, ankle pumps, and quad sets (tighten thigh without moving knee) prevent stiffness.' },
-          { icon: 'bandage-outline', title: 'Bracing & crutches', body: 'Use crutches until you walk without a limp. A brace may be prescribed — follow your physio\'s weight-bearing instructions exactly.' },
+          { icon: 'bandage-outline', title: 'Bracing & crutches', body: 'Use crutches until you walk without a limp. A brace may be prescribed, follow your physio\'s weight-bearing instructions exactly.' },
         ],
       },
       {
@@ -42,19 +42,19 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         intro: 'Nutrition cannot replace rehab, but it provides the building blocks for tissue repair.',
         imageUrl: U('1546069901-ba9599a7e63c', 800),
         cards: [
-          { icon: 'nutrition-outline', title: 'Protein at every meal', body: 'Aim for 1.2–1.6 g/kg body weight daily — chicken, fish, eggs, Greek yogurt, lentils, and tofu support collagen synthesis.' },
+          { icon: 'nutrition-outline', title: 'Protein at every meal', body: 'Aim for 1.2–1.6 g/kg body weight daily, chicken, fish, eggs, Greek yogurt, lentils, and tofu support collagen synthesis.' },
           { icon: 'leaf-outline', title: 'Vitamin C & colourful plants', body: 'Citrus, berries, peppers, and broccoli aid collagen formation. Fill half your plate with vegetables.' },
-          { icon: 'fish-outline', title: 'Omega-3 fats', body: 'Salmon, sardines, walnuts, and flaxseed reduce inflammation — helpful in the first weeks after injury.' },
-          { icon: 'water-outline', title: 'Hydration & minerals', body: 'Water, leafy greens, nuts, and seeds supply magnesium and zinc for tissue repair. Limit alcohol — it impairs healing and sleep.' },
+          { icon: 'fish-outline', title: 'Omega-3 fats', body: 'Salmon, sardines, walnuts, and flaxseed reduce inflammation, helpful in the first weeks after injury.' },
+          { icon: 'water-outline', title: 'Hydration & minerals', body: 'Water, leafy greens, nuts, and seeds supply magnesium and zinc for tissue repair. Limit alcohol, it impairs healing and sleep.' },
         ],
       },
       {
         title: 'Rehab exercises (physio-guided)',
-        intro: 'Never progress exercises if you feel sharp pain or increasing swelling. These are typical phases — your physiotherapist will personalise them.',
+        intro: 'Never progress exercises if you feel sharp pain or increasing swelling. These are typical phases, your physiotherapist will personalise them.',
         cards: [
-          { icon: 'body-outline', title: 'Early activation', body: 'Quad sets, straight-leg raises, glute bridges, and calf raises — 2–3 sets of 10–15 reps daily to maintain muscle without stressing the graft.' },
+          { icon: 'body-outline', title: 'Early activation', body: 'Quad sets, straight-leg raises, glute bridges, and calf raises, 2–3 sets of 10–15 reps daily to maintain muscle without stressing the graft.' },
           { icon: 'barbell-outline', title: 'Strength phase (weeks 4–12+)', body: 'Mini squats to chair, step-ups, leg press (light), hamstring curls, and hip abduction band walks rebuild supporting muscles.' },
-          { icon: 'git-branch-outline', title: 'Balance & proprioception', body: 'Single-leg stands, wobble board drills, and lateral band walks retrain the knee to sense position — critical before running.' },
+          { icon: 'git-branch-outline', title: 'Balance & proprioception', body: 'Single-leg stands, wobble board drills, and lateral band walks retrain the knee to sense position, critical before running.' },
           { icon: 'football-outline', title: 'Return-to-run criteria', body: 'Usually months 4–9 post-surgery: no swelling, quad strength ≥90% of other leg, pain-free hopping, and clearance from your physio before jogging.' },
         ],
       },
@@ -68,7 +68,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
       },
     ],
     tips: [
-      { title: 'Sleep is medicine', body: 'Aim for 7–9 hours — growth hormone and tissue repair peak during deep sleep.' },
+      { title: 'Sleep is medicine', body: 'Aim for 7–9 hours, growth hormone and tissue repair peak during deep sleep.' },
       { title: 'Train the uninjured leg', body: 'Single-leg work on the good side maintains systemic strength and speeds overall recovery.' },
     ],
     relatedModuleIds: ['sports-injuries', 'breathing'],
@@ -105,13 +105,13 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         title: 'Anti-inflammatory nutrition',
         cards: [
           { icon: 'nutrition-outline', title: 'Mediterranean pattern', body: 'Olive oil, oily fish, nuts, and colourful vegetables support joint comfort and recovery.' },
-          { icon: 'cafe-outline', title: 'Limit triggers', body: 'Some people find high sugar and processed foods worsen inflammation. Stay hydrated — dehydration thickens synovial fluid.' },
+          { icon: 'cafe-outline', title: 'Limit triggers', body: 'Some people find high sugar and processed foods worsen inflammation. Stay hydrated, dehydration thickens synovial fluid.' },
         ],
       },
       {
         title: 'Exercises that help',
         cards: [
-          { icon: 'barbell-outline', title: 'Hip & glute strength', body: 'Clamshells, side-lying leg raises, monster walks with band — 3 sets of 12–15, 4× weekly.' },
+          { icon: 'barbell-outline', title: 'Hip & glute strength', body: 'Clamshells, side-lying leg raises, monster walks with band, 3 sets of 12–15, 4× weekly.' },
           { icon: 'fitness-outline', title: 'Quad without compression', body: 'Wall sits (30–45 sec holds), terminal knee extensions with band, and step-downs from low height.' },
           { icon: 'resize-outline', title: 'Flexibility', body: 'Foam roll quads, IT band, and calves. Stretch hip flexors after sitting-heavy days.' },
         ],
@@ -125,7 +125,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
     heroIcon: 'footsteps-outline',
     accentColor: '#16A085',
     intro:
-      'Achilles tendinopathy causes morning stiffness and pain in the heel cord, common in runners and jumpers. Eccentric loading — controlled lengthening under load — is the gold-standard rehab approach.',
+      'Achilles tendinopathy causes morning stiffness and pain in the heel cord, common in runners and jumpers. Eccentric loading, controlled lengthening under load, is the gold-standard rehab approach.',
     keyTakeaways: [
       'Complete rest alone rarely fixes chronic Achilles pain',
       'Eccentric heel drops are the cornerstone exercise',
@@ -137,7 +137,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         title: 'Understanding tendinopathy',
         cards: [
           { icon: 'time-outline', title: 'Acute vs chronic', body: 'New irritation needs load reduction. Pain >3 months responds to structured eccentric rehab, not just ice and rest.' },
-          { icon: 'warning-outline', title: 'Red flags', body: 'Sudden pop with inability to push off may be rupture — seek urgent care, do not stretch aggressively.' },
+          { icon: 'warning-outline', title: 'Red flags', body: 'Sudden pop with inability to push off may be rupture, seek urgent care, do not stretch aggressively.' },
         ],
       },
       {
@@ -151,15 +151,15 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         title: 'Foods for tendon health',
         cards: [
           { icon: 'nutrition-outline', title: 'Collagen support', body: 'Protein with vitamin C 30–60 min before rehab (e.g. yogurt + berries) may support collagen synthesis around exercise.' },
-          { icon: 'leaf-outline', title: 'Overall diet', body: 'Adequate calories, omega-3s, and minerals from whole foods — tendons need consistent fuel, not extreme restriction.' },
+          { icon: 'leaf-outline', title: 'Overall diet', body: 'Adequate calories, omega-3s, and minerals from whole foods, tendons need consistent fuel, not extreme restriction.' },
         ],
       },
       {
         title: 'Key exercises',
         cards: [
-          { icon: 'arrow-down-outline', title: 'Eccentric heel drops', body: 'Rise on both feet, lower slowly on injured side over 3 seconds — 3 sets of 15 twice daily on a step.' },
+          { icon: 'arrow-down-outline', title: 'Eccentric heel drops', body: 'Rise on both feet, lower slowly on injured side over 3 seconds, 3 sets of 15 twice daily on a step.' },
           { icon: 'barbell-outline', title: 'Progressive loading', body: 'Add weighted backpack when drops become easy. Introduce hopping only when pain-free walking and single-leg calf raises.' },
-          { icon: 'resize-outline', title: 'Calf mobility', body: 'Gentle soleus and gastroc stretches — avoid aggressive stretching into sharp pain.' },
+          { icon: 'resize-outline', title: 'Calf mobility', body: 'Gentle soleus and gastroc stretches, avoid aggressive stretching into sharp pain.' },
         ],
       },
     ],
@@ -182,7 +182,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
       {
         title: 'The RICE protocol',
         cards: [
-          { icon: 'bed-outline', title: 'Rest', body: 'Stop the activity that caused pain. Relative rest — not complete bed rest — keeps circulation flowing.' },
+          { icon: 'bed-outline', title: 'Rest', body: 'Stop the activity that caused pain. Relative rest, not complete bed rest, keeps circulation flowing.' },
           { icon: 'snow-outline', title: 'Ice', body: '15–20 minutes every 2–3 hours for the first 48 hours. Use a cloth barrier to protect skin.' },
           { icon: 'bandage-outline', title: 'Compression & elevation', body: 'Elastic bandage reduces swelling. Elevate above heart level when resting.' },
         ],
@@ -211,9 +211,9 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
     heroIcon: 'body-outline',
     accentColor: '#8E44AD',
     intro:
-      'Arthritis causes joint pain, stiffness, and reduced mobility — but movement remains one of the best treatments. The right exercises strengthen supporting muscles without overloading damaged cartilage.',
+      'Arthritis causes joint pain, stiffness, and reduced mobility, but movement remains one of the best treatments. The right exercises strengthen supporting muscles without overloading damaged cartilage.',
     keyTakeaways: [
-      'Motion is lotion — gentle daily movement reduces stiffness',
+      'Motion is lotion, gentle daily movement reduces stiffness',
       'Anti-inflammatory eating may ease symptom flares',
       'Low-impact cardio protects joints while improving fitness',
       'Heat before activity and ice after can manage symptoms',
@@ -229,7 +229,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
       {
         title: 'Joint-friendly nutrition',
         cards: [
-          { icon: 'nutrition-outline', title: 'Mediterranean diet', body: 'Olive oil, fish, nuts, beans, and vegetables — associated with lower inflammatory markers.' },
+          { icon: 'nutrition-outline', title: 'Mediterranean diet', body: 'Olive oil, fish, nuts, beans, and vegetables, associated with lower inflammatory markers.' },
           { icon: 'scale-outline', title: 'Healthy weight', body: 'Each kilogram lost reduces knee load by roughly 4 kg when walking.' },
           { icon: 'water-outline', title: 'Hydration', body: 'Synovial fluid needs water. Limit excess alcohol which worsens inflammation and sleep.' },
         ],
@@ -238,7 +238,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
         title: 'Best exercises',
         cards: [
           { icon: 'water-outline', title: 'Low-impact cardio', body: 'Swimming, cycling, and elliptical training build fitness without joint pounding.' },
-          { icon: 'barbell-outline', title: 'Strength training', body: 'Leg press, seated rows, and resistance bands — focus on slow controlled reps, not heavy loading into pain.' },
+          { icon: 'barbell-outline', title: 'Strength training', body: 'Leg press, seated rows, and resistance bands, focus on slow controlled reps, not heavy loading into pain.' },
           { icon: 'body-outline', title: 'Flexibility', body: 'Daily gentle stretching for hips, hamstrings, and calves. Yoga modified for your limits.' },
         ],
       },
@@ -251,7 +251,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
     heroIcon: 'flash-outline',
     accentColor: '#9B59B6',
     intro:
-      'Sciatica is nerve pain radiating from the lower back into the buttock and leg — often sharp, burning, or tingling. Most cases improve within 6–12 weeks with movement, positioning, and nerve glides.',
+      'Sciatica is nerve pain radiating from the lower back into the buttock and leg, often sharp, burning, or tingling. Most cases improve within 6–12 weeks with movement, positioning, and nerve glides.',
     keyTakeaways: [
       'Bed rest beyond 1–2 days usually delays recovery',
       'Nerve flossing exercises can reduce irritation when done gently',
@@ -269,7 +269,7 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
       {
         title: 'Recovery approach',
         cards: [
-          { icon: 'walk-outline', title: 'Keep moving', body: 'Short frequent walks. Change position every 30 minutes — prolonged sitting compresses discs.' },
+          { icon: 'walk-outline', title: 'Keep moving', body: 'Short frequent walks. Change position every 30 minutes, prolonged sitting compresses discs.' },
           { icon: 'bed-outline', title: 'Sleep position', body: 'Side sleeping with pillow between knees, or back with pillow under knees reduces nerve tension.' },
         ],
       },
@@ -283,9 +283,9 @@ export const HEALTH_EDUCATION_RICH_EXTENDED: Record<string, RichHealthEducation>
       {
         title: 'Exercises',
         cards: [
-          { icon: 'body-outline', title: 'Nerve glides', body: 'Gentle sciatic nerve flossing as taught by physio — stop if symptoms intensify down the leg.' },
+          { icon: 'body-outline', title: 'Nerve glides', body: 'Gentle sciatic nerve flossing as taught by physio, stop if symptoms intensify down the leg.' },
           { icon: 'barbell-outline', title: 'Core stability', body: 'Bird-dog, dead bug, and pelvic tilts build support without flexing the spine aggressively.' },
-          { icon: 'resize-outline', title: 'Hip flexibility', body: 'Piriformis and hip flexor stretches — hold 30 sec, avoid bouncing.' },
+          { icon: 'resize-outline', title: 'Hip flexibility', body: 'Piriformis and hip flexor stretches, hold 30 sec, avoid bouncing.' },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 import { CommonActions, type NavigationProp } from '@react-navigation/native';
-import { FITNESS_MODULES } from '../data/fitnessData';
+import { ALL_FITNESS_MODULES, FITNESS_MODULES, resolveModuleId } from '../data/fitnessData';
 import { Screen } from '../navigation/screenNames';
 import { navigationRef } from '../navigation/navigationRef';
 import type { FitnessModule, SubscriptionTier } from '../types';
@@ -26,8 +26,8 @@ export type FitnessScreenName =
   | typeof Screen.healthRecords
   | typeof Screen.activityDashboard
   | typeof Screen.stepsDetail
-  | typeof Screen.premiumShop
-  | typeof Screen.organHealthNutrition;
+  | typeof Screen.organHealthNutrition
+  | typeof Screen.workoutHub;
 
 export type FitnessRoute = {
   screen: FitnessScreenName;
@@ -39,8 +39,11 @@ export function getRouteForModule(module: FitnessModule): FitnessRoute {
     case 'brainGames':
       return { screen: Screen.brainGame, params: { gameId: module.id } };
     case 'calculators':
+      if (module.id === 'calorie-calculator') return { screen: Screen.healthCalculator, params: { calculatorId: 'bmr' } };
       return { screen: Screen.healthCalculator, params: { calculatorId: module.id } };
     case 'trackers':
+      if (module.id === 'track-progress') return { screen: Screen.activityDashboard };
+      if (module.id === 'steps') return { screen: Screen.stepsDetail };
       if (module.id === 'body-metrics') {
         return { screen: Screen.bodyMetrics };
       }
@@ -70,11 +73,9 @@ export function getRouteForModule(module: FitnessModule): FitnessRoute {
       if (module.id === 'sleep-tools') {
         return { screen: Screen.healthCalculator, params: { calculatorId: 'sleep-debt' } };
       }
-      if (module.id === 'stretching') {
-        return { screen: Screen.healthTopic, params: { topicId: 'stretching' } };
-      }
       return { screen: Screen.guidedProgram, params: { module } };
     case 'workouts':
+      if (module.id === 'workout-library') return { screen: Screen.workoutHub };
       return { screen: Screen.guidedProgram, params: { module } };
     default:
       if (module.id === 'track-progress') return { screen: Screen.activityDashboard };
@@ -86,15 +87,19 @@ export function getRouteForModule(module: FitnessModule): FitnessRoute {
 }
 
 export function getRouteForModuleId(moduleId: string): FitnessRoute | null {
-  const module = FITNESS_MODULES.find((m) => m.id === moduleId);
+  const id = resolveModuleId(moduleId);
+  const module = FITNESS_MODULES.find((m) => m.id === id);
   return module ? getRouteForModule(module) : null;
 }
 
 export function findModuleByTitleOrId(key: string): FitnessModule | undefined {
-  return (
+  const hit =
     FITNESS_MODULES.find((m) => m.title === key) ??
-    FITNESS_MODULES.find((m) => m.id === key)
-  );
+    FITNESS_MODULES.find((m) => m.id === key) ??
+    ALL_FITNESS_MODULES.find((m) => m.title === key || m.id === key);
+  if (!hit) return undefined;
+  const id = resolveModuleId(hit.id);
+  return FITNESS_MODULES.find((m) => m.id === id) ?? hit;
 }
 
 export function isFitnessModuleLocked(
@@ -211,7 +216,6 @@ export function resolveCalculatorId(id: string): string {
     sleepDebt: 'sleep-debt',
     sleep: 'sleep-debt',
     stress: 'stress-assessment',
-    hydration: 'hydration-tracker',
     protein: 'protein-calculator',
     'body_fat': 'body-fat',
     bodyFat: 'body-fat',

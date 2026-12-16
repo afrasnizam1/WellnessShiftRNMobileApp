@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, Platform, ScrollView, TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, Platform, StatusBar, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography, Spacing, Gradients, Radius, Shadow } from '../../theme';
+import { Colors } from '../../theme';
 import { AnimatedPressable } from '../ui';
+import WellnessShiftLogoBadge from './WellnessShiftLogoBadge';
 
 export type DevSkipAction = { label: string; onPress: () => void };
 
@@ -33,23 +32,20 @@ type Props = {
   socialLoading?: 'apple' | 'google' | null;
   primaryLoading?: boolean;
   heroSlides?: HeroSlide[];
+  /** Extra link under the switch row, e.g. "Are you a clinician? Create a clinician account". */
+  secondaryPrompt?: { prompt: string; action: string; onPress: () => void };
 };
 
 const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   { icon: 'heart', title: 'Health', subtitle: 'Track and improve your wellbeing' },
-  { icon: 'brain', title: 'Mindfulness', subtitle: 'Find peace through guided practices' },
-  { icon: 'bar-chart', title: 'Progress', subtitle: 'See your improvements over time' },
-  { icon: 'fitness', title: 'Fitness', subtitle: 'Achieve your fitness goals with personalised plans' },
+  { icon: 'leaf', title: 'Mindfulness', subtitle: 'Find calm with guided practices' },
+  { icon: 'bar-chart', title: 'Progress', subtitle: 'See your score rise week by week' },
 ];
 
-const HERO_GRADIENTS = [
-  ['#8B5FBF', '#7B4FAF'],
-  ['#CC3B5F', '#D95F7F'],
-  ['#3366A0', '#4F7AB8'],
-  ['#2F8F7A', '#3FA88F'],
-];
+/** Same night sky as the Home "Starlight" design. */
+const SKY = ['#130D26', '#0E1024', '#0A0C16'];
 
-/** Sign-in / sign-up landing matching the native iOS hero-carousel design. */
+/** Sign-in / sign-up landing: night-sky hero, then a white sheet with every option on one screen. */
 export default function AuthLandingScreen({
   primaryLabel,
   onPrimary,
@@ -66,294 +62,212 @@ export default function AuthLandingScreen({
   socialLoading,
   primaryLoading,
   heroSlides = DEFAULT_HERO_SLIDES,
+  secondaryPrompt,
 }: Props) {
   const [index, setIndex] = useState(0);
-  const slide = heroSlides[index];
-  const gradient = HERO_GRADIENTS[index % HERO_GRADIENTS.length];
+  const slide = heroSlides[index % heroSlides.length];
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setIndex((i) => (i + 1) % heroSlides.length);
-    }, 4000);
+    const timer = setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), 3500);
     return () => clearInterval(timer);
   }, [heroSlides.length]);
 
-  const disabled = !!socialLoading || primaryLoading;
+  const disabled = !!socialLoading || !!primaryLoading;
+  const showApple = Platform.OS === 'ios' && !!onApple && !!appleLabel;
+  const showGoogle = !!onGoogle && !!googleLabel;
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={gradient as [string, string]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      />
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <LinearGradient colors={SKY} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <View style={[styles.glow, styles.glowPink]} />
+      <View style={[styles.glow, styles.glowPurple]} />
 
-      <View style={[styles.orb, styles.orb1]} />
-      <View style={[styles.orb, styles.orb2]} />
-
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
-          <TouchableOpacity
+          <AnimatedPressable
             onPress={onBack}
-            style={styles.circleBtn}
+            style={styles.closeBtn}
+            hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Close"
           >
-            <Ionicons name="close" size={20} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.topSpacer} />
+            <Ionicons name="close" size={20} color="#F5F7FA" />
+          </AnimatedPressable>
         </View>
 
         <View style={styles.hero}>
+          <WellnessShiftLogoBadge diameter={92} />
+          <Text style={styles.brand}>Wellness Shift</Text>
           <Animated.View
-            key={`icon-${index}`}
-            entering={FadeIn.duration(400)}
+            key={`slide-${index}`}
+            entering={FadeIn.duration(450)}
             exiting={FadeOut.duration(250)}
-            style={styles.heroIconWrap}
+            style={styles.slide}
           >
-            <View style={styles.iconCircle}>
-              <Ionicons name={slide.icon} size={60} color="#fff" />
+            <View style={styles.slideChip}>
+              <Ionicons name={slide.icon} size={14} color="#F78AA6" />
+              <Text style={styles.slideChipText}>{slide.title}</Text>
             </View>
+            <Text style={styles.slideText}>{slide.subtitle}</Text>
           </Animated.View>
-
-          <Animated.View
-            key={`text-${index}`}
-            entering={FadeIn.duration(400)}
-            exiting={FadeOut.duration(250)}
-            style={styles.heroTextWrap}
-          >
-            <Text style={styles.heroTitle}>{slide.title}</Text>
-            <Text style={styles.heroSubtitle}>{slide.subtitle}</Text>
-          </Animated.View>
-
           <View style={styles.dots}>
             {heroSlides.map((_, i) => (
-              <View key={i} style={[styles.dot, i === index && styles.dotActive]} />
+              <View key={i} style={[styles.dot, i === index % heroSlides.length && styles.dotActive]} />
             ))}
           </View>
         </View>
+      </SafeAreaView>
 
-        <ScrollView
-          style={styles.actionsScroll}
-          contentContainerStyle={styles.actions}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
+      <SafeAreaView style={styles.sheet} edges={['bottom']}>
+        {showApple ? (
+          <AnimatedPressable
+            style={[styles.btn, styles.appleBtn, disabled && styles.btnDisabled]}
+            onPress={onApple}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={appleLabel}
+          >
+            {socialLoading === 'apple' ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <Ionicons name="logo-apple" size={20} color="#FFFFFF" />
+                <Text style={[styles.btnText, styles.appleText]}>{appleLabel}</Text>
+              </>
+            )}
+          </AnimatedPressable>
+        ) : null}
+
+        {showGoogle ? (
+          <AnimatedPressable
+            style={[styles.btn, styles.googleBtn, disabled && styles.btnDisabled]}
+            onPress={onGoogle}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={googleLabel}
+          >
+            {socialLoading === 'google' ? (
+              <ActivityIndicator color={Colors.text} />
+            ) : (
+              <>
+                <Ionicons name="logo-google" size={18} color="#4285F4" />
+                <Text style={styles.btnText}>{googleLabel}</Text>
+              </>
+            )}
+          </AnimatedPressable>
+        ) : null}
+
+        <AnimatedPressable
+          style={[styles.btn, styles.emailBtn, disabled && styles.btnDisabled]}
+          onPress={onPrimary}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={primaryLabel}
         >
-          <AnimatedPressable onPress={onPrimary} disabled={disabled} style={styles.primaryWrap}>
-            <LinearGradient
-              colors={[Colors.brand, Colors.brandLight]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={[styles.primaryBtn, disabled && styles.btnDisabled]}
-            >
-              <Text style={styles.primaryText}>{primaryLabel}</Text>
-            </LinearGradient>
+          <Ionicons name="mail-outline" size={19} color="#FFFFFF" />
+          <Text style={[styles.btnText, styles.emailText]}>{primaryLabel}</Text>
+        </AnimatedPressable>
+
+        <AnimatedPressable onPress={onSwitch} style={styles.linkRow} accessibilityRole="button">
+          <Text style={styles.linkPrompt}>{switchPrompt} </Text>
+          <Text style={styles.linkAction}>{switchAction}</Text>
+        </AnimatedPressable>
+
+        {secondaryPrompt ? (
+          <AnimatedPressable onPress={secondaryPrompt.onPress} style={styles.linkRowSmall} accessibilityRole="button">
+            <Text style={styles.linkPromptSmall}>{secondaryPrompt.prompt} </Text>
+            <Text style={styles.linkActionSmall}>{secondaryPrompt.action}</Text>
           </AnimatedPressable>
+        ) : null}
 
-          {onGoogle && googleLabel ? (
-            <AnimatedPressable
-              style={[styles.glassBtn, socialLoading === 'google' && styles.btnDisabled]}
-              onPress={onGoogle}
-              disabled={disabled}
-            >
-              <View style={styles.googleMark}>
-                <Text style={styles.googleG}>G</Text>
-              </View>
-              <Text style={styles.glassText}>{googleLabel}</Text>
-            </AnimatedPressable>
-          ) : null}
-
-          {Platform.OS === 'ios' && onApple && appleLabel ? (
-            <AnimatedPressable
-              style={[styles.appleBtn, socialLoading === 'apple' && styles.btnDisabled]}
-              onPress={onApple}
-              disabled={disabled}
-            >
-              <Ionicons name="logo-apple" size={20} color="#000" />
-              <Text style={styles.appleText}>{appleLabel}</Text>
-            </AnimatedPressable>
-          ) : null}
-
-          <AnimatedPressable onPress={onSwitch} style={styles.switchRow}>
-            <Text style={styles.switchPrompt}>{switchPrompt} </Text>
-            <Text style={styles.switchAction}>{switchAction}</Text>
+        {onSkip ? (
+          <AnimatedPressable onPress={onSkip} style={styles.linkRowSmall}>
+            <Text style={styles.linkPromptSmall}>Skip & continue to app</Text>
           </AnimatedPressable>
+        ) : null}
 
-          {onSkip ? (
-            <AnimatedPressable onPress={onSkip} style={styles.skipRow}>
-              <Text style={styles.skipLink}>Skip & Continue to App</Text>
-            </AnimatedPressable>
-          ) : null}
-
-          {devSkipActions?.length ? (
-            <View style={styles.devSkipSection}>
-              <Text style={styles.devSkipLabel}>Dev shortcuts</Text>
-              {devSkipActions.map((action) => (
-                <AnimatedPressable
-                  key={action.label}
-                  onPress={action.onPress}
-                  style={styles.devSkipBtn}
-                >
-                  <Text style={styles.devSkipBtnText}>{action.label}</Text>
-                </AnimatedPressable>
-              ))}
-            </View>
-          ) : null}
-        </ScrollView>
+        {devSkipActions?.length ? (
+          <View style={styles.devRow}>
+            {devSkipActions.map((action) => (
+              <AnimatedPressable key={action.label} onPress={action.onPress} style={styles.devChip}>
+                <Text style={styles.devChipText}>{action.label}</Text>
+              </AnimatedPressable>
+            ))}
+          </View>
+        ) : null}
       </SafeAreaView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#8B5FBF' },
-  safe: { flex: 1, paddingHorizontal: Spacing.xl, justifyContent: 'space-between' },
-  orb: {
-    position: 'absolute',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  orb1: { width: 300, height: 300, top: -120, left: -100 },
-  orb2: { width: 200, height: 200, bottom: 160, right: -60 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.xs,
-  },
-  topSpacer: { width: 44 },
-  circleBtn: {
+  root: { flex: 1, backgroundColor: '#0A0C16' },
+  glow: { position: 'absolute', borderRadius: 999 },
+  glowPink: { width: 260, height: 260, top: 140, left: -110, backgroundColor: 'rgba(245,99,137,0.16)' },
+  glowPurple: { width: 300, height: 300, top: 40, right: -130, backgroundColor: 'rgba(139,66,163,0.22)' },
+  safe: { flex: 1 },
+  topBar: { paddingHorizontal: 20, paddingTop: 4, alignItems: 'flex-start' },
+  closeBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hero: {
-    flex: 1,
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 },
+  brand: { color: '#F5F7FA', fontSize: 30, fontWeight: '800', letterSpacing: -0.8, marginTop: 6 },
+  slide: { alignItems: 'center', gap: 10, minHeight: 64 },
+  slideChip: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.md,
-    paddingVertical: Spacing.lg,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
-  heroIconWrap: { alignItems: 'center' },
-  iconCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  slideChipText: { color: '#F5F7FA', fontSize: 13, fontWeight: '600' },
+  slideText: { color: '#A3ACB9', fontSize: 16, textAlign: 'center', lineHeight: 22 },
+  dots: { flexDirection: 'row', gap: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)' },
+  dotActive: { width: 18, backgroundColor: '#F78AA6' },
+  sheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 10,
+    gap: 10,
   },
-  heroTextWrap: { alignItems: 'center', paddingHorizontal: Spacing.lg },
-  heroTitle: {
-    fontSize: 36,
-    fontWeight: '800',
-    color: Colors.white,
-    textAlign: 'center',
-  },
-  heroSubtitle: {
-    fontSize: Typography.size.base,
-    color: 'rgba(255,255,255,0.9)',
-    textAlign: 'center',
-    fontWeight: '500',
-    marginTop: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-  },
-  dots: { flexDirection: 'row', gap: 6, marginTop: Spacing.sm },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.35)',
-  },
-  dotActive: { width: 18, backgroundColor: '#fff' },
-  actionsScroll: { flexGrow: 0, flexShrink: 1, maxHeight: '50%' },
-  actions: { gap: Spacing.md, paddingBottom: Spacing.sm },
-  primaryWrap: { ...Shadow.glow(Colors.brand) },
-  primaryBtn: {
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: {
-    color: '#fff',
-    fontSize: Typography.size.md,
-    fontWeight: '700',
-  },
-  glassBtn: {
+  btn: {
+    height: 54,
+    borderRadius: 27,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.35)',
+    gap: 10,
   },
-  glassText: { color: '#fff', fontSize: Typography.size.md, fontWeight: '700' },
-  googleMark: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  googleG: { fontSize: 14, fontWeight: '800', color: '#4285F4' },
-  appleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#fff',
-    ...Shadow.sm,
-  },
-  appleText: { color: '#000', fontSize: Typography.size.md, fontWeight: '700' },
-  btnDisabled: { opacity: 0.55 },
-  switchRow: { flexDirection: 'row', justifyContent: 'center', paddingVertical: Spacing.xs },
-  switchPrompt: { color: 'rgba(255,255,255,0.78)', fontSize: Typography.size.sm },
-  switchAction: { color: '#fff', fontSize: Typography.size.sm, fontWeight: '700', textDecorationLine: 'underline' },
-  skipRow: { alignItems: 'center' },
-  skipLink: {
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: Typography.size.sm,
-    fontWeight: '600',
-    textDecorationLine: 'underline',
-  },
-  devSkipSection: {
-    gap: Spacing.xs,
-    marginTop: Spacing.xs,
-    paddingTop: Spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.2)',
-  },
-  devSkipLabel: {
-    color: 'rgba(255,255,255,0.65)',
-    fontSize: Typography.size.xs,
-    fontWeight: '700',
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 2,
-  },
-  devSkipBtn: {
-    alignItems: 'center',
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
-  },
-  devSkipBtnText: {
-    color: 'rgba(255,255,255,0.95)',
-    fontSize: Typography.size.sm,
-    fontWeight: '600',
-  },
+  btnDisabled: { opacity: 0.6 },
+  btnText: { fontSize: 16, fontWeight: '600', color: Colors.text },
+  appleBtn: { backgroundColor: '#000000' },
+  appleText: { color: '#FFFFFF' },
+  googleBtn: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3E5EA' },
+  emailBtn: { backgroundColor: Colors.brand },
+  emailText: { color: '#FFFFFF' },
+  linkRow: { flexDirection: 'row', justifyContent: 'center', paddingTop: 8, paddingBottom: 2 },
+  linkPrompt: { color: Colors.textSecondary, fontSize: 15 },
+  linkAction: { color: Colors.primary, fontSize: 15, fontWeight: '700' },
+  linkRowSmall: { flexDirection: 'row', justifyContent: 'center', paddingVertical: 2 },
+  linkPromptSmall: { color: Colors.textSecondary, fontSize: 13.5 },
+  linkActionSmall: { color: Colors.primary, fontSize: 13.5, fontWeight: '700' },
+  devRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, paddingTop: 4 },
+  devChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: '#F4F5F8' },
+  devChipText: { fontSize: 11.5, color: Colors.textSecondary, fontWeight: '600' },
 });

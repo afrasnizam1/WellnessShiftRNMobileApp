@@ -7,6 +7,13 @@
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 
 import 'react-native-gesture-handler';
+// Debug simulator builds only: point Firebase at the local emulators when enabled.
+import './src/services/firebaseEmulators';
+// App-wide Figtree font (must load before any screen renders).
+import './src/theme/applyGlobalFont';
+import './src/theme/surfaceTone';
+// Sweat-style flat colours: decorative gradients render as one solid colour.
+import './src/theme/flattenGradients';
 import {AppRegistry} from 'react-native';
 import {name as appName} from './app.json';
 

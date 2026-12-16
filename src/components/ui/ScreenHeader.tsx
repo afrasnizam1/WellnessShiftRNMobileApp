@@ -46,7 +46,7 @@ export default function ScreenHeader({
             accessibilityLabel={backLabel ? `Back, ${backLabel}` : 'Back'}
           >
             <View style={styles.backCircle}>
-              <Ionicons name="chevron-back" size={22} color={Colors.primary} />
+              <Ionicons name="chevron-back" size={22} color={Colors.text} />
             </View>
             {backLabel ? <Text style={styles.backLabel}>{backLabel}</Text> : null}
           </AnimatedPressable>
@@ -72,7 +72,7 @@ export default function ScreenHeader({
             >
               <IconBadge
                 name={action.icon}
-                color={action.color ?? Colors.primary}
+                color={action.color ?? Colors.text}
                 size="sm"
               />
             </AnimatedPressable>
@@ -105,42 +105,45 @@ const styles = StyleSheet.create({
   titleBlock: { flex: 1 },
   title: {
     fontSize: Typography.size['2xl'],
-    fontWeight: '800',
+    fontWeight: '700',
     color: Colors.text,
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
   },
   titleNav: {
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   subtitle: {
-    fontSize: Typography.size.sm,
+    fontSize: Typography.size.base,
     color: Colors.textSecondary,
     marginTop: 4,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', minWidth: 44 },
   backCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
+    shadowColor: '#262E3F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  backLabel: { fontSize: Typography.size.base, color: Colors.primary, marginLeft: 4, fontWeight: '600' },
+  backLabel: { fontSize: Typography.size.base, color: Colors.text, marginLeft: 6, fontWeight: '500' },
   navTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   right: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minWidth: 44, justifyContent: 'flex-end' },
-  rightLabel: { fontSize: Typography.size.base, color: Colors.primary, fontWeight: '700' },
+  rightLabel: { fontSize: Typography.size.base, color: Colors.brand, fontWeight: '600' },
   rightDisabled: { opacity: 0.5 },
 });

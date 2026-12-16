@@ -20,7 +20,7 @@ const WALK: DailyWellnessBoost = {
   id: 'walk',
   icon: 'walk-outline',
   title: 'Go for a 10-minute walk',
-  subtitle: 'Around the block is enough — just start',
+  subtitle: 'Around the block is enough, just start',
   destination: { screen: Screen.stepsDetail },
   when: 'any',
 };
@@ -47,7 +47,7 @@ const BREATHE: DailyWellnessBoost = {
   id: 'breathe',
   icon: 'leaf-outline',
   title: 'Take five slow breaths',
-  subtitle: 'In for 4, out for 6 — reset your nervous system',
+  subtitle: 'In for 4, out for 6, reset your nervous system',
   destination: { tab: Screen.tabFitness, screen: Screen.breathingExercise },
   when: 'any',
 };
@@ -74,7 +74,7 @@ const STRETCH: DailyWellnessBoost = {
   id: 'stretch',
   icon: 'body-outline',
   title: 'Stretch for 5 minutes',
-  subtitle: 'Neck, hips, and shoulders — especially if you sit a lot',
+  subtitle: 'Neck, hips, and shoulders, especially if you sit a lot',
   destination: null,
   when: 'any',
 };
@@ -110,7 +110,7 @@ const SQUATS: DailyWellnessBoost = {
   id: 'squats',
   icon: 'fitness-outline',
   title: 'Do 10 bodyweight squats',
-  subtitle: 'No kit needed — stand up and do them now',
+  subtitle: 'No kit needed, stand up and do them now',
   destination: null,
   when: 'day',
 };

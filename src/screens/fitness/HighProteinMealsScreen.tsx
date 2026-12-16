@@ -53,7 +53,7 @@ export default function HighProteinMealsScreen() {
           />
           <Text style={styles.heroTitle}>High protein · healthy plates</Text>
           <Text style={styles.heroSub}>
-            Healthy high-protein recipes with photos, macros, and simple steps — built for satiety and
+            Healthy high-protein recipes with photos, macros, and simple steps, built for satiety and
             recovery.
           </Text>
         </ImageBackground>
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   cardTitle: {
-    fontSize: Typography.size.base,
-    fontWeight: '800',
+    fontSize: Typography.size.md,
+    fontWeight: '700',
     color: Colors.text,
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 2 },

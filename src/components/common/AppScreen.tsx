@@ -3,6 +3,7 @@ import { View, StatusBar, StyleSheet, type StatusBarStyle, type ViewStyle } from
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Colors, Gradients } from '../../theme';
+import { useSurfaceTone } from '../../theme/surfaceTone';
 
 const MESH_START = { x: 0, y: 0 };
 const MESH_END = { x: 1, y: 1 };
@@ -26,9 +27,11 @@ export default function AppScreen({
   mesh = true,
   style,
 }: Props) {
+  // On a dark app-wide design (Starlight) the status bar must be light.
+  const tone = useSurfaceTone();
   return (
     <View style={[styles.root, { backgroundColor: mesh ? Colors.background : backgroundColor }, style]}>
-      <StatusBar barStyle={statusBarStyle} backgroundColor="transparent" translucent />
+      <StatusBar barStyle={tone === 'dark' ? 'light-content' : statusBarStyle} backgroundColor="transparent" translucent />
       {mesh && (
         <LinearGradient
           colors={MESH_COLORS}

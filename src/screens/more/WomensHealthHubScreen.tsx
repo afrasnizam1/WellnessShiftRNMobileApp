@@ -32,7 +32,7 @@ export default function WomensHealthHubScreen() {
       <ScreenHeader title="For women" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.lead}>
-          Track your cycle, symptoms, and related learning in one place. This is wellness support — not a
+          Track your cycle, symptoms, and related learning in one place. This is wellness support, not a
           diagnosis or contraception tool.
         </Text>
 

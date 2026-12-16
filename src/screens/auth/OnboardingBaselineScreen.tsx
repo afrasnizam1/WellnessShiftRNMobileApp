@@ -93,9 +93,9 @@ export default function OnboardingBaselineScreen() {
       <View style={styles.topBar}>
         <BackButton onPress={() => goBackOrTo(navigation, Screen.onboardingHabits)} />
       </View>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['#8C59BF', '#5B2D8E']}
+          colors={['#8B42A3', '#5B2D8E']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.hero}
@@ -106,7 +106,7 @@ export default function OnboardingBaselineScreen() {
           <Text style={styles.heroEyebrow}>About you</Text>
           <Text style={styles.title}>Optional baseline</Text>
           <Text style={styles.subtitle}>
-            Height and weight power BMI and health calculators. Skip anytime — edit later in Profile.
+            Height and weight power BMI and health calculators. Skip anytime, edit later in Profile.
           </Text>
         </LinearGradient>
         <AppTextField

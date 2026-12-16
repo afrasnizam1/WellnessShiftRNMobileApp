@@ -43,7 +43,7 @@ export const TEMPLATE_COLOR: Record<CarePlanTemplateColorKey, string> = {
   red: '#E53935',
   orange: '#FB8C00',
   cyan: '#00ACC1',
-  purple: '#8C59BF',
+  purple: '#8B42A3',
   indigo: '#5C6BC0',
   green: '#43A047',
   blue: '#1E88E5',

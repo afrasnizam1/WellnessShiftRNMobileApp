@@ -1,6 +1,7 @@
 // App.tsx
 import React, { useEffect } from 'react';
-import { InteractionManager, LogBox, StatusBar } from 'react-native';
+import { InteractionManager, LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { EMULATORS_ACTIVE } from './src/services/firebaseEmulators';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { enableFreeze } from 'react-native-screens';
@@ -87,7 +88,25 @@ export default function App() {
         <AppErrorBoundary>
           <RootNavigator />
         </AppErrorBoundary>
+        {EMULATORS_ACTIVE ? (
+          <View pointerEvents="none" style={localBadge.wrap}>
+            <Text style={localBadge.text}>LOCAL TEST BACKEND</Text>
+          </View>
+        ) : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
+
+const localBadge = StyleSheet.create({
+  wrap: {
+    position: 'absolute',
+    top: 54,
+    alignSelf: 'center',
+    backgroundColor: '#E8833A',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  text: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
+});

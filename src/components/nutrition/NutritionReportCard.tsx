@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardTitle: {
-    fontSize: Typography.size.lg,
-    fontWeight: '800',
+    fontSize: Typography.size.md,
+    fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.3,
   },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   flameText: {
     fontSize: Typography.size.sm,
     fontWeight: '800',
-    color: '#FF8A4C',
+    color: '#E8833A',
   },
   gaugeWrap: { marginTop: Spacing.sm, gap: 6 },
   gaugeTrack: {

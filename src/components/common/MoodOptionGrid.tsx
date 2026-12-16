@@ -17,7 +17,7 @@ export const ONBOARDING_MOOD_OPTIONS: MoodOption[] = [
   { label: 'Low', value: 'low', well: ['#F3EEFF', '#E4DBFF'], accent: '#7C6FD6' },
   { label: 'Okay', value: 'neutral', well: ['#F1F5F9', '#E2E8F0'], accent: '#64748B' },
   { label: 'Good', value: 'good', well: ['#ECFDF5', '#D1FAE5'], accent: '#16A34A' },
-  { label: 'Great', value: 'great', well: ['#FFFBEB', '#FEF3C7'], accent: '#F59E0B' },
+  { label: 'Great', value: 'great', well: ['#FFFBEB', '#FEF3C7'], accent: '#E8833A' },
 ];
 
 type Props = {

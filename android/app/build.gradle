@@ -167,6 +167,8 @@ dependencies {
     }
 }
 
+// Only Ionicons is used in the app; don't ship the other 18 icon fonts.
+project.ext.vectoricons = [iconFontNames: ['Ionicons.ttf']]
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 // Copy google-services.json.example → google-services.json after downloading from Firebase Console

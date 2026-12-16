@@ -284,14 +284,7 @@ export default function AnatomyLearningScreen() {
           )}
         </View>
 
-        <TouchableOpacity
-          style={styles.exploreButton}
-          onPress={() => navigation.navigate(Screen.anatomyExplorer)}
-        >
-          <Ionicons name="body-outline" size={20} color={Colors.white} />
-          <Text style={styles.exploreButtonText}>Explore 3D Anatomy</Text>
-          <Ionicons name="arrow-forward" size={16} color={Colors.white} />
-        </TouchableOpacity>
+        {/* 3D Anatomy Explorer hidden until the remote model host is live */}
       </ScrollView>
     </AppScreen>
   );

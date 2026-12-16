@@ -95,7 +95,7 @@ export default function TaskDetailScreen() {
           </TouchableOpacity>
         ) : (
           <View style={styles.doneCard}>
-            <Text style={styles.doneText}>✓ Completed — great work!</Text>
+            <Text style={styles.doneText}>✓ Completed, great work!</Text>
           </View>
         )}
 
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   hero: { borderRadius: Radius.xl, padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
   heroIcon: { fontSize: 56 },
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   heroDuration: { fontSize: Typography.size.sm, color: Colors.textSecondary },
   heroCat: { fontSize: Typography.size.sm, fontWeight: '700' },
   card: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, ...Shadow.sm, gap: Spacing.sm },
-  cardTitle: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
+  cardTitle: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
   cardBody: { fontSize: Typography.size.base, color: Colors.text, lineHeight: 24 },
   moduleCard: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.md,

@@ -22,7 +22,7 @@ export const FITNESS_EXPLORE_CATEGORIES: FitnessExploreCategory[] = [
   { id: 'mobility', name: 'Mobility', icon: 'body', color: '#F39C12' },
   { id: 'mental-health', name: 'Mental Health', icon: 'happy', color: '#9B59B6' },
   { id: 'stress-anxiety', name: 'Stress & Anxiety', icon: 'pulse-outline', color: '#8E44AD' },
-  { id: 'mindfulness', name: 'Mindfulness', icon: 'sparkles', color: '#946BFA' },
+  { id: 'mindfulness', name: 'Mindfulness', icon: 'sparkles', color: '#A66BBF' },
   { id: 'digestive', name: 'Digestive', icon: 'leaf', color: '#27AE60' },
   { id: 'sleep', name: 'Sleep', icon: 'moon', color: '#4338CA' },
   { id: 'weight', name: 'Weight', icon: 'scale', color: '#7F8C8D' },
@@ -30,7 +30,7 @@ export const FITNESS_EXPLORE_CATEGORIES: FitnessExploreCategory[] = [
   { id: 'immune', name: 'Immune', icon: 'shield', color: '#27AE60' },
   { id: 'preventative', name: 'Preventative', icon: 'leaf', color: '#2ECC71' },
   { id: 'lifestyle', name: 'Lifestyle', icon: 'home', color: '#3498DB' },
-  { id: 'womens-health', name: "Women's Health", icon: 'woman', color: '#F24D80' },
+  { id: 'womens-health', name: "Women's Health", icon: 'woman', color: '#F56389' },
   { id: 'pregnancy', name: 'Pregnancy', icon: 'people', color: '#E91E63' },
   { id: 'menstrual', name: 'Menstrual', icon: 'calendar', color: '#EC407A' },
   { id: 'pediatric', name: 'Pediatric', icon: 'happy-outline', color: '#FF9800' },
@@ -40,8 +40,8 @@ export const FITNESS_EXPLORE_CATEGORIES: FitnessExploreCategory[] = [
   { id: 'energy', name: 'Energy', icon: 'flash', color: '#F39C12' },
   { id: 'healthy-aging', name: 'Healthy Aging', icon: 'hourglass', color: '#795548' },
   { id: 'chronic-care', name: 'Chronic Care', icon: 'medical', color: '#607D8B' },
-  { id: 'health-tracking', name: 'Health Tracking', icon: 'analytics', color: '#389EFA' },
-  { id: 'assessments', name: 'Assessments', icon: 'checkbox', color: '#946BFA' },
+  { id: 'health-tracking', name: 'Health Tracking', icon: 'analytics', color: '#8B42A3' },
+  { id: 'assessments', name: 'Assessments', icon: 'checkbox', color: '#A66BBF' },
   { id: 'health-education', name: 'Health Education', icon: 'book', color: '#2C3E50' },
 ];
 

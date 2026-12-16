@@ -36,7 +36,7 @@ const CATEGORY_RICH: Record<
       'Check resting heart rate trends in Heart Monitoring.',
       'Stand and move for 2 minutes every hour if you sit for long periods.',
     ],
-    tip: 'Pair movement with hydration — even mild dehydration can reduce perceived energy by 20%.',
+    tip: 'Pair movement with hydration, even mild dehydration can reduce perceived energy by 20%.',
   },
   nutrition: {
     whyItMatters:
@@ -66,7 +66,7 @@ const CATEGORY_RICH: Record<
       'Schedule one social activity in the next 7 days.',
       'Try a group mindfulness session in Fitness Hub.',
     ],
-    tip: 'Quality beats quantity — one deep conversation often matters more than many surface-level chats.',
+    tip: 'Quality beats quantity, one deep conversation often matters more than many surface-level chats.',
   },
   environment: {
     whyItMatters:
@@ -86,7 +86,7 @@ const CATEGORY_RICH: Record<
       'Set a step reminder for mid-afternoon.',
       'Explore a Fitness Hub module matched to your level.',
     ],
-    tip: 'Walking after meals can improve blood sugar response — even 10 minutes helps.',
+    tip: 'Walking after meals can improve blood sugar response, even 10 minutes helps.',
   },
   sleep: {
     whyItMatters:
@@ -96,7 +96,7 @@ const CATEGORY_RICH: Record<
       'Stop screens 30 minutes before bed; try Sleep Tools wind-down audio.',
       'Keep your room cool (16–19°C) and dark.',
     ],
-    tip: 'Caffeine has a half-life of ~5 hours — cut off by early afternoon if sleep is a struggle.',
+    tip: 'Caffeine has a half-life of ~5 hours, cut off by early afternoon if sleep is a struggle.',
   },
   mindfulness: {
     whyItMatters:
@@ -106,7 +106,7 @@ const CATEGORY_RICH: Record<
       'Practice box breathing: 4s in, 4s hold, 4s out, 4s hold.',
       'Notice three sensations during your next walk (sounds, air, ground).',
     ],
-    tip: 'Anchor mindfulness to an existing habit — e.g. three breaths before your first sip of morning tea.',
+    tip: 'Anchor mindfulness to an existing habit, e.g. three breaths before your first sip of morning tea.',
   },
   stress: {
     whyItMatters:
@@ -123,7 +123,7 @@ const CATEGORY_RICH: Record<
       'Work-life imbalance often shows up as stress, poor sleep, and reduced social connection. Boundaries protect long-term burnout risk.',
     steps: [
       'Define one non-negotiable off-work hour today.',
-      'Batch notifications — check messages at set times instead of constantly.',
+      'Batch notifications, check messages at set times instead of constantly.',
       'Complete the Stress Assessment to see work-related patterns.',
     ],
     tip: 'A hard stop ritual (e.g. closing laptop + 5 breaths) signals your brain that work is done.',
@@ -143,7 +143,7 @@ function formatCategoryLabel(key: WellnessCategoryKey): string {
 function activityBasedOn(activity: ActivitySnapshot | null, healthAuthorized: boolean): string[] {
   const lines: string[] = [];
   if (!healthAuthorized) {
-    lines.push('Health app not connected — activity data unavailable');
+    lines.push('Health app not connected, activity data unavailable');
     return lines;
   }
   if (!activity) {
@@ -189,14 +189,14 @@ function healthAwareDescription(
   if (!activity) return base;
   const parts = [base];
   if (category === 'fitness' || category === 'physical') {
-    if (activity.steps < 4000) parts.push(`You've logged ${activity.steps.toLocaleString()} steps today — a short walk could help.`);
-    else if (activity.steps >= 8000) parts.push(`Great activity today (${activity.steps.toLocaleString()} steps) — keep the momentum.`);
+    if (activity.steps < 4000) parts.push(`You've logged ${activity.steps.toLocaleString()} steps today, a short walk could help.`);
+    else if (activity.steps >= 8000) parts.push(`Great activity today (${activity.steps.toLocaleString()} steps): keep the momentum.`);
   }
   if (category === 'sleep' && activity.exerciseMinutes > 45) {
     parts.push('Prioritise wind-down tonight after higher activity.');
   }
   if (category === 'nutrition' && activity.calories > 400) {
-    parts.push(`You've burned ~${activity.calories} active kcal — refuel with protein and fibre.`);
+    parts.push(`You've burned ~${activity.calories} active kcal, refuel with protein and fibre.`);
   }
   return parts.join(' ');
 }
@@ -267,7 +267,7 @@ function dailyActivityInsights(
         'Return here and pull to refresh.',
       ],
       basedOn: ['Health app not connected', ...(wellnessScore ? [`Wellness score: ${wellnessScore.overall.toFixed(1)}/10`] : [])],
-      tip: 'On iPhone, data syncs automatically once permissions are granted — no manual entry needed.',
+      tip: 'On iPhone, data syncs automatically once permissions are granted, no manual entry needed.',
       linkedCategory: 'fitness',
       linkedModule: 'Steps Tracker',
       isComplete: false,
@@ -283,13 +283,13 @@ function dailyActivityInsights(
       type: 'Workout',
       severity: 'Low',
       description: 'No steps recorded yet today. Open Activity Dashboard or pull to refresh on Home.',
-      summary: 'Your step count is at zero — data may not have synced yet.',
+      summary: 'Your step count is at zero, data may not have synced yet.',
       whyItMatters:
         'Accurate daily activity helps us calibrate workout and recovery recommendations. A quick sync ensures insights reflect your real day.',
       actionSteps: [
         'Pull to refresh on the Home screen activity bar.',
         'Open Activity Dashboard for a full breakdown.',
-        'Take a short walk — movement often triggers a sync on wearables.',
+        'Take a short walk, movement often triggers a sync on wearables.',
       ],
       basedOn: basedOnBoth,
       tip: 'If you use Apple Watch, open the Fitness app once to force a sync.',
@@ -303,8 +303,8 @@ function dailyActivityInsights(
       title: 'Add a 10-minute walk',
       type: 'Workout',
       severity: 'Medium',
-      description: `You're at ${steps.toLocaleString()} steps — a brisk 10-minute walk could add ~1,000 steps and boost energy.`,
-      summary: `${steps.toLocaleString()} steps — below the 4,000 "active day" threshold.`,
+      description: `You're at ${steps.toLocaleString()} steps, a brisk 10-minute walk could add ~1,000 steps and boost energy.`,
+      summary: `${steps.toLocaleString()} steps, below the 4,000 "active day" threshold.`,
       whyItMatters:
         'Light movement improves circulation, mood, and sleep quality. Even 10 minutes breaks sedentary streaks linked to higher stress scores.',
       actionSteps: [
@@ -313,7 +313,7 @@ function dailyActivityInsights(
         'Set a mid-afternoon step reminder.',
       ],
       basedOn: basedOnBoth,
-      tip: 'Walking right after eating can improve blood sugar — aim for within 30 minutes of a meal.',
+      tip: 'Walking right after eating can improve blood sugar, aim for within 30 minutes of a meal.',
       linkedCategory: 'fitness',
       linkedModule: 'Walking & Running',
       isComplete: false,
@@ -324,17 +324,17 @@ function dailyActivityInsights(
       title: 'Approaching daily step goal',
       type: 'Workout',
       severity: 'Low',
-      description: `${steps.toLocaleString()} steps so far — you're on track. One more short walk hits 8,000.`,
-      summary: `${steps.toLocaleString()}/8,000 steps — ${(8000 - steps).toLocaleString()} to go.`,
+      description: `${steps.toLocaleString()} steps so far, you're on track. One more short walk hits 8,000.`,
+      summary: `${steps.toLocaleString()}/8,000 steps, ${(8000 - steps).toLocaleString()} to go.`,
       whyItMatters:
-        '8,000 steps is associated with meaningful cardiovascular and mood benefits. You\'re close — a small push completes a strong movement day.',
+        '8,000 steps is associated with meaningful cardiovascular and mood benefits. You\'re close, a small push completes a strong movement day.',
       actionSteps: [
         `Add ${Math.max(500, 8000 - steps).toLocaleString()} more steps with an evening walk.`,
         'Take the stairs instead of the lift for the rest of the day.',
         'Review weekly trends in Analytics.',
       ],
       basedOn: basedOnBoth,
-      tip: 'Split remaining steps into two 5-minute walks — easier than one long session.',
+      tip: 'Split remaining steps into two 5-minute walks, easier than one long session.',
       linkedCategory: 'fitness',
       isComplete: false,
     });
@@ -344,8 +344,8 @@ function dailyActivityInsights(
       title: 'Strong step count today',
       type: 'Workout',
       severity: 'Low',
-      description: `${steps.toLocaleString()} steps logged — excellent daily movement. Focus on recovery and hydration.`,
-      summary: `${steps.toLocaleString()} steps — above the 8,000 daily target.`,
+      description: `${steps.toLocaleString()} steps logged, excellent daily movement. Focus on recovery and hydration.`,
+      summary: `${steps.toLocaleString()} steps, above the 8,000 daily target.`,
       whyItMatters:
         'High activity days need matching recovery. Hydration, protein, and sleep protect gains and prevent next-day fatigue.',
       actionSteps: [
@@ -366,8 +366,8 @@ function dailyActivityInsights(
       title: 'Refuel after activity',
       type: 'Nutrition',
       severity: 'Low',
-      description: 'Higher active energy today — include protein and complex carbs within 2 hours.',
-      summary: `${activity!.calories} active kcal burned — time to refuel smartly.`,
+      description: 'Higher active energy today, include protein and complex carbs within 2 hours.',
+      summary: `${activity!.calories} active kcal burned, time to refuel smartly.`,
       whyItMatters:
         'Post-activity nutrition supports muscle repair and stable energy. Skipping refuel can lead to evening crashes and poor sleep.',
       actionSteps: [
@@ -399,7 +399,7 @@ const DEFAULT_INSIGHTS: AIInsight[] = [
     summary: 'Daily walking is the highest-impact habit for beginners.',
     whyItMatters: CATEGORY_RICH.fitness.whyItMatters,
     actionSteps: CATEGORY_RICH.fitness.steps,
-    basedOn: ['No wellness assessment yet — using general guidance'],
+    basedOn: ['No wellness assessment yet, using general guidance'],
     tip: CATEGORY_RICH.fitness.tip,
     linkedCategory: 'fitness',
     isComplete: false,
@@ -413,7 +413,7 @@ const DEFAULT_INSIGHTS: AIInsight[] = [
     summary: 'Sleep regularity beats sleep duration for many people.',
     whyItMatters: CATEGORY_RICH.sleep.whyItMatters,
     actionSteps: CATEGORY_RICH.sleep.steps,
-    basedOn: ['No wellness assessment yet — using general guidance'],
+    basedOn: ['No wellness assessment yet, using general guidance'],
     tip: CATEGORY_RICH.sleep.tip,
     linkedCategory: 'sleep',
     isComplete: false,
@@ -431,8 +431,8 @@ const DEFAULT_INSIGHTS: AIInsight[] = [
       'Use the Hydration Calculator for your daily target.',
       'Keep a bottle visible at your desk.',
     ],
-    basedOn: ['No wellness assessment yet — using general guidance'],
-    tip: 'Urine pale yellow is a simple hydration check — dark yellow often means drink more.',
+    basedOn: ['No wellness assessment yet, using general guidance'],
+    tip: 'Urine pale yellow is a simple hydration check, dark yellow often means drink more.',
     linkedCategory: 'nutrition',
     linkedModule: 'Hydration Calculator',
     isComplete: false,
@@ -464,7 +464,7 @@ export function getInsightsPersonalizationNote(wellnessScore: WellnessScore | nu
     .slice(0, 3)
     .map(([k, v]) => `${formatCategoryLabel(k as WellnessCategoryKey)} (${v.toFixed(1)})`)
     .join(', ');
-  return `Personalised from your assessment — prioritising: ${low}. Refreshes daily with today's activity.`;
+  return `Personalised from your assessment, prioritising: ${low}. Refreshes daily with today's activity.`;
 }
 
 export function generateAssessmentInsights(
@@ -495,7 +495,7 @@ export function generateAssessmentInsights(
       title: 'Take 5 minutes to breathe',
       type: 'Mental',
       severity: 'Low',
-      description: 'Brief mindfulness reduces cortisol and improves focus — open Breathing Exercises.',
+      description: 'Brief mindfulness reduces cortisol and improves focus, open Breathing Exercises.',
       summary: '5 minutes of breathing can lower stress within one session.',
       whyItMatters: mindfulnessRich.whyItMatters,
       actionSteps: mindfulnessRich.steps,

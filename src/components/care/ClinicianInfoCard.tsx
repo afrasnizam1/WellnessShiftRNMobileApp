@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   avatarInitial: {
     fontSize: Typography.size.xl,
     fontWeight: '700',
-    color: '#946BFA',
+    color: '#8B42A3',
   },
   headerCopy: { flex: 1, minWidth: 0 },
   eyebrow: {

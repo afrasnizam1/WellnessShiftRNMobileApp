@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, ActivityIndicator,
+  ScrollView, TextInput, ActivityIndicator, Animated, Vibration,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { sphereEvents } from '../../components/home/bodyHud/sphereEvents';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
@@ -41,6 +43,8 @@ export default function CheckInScreen() {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savedStreak, setSavedStreak] = useState(0);
+  const pop = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!user) return;
@@ -70,18 +74,50 @@ export default function CheckInScreen() {
       ]);
       setCheckInMeta({ streak, hasCheckedInToday: checkedIn, todaysCheckIn });
       gamificationService.evaluateAchievements(user.uid).catch(() => {});
+      setSavedStreak(streak);
       setSaved(true);
-      setTimeout(() => navigation.goBack(), 1200);
+      Vibration.vibrate([0, 40, 60, 40]);
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }).start();
+      // The Home sphere celebrates when you get back.
+      sphereEvents.celebrate({
+        label: 'Done',
+        icon: 'star',
+        color: '#5BE3A8',
+        caption:
+          streak > 1
+            ? `Check-in done! That's a ${streak}-day streak. Your sphere just got stronger.`
+            : 'Check-in done! Your sphere just got stronger. Come back tomorrow to start a streak.',
+      });
     } finally {
       setSaving(false);
     }
   };
 
   if (saved) {
+    const moodLabel = MOODS.find((m) => m.value === mood)?.label ?? '';
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <Text style={styles.savedEmoji}>✅</Text>
-        <Text style={styles.savedTitle}>Check-in saved!</Text>
+        <Animated.View
+          style={[
+            styles.doneBadge,
+            { transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }], opacity: pop },
+          ]}
+        >
+          <Ionicons name="checkmark" size={54} color={Colors.white} />
+        </Animated.View>
+        <Text style={styles.savedTitle}>Check-in done</Text>
+        <Text style={styles.savedSub}>
+          {savedStreak > 1 ? `🔥 ${savedStreak}-day streak. Brilliant consistency.` : 'Nice start. Check in again tomorrow to build a streak.'}
+        </Text>
+        <View style={styles.savedChips}>
+          {moodLabel ? <Text style={styles.savedChip}>Mood · {moodLabel}</Text> : null}
+          <Text style={styles.savedChip}>Energy · {ENERGY.find((e) => e.value === energy)?.label}</Text>
+          <Text style={styles.savedChip}>Stress · {STRESS.find((x) => x.value === stress)?.label}</Text>
+        </View>
+        <Text style={styles.savedHint}>This feeds your wellness sphere, streak and Coach summary.</Text>
+        <TouchableOpacity style={[styles.saveBtn, styles.doneBtn]} onPress={() => navigation.goBack()}>
+          <Text style={styles.saveBtnText}>Back to Home</Text>
+        </TouchableOpacity>
       </AppScreen>
     );
   }
@@ -96,7 +132,7 @@ export default function CheckInScreen() {
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.intro}>How are you feeling today?</Text>
         <Text style={styles.introSub}>Quick check-in to track your wellness</Text>
 
@@ -172,6 +208,11 @@ export default function CheckInScreen() {
             <Text style={styles.saveBtnText}>Save Check-In</Text>
           )}
         </TouchableOpacity>
+        {mood == null || energy == null || stress == null ? (
+          <Text style={styles.missingHint}>
+            Pick {[mood == null && 'mood', energy == null && 'energy', stress == null && 'stress'].filter(Boolean).join(', ')} to save
+          </Text>
+        ) : null}
       </ScrollView>
     </AppScreen>
   );
@@ -187,11 +228,11 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.lg, paddingBottom: tabBarScrollPadding },
   intro: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.text, textAlign: 'center' },
   introSub: { fontSize: Typography.size.sm, color: Colors.textSecondary, textAlign: 'center', marginTop: -Spacing.sm },
-  sectionLabel: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8 },
+  sectionLabel: { fontSize: Typography.size.xs, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8 },
   optionRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   option: {
     flexGrow: 1,
@@ -225,4 +266,28 @@ const styles = StyleSheet.create({
   saveBtnText: { color: Colors.white, fontSize: Typography.size.base, fontWeight: '700' },
   savedEmoji: { fontSize: 64 },
   savedTitle: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.text, marginTop: Spacing.md },
+  doneBadge: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    backgroundColor: '#2BB673',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+    ...Shadow.md,
+  },
+  savedSub: { fontSize: 15, color: Colors.textSecondary, textAlign: 'center', marginTop: 6, paddingHorizontal: Spacing.xl },
+  savedChips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: Spacing.lg, paddingHorizontal: Spacing.lg },
+  savedChip: {
+    fontSize: 13,
+    color: Colors.text,
+    backgroundColor: Colors.surface,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    overflow: 'hidden',
+  },
+  savedHint: { fontSize: 13, color: Colors.textTertiary, textAlign: 'center', marginTop: Spacing.lg, paddingHorizontal: Spacing.xl },
+  doneBtn: { alignSelf: 'stretch', marginHorizontal: Spacing.xl, marginTop: Spacing.xl },
+  missingHint: { fontSize: 13, color: Colors.textTertiary, textAlign: 'center', marginTop: Spacing.sm },
 });

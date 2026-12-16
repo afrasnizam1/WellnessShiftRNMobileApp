@@ -106,7 +106,7 @@ export default function ClinicianTemplatesScreen() {
       </View>
 
       <View style={styles.pane}>
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           style={styles.flex}
           contentContainerStyle={[
             styles.content,
@@ -311,7 +311,7 @@ export default function ClinicianTemplatesScreen() {
               <Text style={styles.headerTitle}>Template Preview</Text>
               <View style={{ width: 40 }} />
             </View>
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
               <PreviewBody template={previewTemplate} />
               <TouchableOpacity
                 style={[
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

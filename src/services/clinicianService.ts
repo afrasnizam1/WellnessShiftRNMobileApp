@@ -388,7 +388,28 @@ async function searchPatientByEmailClient(email: string): Promise<UserProfile | 
   return { ...profile, uid: snap.docs[0].id };
 }
 
+/** A patient's recent overall wellness scores, oldest → newest (for trend sparklines). */
+async function getScoreTrend(uid: string, count = 12): Promise<number[]> {
+  try {
+    const snap = await firestore()
+      .collection('users')
+      .doc(uid)
+      .collection('wellnessScores')
+      .orderBy('date', 'desc')
+      .limit(count)
+      .get();
+    return snap.docs
+      .map((d) => Number((d.data() as WellnessScore).overall))
+      .filter((v) => Number.isFinite(v))
+      .reverse();
+  } catch (error) {
+    console.warn('[getScoreTrend] failed:', uid, error);
+    return [];
+  }
+}
+
 export const clinicianService = {
+  getScoreTrend,
   ensureClinicianDoc: async (clinicianId: string) => {
     const profile = await getProfile(clinicianId);
     if (profile) {

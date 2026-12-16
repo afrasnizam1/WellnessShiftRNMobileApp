@@ -80,10 +80,6 @@ export default function WorkoutHubScreen() {
           <Ionicons name="list-outline" size={16} color={Colors.textTertiary} />
           <Text style={styles.statText}>{workout.exercises.length} exercises</Text>
         </View>
-        <View style={styles.statItem}>
-          <Ionicons name="star" size={16} color={Colors.warning} />
-          <Text style={styles.statText}>{workout.rating}</Text>
-        </View>
       </View>
 
       <View style={styles.workoutFooter}>
@@ -132,14 +128,10 @@ export default function WorkoutHubScreen() {
           <Ionicons name="flame-outline" size={16} color={Colors.error} />
           <Text style={styles.statText}>{program.estimatedCalories} cal/week</Text>
         </View>
-        <View style={styles.statItem}>
-          <Ionicons name="star" size={16} color={Colors.warning} />
-          <Text style={styles.statText}>{program.rating}</Text>
-        </View>
       </View>
 
       <View style={styles.programFooter}>
-        <Text style={styles.programReviews}>{program.reviews} reviews</Text>
+        <Text style={styles.programReviews}>View programme</Text>
         <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
       </View>
     </TouchableOpacity>

@@ -62,8 +62,8 @@ function recoverySection(wc: string): HealthEducationSection {
       title: 'Recovery & daily coping',
       cards: [
         { icon: 'calendar-outline', title: 'Structure your day', body: 'Fixed wake time, one scheduled activity, and short outdoor breaks anchor mood when motivation is low.' },
-        { icon: 'people-outline', title: 'Stay connected', body: 'Brief messages or calls — isolation worsens most mental health conditions.' },
-        { icon: 'moon-outline', title: 'Protect sleep', body: 'Wind-down routine 60 minutes before bed. Limit alcohol — it fragments sleep and worsens mood.' },
+        { icon: 'people-outline', title: 'Stay connected', body: 'Brief messages or calls, isolation worsens most mental health conditions.' },
+        { icon: 'moon-outline', title: 'Protect sleep', body: 'Wind-down routine 60 minutes before bed. Limit alcohol, it fragments sleep and worsens mood.' },
       ],
     },
     stress: {
@@ -77,8 +77,8 @@ function recoverySection(wc: string): HealthEducationSection {
     sleep: {
       title: 'Sleep recovery plan',
       cards: [
-        { icon: 'alarm-outline', title: 'Fixed wake time', body: 'Same wake time 7 days a week — the single most powerful insomnia intervention.' },
-        { icon: 'bed-outline', title: 'Bed association', body: 'Use bed only for sleep — leave if awake more than 20 minutes.' },
+        { icon: 'alarm-outline', title: 'Fixed wake time', body: 'Same wake time 7 days a week, the single most powerful insomnia intervention.' },
+        { icon: 'bed-outline', title: 'Bed association', body: 'Use bed only for sleep, leave if awake more than 20 minutes.' },
         { icon: 'phone-portrait-outline', title: 'Digital sunset', body: 'Dim lights and screens 90 minutes before target sleep time.' },
       ],
     },
@@ -87,7 +87,7 @@ function recoverySection(wc: string): HealthEducationSection {
       cards: [
         { icon: 'snow-outline', title: 'Acute phase', body: 'Rest from aggravating activity 48–72 hours, then reintroduce gentle movement.' },
         { icon: 'thermometer-outline', title: 'Pain monitoring', body: 'Mild discomfort during rehab that settles within 24 hours is usually acceptable.' },
-        { icon: 'medical-outline', title: 'Professional guidance', body: 'Physiotherapy personalises progression — do not push through sharp or worsening pain.' },
+        { icon: 'medical-outline', title: 'Professional guidance', body: 'Physiotherapy personalises progression, do not push through sharp or worsening pain.' },
       ],
     },
   };
@@ -101,7 +101,7 @@ function nutritionSection(wc: string): HealthEducationSection {
       cards: [
         { icon: 'fish-outline', title: 'Omega-3 sources', body: 'Salmon, mackerel, sardines, walnuts, and flaxseed support brain health.' },
         { icon: 'leaf-outline', title: 'Fibre & plants', body: 'Whole grains, beans, and vegetables feed gut bacteria linked to serotonin production.' },
-        { icon: 'nutrition-outline', title: 'Steady blood sugar', body: 'Protein at breakfast, limit ultra-processed snacks — glucose swings affect mood and energy.' },
+        { icon: 'nutrition-outline', title: 'Steady blood sugar', body: 'Protein at breakfast, limit ultra-processed snacks, glucose swings affect mood and energy.' },
       ],
     },
     stress: {
@@ -116,7 +116,7 @@ function nutritionSection(wc: string): HealthEducationSection {
       title: 'Evening nutrition',
       cards: [
         { icon: 'moon-outline', title: 'Light evening meals', body: 'Finish eating 2–3 hours before bed. Heavy meals disrupt sleep quality.' },
-        { icon: 'nutrition-outline', title: 'Sleep-supporting snacks', body: 'If hungry: banana with yogurt, tart cherries, or warm milk — small portions only.' },
+        { icon: 'nutrition-outline', title: 'Sleep-supporting snacks', body: 'If hungry: banana with yogurt, tart cherries, or warm milk, small portions only.' },
         { icon: 'wine-outline', title: 'Limit alcohol', body: 'Alcohol sedates then fragments sleep in the second half of the night.' },
       ],
     },
@@ -145,7 +145,7 @@ function exerciseSection(wc: string): HealthEducationSection {
     mental: {
       title: 'Movement for mental health',
       cards: [
-        { icon: 'walk-outline', title: 'Walking', body: '20–30 minutes brisk walking most days — as effective as some medications for mild-moderate depression.' },
+        { icon: 'walk-outline', title: 'Walking', body: '20–30 minutes brisk walking most days, as effective as some medications for mild-moderate depression.' },
         { icon: 'leaf-outline', title: 'Yoga & stretching', body: 'Gentle yoga or mobility 2–3× weekly reduces muscle tension held from stress.' },
         { icon: 'barbell-outline', title: 'Resistance training', body: '2 sessions weekly of bodyweight or band exercises improve mood and self-efficacy.' },
       ],
@@ -153,17 +153,17 @@ function exerciseSection(wc: string): HealthEducationSection {
     stress: {
       title: 'Exercises that calm the nervous system',
       cards: [
-        { icon: 'leaf-outline', title: 'Breathing drills', body: 'Box breathing or 4-7-8 breath — use the Breathing Exercises module daily.' },
-        { icon: 'walk-outline', title: 'Low-intensity cardio', body: 'Walking, swimming, or cycling at conversational pace — 30 minutes most days.' },
+        { icon: 'leaf-outline', title: 'Breathing drills', body: 'Box breathing or 4-7-8 breath, use the Breathing Exercises module daily.' },
+        { icon: 'walk-outline', title: 'Low-intensity cardio', body: 'Walking, swimming, or cycling at conversational pace, 30 minutes most days.' },
         { icon: 'body-outline', title: 'Progressive relaxation', body: 'Tense and release muscle groups head-to-toe before bed.' },
       ],
     },
     sleep: {
       title: 'Relaxation exercises',
       cards: [
-        { icon: 'leaf-outline', title: 'Body scan', body: 'Use Meditation Timer — 10-minute body scan in the wind-down window.' },
+        { icon: 'leaf-outline', title: 'Body scan', body: 'Use Meditation Timer, 10-minute body scan in the wind-down window.' },
         { icon: 'fitness-outline', title: 'Gentle stretching', body: 'Hip flexor and lower back stretches relieve physical tension that blocks sleep.' },
-        { icon: 'moon-outline', title: 'No vigorous evening exercise', body: 'Finish intense workouts 3+ hours before bed — raises core temperature and alertness.' },
+        { icon: 'moon-outline', title: 'No vigorous evening exercise', body: 'Finish intense workouts 3+ hours before bed, raises core temperature and alertness.' },
       ],
     },
     physical: {
@@ -200,7 +200,7 @@ export function buildEnhancedPlainRich(
     ?? FITNESS_MODULES.find((m) => m.id === resolvedId || m.id === rawTopicId || m.id === topicId);
   const content = resolveHealthTopicContent(resolvedId, title, subtitle);
   const wc = mod?.wellnessCategory ?? 'physical';
-  const accent = mod?.color ?? '#389EFA';
+  const accent = mod?.color ?? '#8B42A3';
   const icon = CATEGORY_ICONS[wc] ?? 'book-outline';
   const deep =
     getDeepHealthEducation(resolvedId, accent, icon)

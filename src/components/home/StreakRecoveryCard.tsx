@@ -21,7 +21,7 @@ export default function StreakRecoveryCard({ longest, freezes, onPress }: Props)
         <View style={styles.content}>
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
-            Streaks break — that's normal. Your longest streak was {longest} day{longest === 1 ? '' : 's'}. One check-in restarts it.
+            Streaks break, that's normal. Your longest streak was {longest} day{longest === 1 ? '' : 's'}. One check-in restarts it.
           </Text>
         </View>
         <View style={styles.action}>

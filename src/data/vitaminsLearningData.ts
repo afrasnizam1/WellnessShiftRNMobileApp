@@ -28,7 +28,7 @@ export const VITAMIN_SCENARIOS: VitaminScenario[] = [
     id: 'tired',
     title: 'Tired / Low Energy',
     icon: '😴',
-    overview: 'Fatigue can stem from iron, B12, vitamin D, or poor sleep — not always a single deficiency.',
+    overview: 'Fatigue can stem from iron, B12, vitamin D, or poor sleep, not always a single deficiency.',
     suggestions: ['Vitamin D if levels are low (common in UK winter)', 'Iron only if tested deficient', 'B12 for plant-based diets'],
     lifestyleTips: ['Prioritise sleep 7–9 hours', 'Eat protein at breakfast', 'Short daylight walks'],
     cautions: ['Do not take high-dose iron without a blood test', 'See GP if fatigue persists >4 weeks'],
@@ -48,7 +48,7 @@ export const VITAMIN_SCENARIOS: VitaminScenario[] = [
     icon: '🤒',
     overview: 'During illness, hydration and rest matter more than supplements. Vitamin C and zinc may modestly support recovery.',
     suggestions: ['Vitamin C 200–500mg with meals', 'Zinc lozenges short-term', 'Vitamin D if deficient'],
-    lifestyleTips: ['Fluids and light meals', 'Rest — do not push through workouts', 'Honey for sore throat (adults)'],
+    lifestyleTips: ['Fluids and light meals', 'Rest, do not push through workouts', 'Honey for sore throat (adults)'],
     cautions: ['Zinc >40mg/day can cause nausea', 'Seek medical care for high fever or breathing difficulty'],
   },
   {
@@ -67,7 +67,7 @@ export const VITAMIN_SCENARIOS: VitaminScenario[] = [
     overview: 'Protein and sleep drive recovery; vitamin D and magnesium support muscle function.',
     suggestions: ['Vitamin D if deficient', 'Magnesium after evening training', 'Omega-3 for inflammation support'],
     lifestyleTips: ['Protein within 2 hours post-workout', 'Active recovery walks', 'Hydration with electrolytes if sweating heavily'],
-    cautions: ['Creatine is separate from vitamins — discuss with GP if kidney issues'],
+    cautions: ['Creatine is separate from vitamins, discuss with GP if kidney issues'],
   },
   {
     id: 'bone_health',
@@ -76,7 +76,7 @@ export const VITAMIN_SCENARIOS: VitaminScenario[] = [
     overview: 'Calcium and vitamin D work together for bone density, especially after 50 and in menopause.',
     suggestions: ['Vitamin D 10µg (400 IU) daily in UK guidance', 'Calcium from food first; supplement if intake low', 'Vitamin K2 discussed with specialist care'],
     lifestyleTips: ['Weight-bearing exercise', 'Resistance training 2×/week', 'Limit smoking and excess alcohol'],
-    cautions: ['Do not exceed 100µg vitamin D without monitoring', 'Kidney stones history — discuss calcium with GP'],
+    cautions: ['Do not exceed 100µg vitamin D without monitoring', 'Kidney stones history, discuss calcium with GP'],
   },
   {
     id: 'hair_nails',
@@ -85,14 +85,14 @@ export const VITAMIN_SCENARIOS: VitaminScenario[] = [
     overview: 'Biotin is popular but deficiency is rare; iron, zinc, and thyroid issues often underlie brittle hair/nails.',
     suggestions: ['Biotin only if deficient', 'Iron/zinc if blood tests show need', 'Protein adequacy daily'],
     lifestyleTips: ['Gentle hair care', 'Manage stress', 'Balanced diet with variety'],
-    cautions: ['High biotin can skew thyroid blood tests — tell your GP before labs'],
+    cautions: ['High biotin can skew thyroid blood tests, tell your GP before labs'],
   },
 ];
 
 export const VITAMINS_A_TO_Z: VitaminDetail[] = [
   {
     id: 'vitamin_a', name: 'Vitamin A', icon: '🥕', color: '#E67E22',
-    bestTime: 'With a meal containing fat', bestTimeDetails: 'Fat-soluble — absorbs with dietary fats.',
+    bestTime: 'With a meal containing fat', bestTimeDetails: 'Fat-soluble, absorbs with dietary fats.',
     dailyDose: '700µg RAE (women), 900µg (men)', upperLimit: '3000µg',
     foodSources: ['Sweet potato', 'Carrots', 'Spinach', 'Liver'],
     benefits: ['Vision', 'Immune function', 'Skin health'],
@@ -101,11 +101,11 @@ export const VITAMINS_A_TO_Z: VitaminDetail[] = [
   },
   {
     id: 'vitamin_b12', name: 'Vitamin B12', icon: '💊', color: '#3498DB',
-    bestTime: 'Morning with food', bestTimeDetails: 'Can be energising — take earlier in the day.',
+    bestTime: 'Morning with food', bestTimeDetails: 'Can be energising, take earlier in the day.',
     dailyDose: '1.5µg (UK reference)', upperLimit: 'No established UL from food',
     foodSources: ['Meat', 'Fish', 'Eggs', 'Fortified plant milks'],
     benefits: ['Nerve function', 'Red blood cells', 'Energy metabolism'],
-    whenUseful: 'Vegans, older adults, or malabsorption — often needs supplement or injection.',
+    whenUseful: 'Vegans, older adults, or malabsorption, often needs supplement or injection.',
     notes: 'Blood test confirms deficiency before high-dose use.',
   },
   {
@@ -120,7 +120,7 @@ export const VITAMINS_A_TO_Z: VitaminDetail[] = [
   },
   {
     id: 'vitamin_d', name: 'Vitamin D', icon: '☀️', color: '#F1C40F',
-    bestTime: 'With largest meal', bestTimeDetails: 'Fat-soluble — take with food containing fat.',
+    bestTime: 'With largest meal', bestTimeDetails: 'Fat-soluble, take with food containing fat.',
     dailyDose: '10µg (400 IU) Oct–Mar in UK; year-round if little sun exposure',
     upperLimit: '100µg (4000 IU) without medical supervision',
     foodSources: ['Oily fish', 'Egg yolks', 'Fortified cereals', 'Sun exposure'],
@@ -140,7 +140,7 @@ export const VITAMINS_A_TO_Z: VitaminDetail[] = [
   },
   {
     id: 'vitamin_k', name: 'Vitamin K', icon: '🥬', color: '#2ECC71',
-    bestTime: 'Consistent daily with food', bestTimeDetails: 'Important for those on warfarin — keep intake stable.',
+    bestTime: 'Consistent daily with food', bestTimeDetails: 'Important for those on warfarin, keep intake stable.',
     dailyDose: 'From leafy greens daily', upperLimit: 'Supplements interact with anticoagulants',
     foodSources: ['Kale', 'Spinach', 'Broccoli', 'Fermented foods'],
     benefits: ['Blood clotting', 'Bone metabolism'],

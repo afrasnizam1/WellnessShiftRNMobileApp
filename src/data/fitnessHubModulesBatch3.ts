@@ -58,6 +58,33 @@ export const BATCH3_FITNESS_MODULES: FitnessModule[] = [
   edu('alcohol-awareness', 'Alcohol Awareness', 'Safer drinking limits', '🍷', ['Lifestyle'], 'physical', false, 'Lifestyle'),
   edu('dental-health', 'Dental Health', 'Oral hygiene and gum care', '🦷', ['Preventive Care'], 'physical', false, 'Preventive Care'),
 
+  // Aches, pains & tension — everyday symptoms people search for
+  edu('stress-muscle-tension', 'Stress & Tight Neck, Shoulders', 'Why stress knots your upper back, and how to release it', '😣', ['Aches & Pains', 'Stress', 'Musculoskeletal'], 'stress', false, 'Aches, pains & tension'),
+  edu('tension-headache', 'Tension Headaches', 'Band-like head pressure: triggers and relief', '🤕', ['Aches & Pains', 'Stress'], 'physical', false, 'Aches, pains & tension'),
+  edu('shoulder-pain', 'Shoulder Pain', 'Rotator cuff, stiffness and what helps', '💪', ['Aches & Pains', 'Musculoskeletal'], 'physical', false, 'Aches, pains & tension'),
+  edu('upper-back-pain', 'Upper Back Pain', 'Between the shoulder blades: ease and strengthen', '🧍', ['Aches & Pains', 'Musculoskeletal'], 'physical', false, 'Aches, pains & tension'),
+  edu('hip-pain', 'Hip Pain', 'Groin, outer hip or buttock: causes and exercises', '🦴', ['Aches & Pains', 'Musculoskeletal'], 'physical', false, 'Aches, pains & tension'),
+  edu('knee-pain', 'Knee Pain', 'Strengthen, settle flares and when to get checked', '🦵', ['Aches & Pains', 'Musculoskeletal'], 'physical', false, 'Aches, pains & tension'),
+  edu('leg-cramps', 'Leg Cramps', 'Stop a cramp fast and prevent night cramps', '⚡', ['Aches & Pains'], 'physical', false, 'Aches, pains & tension'),
+  edu('shin-splints', 'Shin Splints', 'Shin pain from running: settle and rebuild', '🏃', ['Aches & Pains', 'Sports'], 'fitness', false, 'Aches, pains & tension'),
+  edu('ankle-sprain', 'Sprained Ankle', 'First 48 hours, rehab and balance', '🦶', ['Aches & Pains', 'Sports'], 'physical', false, 'Aches, pains & tension'),
+  edu('wrist-pain', 'Wrist Pain & Carpal Tunnel', 'Typing strain, tingling fingers and relief', '✋', ['Aches & Pains', 'Occupational Health'], 'physical', false, 'Aches, pains & tension'),
+  edu('jaw-pain', 'Jaw Pain & Teeth Grinding', 'Clenching, clicking and stress', '😬', ['Aches & Pains', 'Stress'], 'stress', false, 'Aches, pains & tension'),
+  edu('muscle-soreness', 'Sore Muscles & Knots', 'Post-workout soreness, foam rolling and recovery', '🧘', ['Aches & Pains', 'Recovery'], 'fitness', false, 'Aches, pains & tension'),
+  edu('brain-fog', 'Brain Fog & Focus', 'Feeling slow or forgetful: what helps', '🧠', ['Mental Health', 'Cognitive'], 'mental', false, 'Brain & Focus'),
+  {
+    id: 'self-massage-release',
+    title: 'Self-Massage Release',
+    subtitle: '10 min neck, shoulder & upper back release',
+    category: 'mindBody',
+    icon: '💆',
+    color: Colors.stress,
+    isPremium: false,
+    wellnessCategory: 'stress',
+    exploreTags: ['Aches & Pains', 'Stress', 'Recovery'],
+    domain: 'Aches, pains & tension',
+  },
+
   // Recovery & environment
   edu('post-surgery-recovery', 'Post-Surgery Recovery', 'Mobility and wound care', '🏥', ['Recovery'], 'physical', false, 'Recovery'),
   edu('heat-exhaustion', 'Heat Exhaustion', 'Hot weather safety', '☀️', ['Environmental Health'], 'physical', false, 'Environmental Health'),

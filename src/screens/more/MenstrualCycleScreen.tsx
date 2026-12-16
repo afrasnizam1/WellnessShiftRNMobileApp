@@ -94,7 +94,7 @@ export default function MenstrualCycleScreen() {
   return (
     <AppScreen style={styles.safe}>
       <ScreenHeader title="Cycle & period" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {snap?.dayOfCycle && phase ? (
           <AppCard style={[styles.phaseCard, { borderLeftColor: phase.color }]}>
             <Text style={styles.phaseDay}>
@@ -132,7 +132,7 @@ export default function MenstrualCycleScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.section}>Today — flow</Text>
+        <Text style={styles.section}>Today, flow</Text>
         <View style={styles.wrapChips}>
           {FLOW.map((f) => (
             <FilterChip
@@ -144,7 +144,7 @@ export default function MenstrualCycleScreen() {
           ))}
         </View>
 
-        <Text style={styles.section}>Today — how you feel</Text>
+        <Text style={styles.section}>Today, how you feel</Text>
         <View style={styles.wrapChips}>
           {CYCLE_SYMPTOMS.map((s) => (
             <FilterChip
@@ -205,7 +205,7 @@ export default function MenstrualCycleScreen() {
         ) : null}
 
         <Text style={styles.disclaimer}>
-          For information only — not medical advice, contraception, or a fertility diagnostic. See a GP for
+          For information only, not medical advice, contraception, or a fertility diagnostic. See a GP for
           irregular cycles, very heavy bleeding, or severe pain.
         </Text>
       </ScrollView>

@@ -28,10 +28,10 @@ const METRICS: {
   color: string;
   format: (v: number) => string;
 }[] = [
-  { key: 'steps', label: 'Steps', icon: 'footsteps-outline', color: '#389EFA', format: (v) => v.toLocaleString() },
-  { key: 'calories', label: 'Energy expended', icon: 'flame-outline', color: '#FF8561', format: (v) => `${v} kcal` },
-  { key: 'distanceKm', label: 'Distance', icon: 'walk-outline', color: '#2EDBBD', format: (v) => `${v.toFixed(1)} km` },
-  { key: 'exerciseMinutes', label: 'Move minutes', icon: 'timer-outline', color: '#946BFA', format: (v) => `${v} min` },
+  { key: 'steps', label: 'Steps', icon: 'footsteps-outline', color: '#8B42A3', format: (v) => v.toLocaleString() },
+  { key: 'calories', label: 'Energy expended', icon: 'flame-outline', color: '#E8833A', format: (v) => `${v} kcal` },
+  { key: 'distanceKm', label: 'Distance', icon: 'walk-outline', color: '#8B42A3', format: (v) => `${v.toFixed(1)} km` },
+  { key: 'exerciseMinutes', label: 'Move minutes', icon: 'timer-outline', color: '#8B42A3', format: (v) => `${v} min` },
 ];
 
 export default function ActivityDashboardScreen() {
@@ -119,7 +119,7 @@ export default function ActivityDashboardScreen() {
               title="Wellness Coach"
               subtitle="Ask about your activity and wellness goals"
               icon={<Ionicons name="sparkles" size={22} color={Colors.brand} />}
-              iconBg="rgba(242, 77, 128, 0.12)"
+              iconBg="rgba(245, 99, 137, 0.12)"
               showDivider={false}
             />
           </AppCard>
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   card: { gap: Spacing.sm },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardSub: { fontSize: Typography.size.sm, color: Colors.textSecondary },
   goalDots: { flexDirection: 'row', gap: 6, marginTop: Spacing.sm },
   goalDot: {

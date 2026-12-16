@@ -68,7 +68,7 @@ export const PROGRAM_CATALOG: ProgramCatalogItem[] = [
   {
     id: 'desk_breaker',
     title: 'Desk Breaker Mobility',
-    description: 'Short mobility breaks for office workers — 14 days.',
+    description: 'Short mobility breaks for office workers, 14 days.',
     category: 'Fitness',
     icon: '🪑',
     color: '#F39C12',
@@ -95,7 +95,7 @@ export const PROGRAM_CATALOG: ProgramCatalogItem[] = [
   {
     id: 'strength_builder',
     title: 'Home Strength Builder',
-    description: 'Bodyweight strength progression — 6 weeks, 3 sessions per week.',
+    description: 'Bodyweight strength progression, 6 weeks, 3 sessions per week.',
     category: 'Fitness',
     icon: '💪',
     color: Colors.fitness,

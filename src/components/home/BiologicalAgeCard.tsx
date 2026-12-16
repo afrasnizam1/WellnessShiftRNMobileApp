@@ -1,5 +1,5 @@
 import React, { useMemo, memo } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Radius, Shadow } from '../../theme';
@@ -18,13 +18,18 @@ type Props = {
   showAccuracyPrompt?: boolean;
 };
 
-const BIO_AGE_BG = require('../../assets/anatomy/multiple-myeloma.png');
-
+/** Soft brand wash with two quiet glows (replaces the old photo backdrop). */
 function CardBackdrop() {
   return (
     <View style={styles.bgClip} pointerEvents="none">
-      <Image source={BIO_AGE_BG} style={styles.bg} resizeMode="cover" />
-      <View style={styles.scrim} />
+      <LinearGradient
+        colors={['#F7F0FC', '#FDF6F1']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={[styles.orb, styles.orbA]} />
+      <View style={[styles.orb, styles.orbB]} />
     </View>
   );
 }
@@ -71,6 +76,13 @@ export default memo(function BiologicalAgeCard({
           {onAddDateOfBirth ? (
             <AnimatedPressable style={styles.cta} onPress={onAddDateOfBirth}>
               <Text style={styles.ctaText}>Open Profile</Text>
+              <Ionicons name="arrow-forward" size={14} color={Colors.primary} />
+            </AnimatedPressable>
+          ) : null}
+          {onOpenVirtualTwin ? (
+            <AnimatedPressable style={styles.cta} onPress={onOpenVirtualTwin}>
+              <Ionicons name="sparkles-outline" size={15} color={Colors.primary} />
+              <Text style={styles.ctaText}>Explore virtual twin</Text>
               <Ionicons name="arrow-forward" size={14} color={Colors.primary} />
             </AnimatedPressable>
           ) : null}
@@ -125,7 +137,9 @@ export default memo(function BiologicalAgeCard({
         <View style={styles.gaugeBlock}>
           <View style={styles.gaugeTrack}>
             <LinearGradient
-              colors={['#2EDBBD', '#F5C542', '#FF7A90']}
+              colors={['#A66BBF', '#F5C542', '#FF7A90']}
+              // Explicit stops keep this a real gradient (it's a younger → older scale).
+              locations={[0, 0.5, 1]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.gaugeFill}
@@ -172,10 +186,9 @@ export default memo(function BiologicalAgeCard({
 const styles = StyleSheet.create({
   card: {
     borderRadius: 22,
-    padding: 6,
     backgroundColor: Colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
+    borderColor: 'rgba(140, 89, 191, 0.18)',
     overflow: 'hidden',
     ...Shadow.sm,
   },
@@ -183,22 +196,12 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
   },
-  bg: {
-    position: 'absolute',
-    width: '132%',
-    height: '240%',
-    left: '-16%',
-    top: '-55%',
-  },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-  },
+  orb: { position: 'absolute', borderRadius: 999 },
+  orbA: { width: 180, height: 180, right: -60, top: -70, backgroundColor: 'rgba(166, 107, 191, 0.14)' },
+  orbB: { width: 120, height: 120, left: -40, bottom: -50, backgroundColor: 'rgba(255, 122, 144, 0.10)' },
   sheet: {
-    backgroundColor: 'rgba(255,255,255,0.94)',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     gap: 8,
   },
   header: {
@@ -316,8 +319,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderLight,
   },
   statLabel: {
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: Typography.size.xs,
+    fontWeight: '700',
     color: Colors.textSecondary,
     letterSpacing: 0.3,
     textTransform: 'uppercase',

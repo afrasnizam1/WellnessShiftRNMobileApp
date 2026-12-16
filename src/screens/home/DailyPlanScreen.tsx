@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   progressSection: {
     backgroundColor: Colors.white, padding: Spacing.base,
     borderBottomWidth: 1, borderBottomColor: Colors.border, gap: Spacing.sm,

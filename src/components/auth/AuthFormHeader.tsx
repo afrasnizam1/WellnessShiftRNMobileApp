@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, StatusBar, Keyboard, Platform } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Typography, Spacing, Radius, Colors, Shadow } from '../../theme';
-import { AUTH_GRADIENT } from '../../theme/authTheme';
+import { Colors } from '../../theme';
 import { AnimatedPressable } from '../ui';
 import WellnessShiftLogoBadge from './WellnessShiftLogoBadge';
 
@@ -13,18 +11,16 @@ type Props = {
   subtitle: string;
   onBack: () => void;
   children: React.ReactNode;
-  /** Full-bleed background gradient — defaults to auth purple atmosphere */
+  /** Pinned to the bottom of the screen, always visible (e.g. "New here? Create account"). */
+  footer?: React.ReactNode;
+  /** Centre the title + form vertically (for short forms that don't fill the screen). */
+  centered?: boolean;
+  /** @deprecated kept for older callers; the auth screens are now plain white. */
   gradient?: readonly [string, string, ...string[]];
 };
 
-/** Modern gradient auth shell with frosted glass form area */
-export default function AuthFormHeader({
-  title,
-  subtitle,
-  onBack,
-  children,
-  gradient = AUTH_GRADIENT,
-}: Props) {
+/** Clean white auth shell: back button, large centred logo, centred title, form, pinned footer. */
+export default function AuthFormHeader({ title, subtitle, onBack, children, footer, centered }: Props) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -39,19 +35,8 @@ export default function AuthFormHeader({
   }, []);
 
   return (
-    <View style={[styles.root, { backgroundColor: gradient[0] }]}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      <LinearGradient
-        colors={[...gradient]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      <View style={[styles.orb, styles.orb1]} />
-      <View style={[styles.orb, styles.orb2]} />
-      <View style={[styles.orb, styles.orb3]} />
-
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
           <AnimatedPressable
@@ -61,97 +46,61 @@ export default function AuthFormHeader({
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
-            <Ionicons name="chevron-back" size={22} color="#fff" />
+            <Ionicons name="chevron-back" size={22} color={Colors.text} />
           </AnimatedPressable>
+          {/* Logo sits top-centre, large; it shrinks (not disappears) when the keyboard is up. */}
+          <View style={styles.logoWrap} pointerEvents="none">
+            <WellnessShiftLogoBadge diameter={keyboardOpen ? 56 : 124} fill={1} />
+          </View>
+          <View style={styles.backSpacer} />
         </View>
 
-        {keyboardOpen ? (
-          <Text style={styles.compactTitle} numberOfLines={1}>{title}</Text>
-        ) : (
-          <View style={styles.heroContent}>
-            <WellnessShiftLogoBadge diameter={72} />
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.subtitle}>{subtitle}</Text>
+        <View style={[styles.body, centered && !keyboardOpen && styles.bodyCentered]}>
+          <View style={[styles.header, keyboardOpen && styles.headerCompact]}>
+            <Text style={[styles.title, keyboardOpen && styles.titleCompact]}>{title}</Text>
+            {!keyboardOpen ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
           </View>
-        )}
-
-        <View style={styles.glassSheet}>{children}</View>
+          {children}
+        </View>
+        {footer && !keyboardOpen ? <View style={styles.footer}>{footer}</View> : null}
       </SafeAreaView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  orb: {
-    position: 'absolute',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-  },
-  orb1: { width: 280, height: 280, top: -90, right: -90 },
-  orb2: { width: 200, height: 200, bottom: 120, left: -80, backgroundColor: 'rgba(255,255,255,0.07)' },
-  orb3: {
-    width: 140,
-    height: 140,
-    top: '28%',
-    left: '55%',
-    backgroundColor: 'rgba(242, 77, 128, 0.18)',
-  },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
   safe: { flex: 1 },
   topBar: {
-    zIndex: 10,
-    paddingTop: Spacing.xs,
-    paddingHorizontal: Spacing.xl,
+    flexDirection: 'row',
     alignItems: 'flex-start',
+    paddingHorizontal: 20,
+    paddingTop: 4,
   },
+  logoWrap: { flex: 1, alignItems: 'center' },
+  backSpacer: { width: 40 },
   backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F4F5F8',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
   },
-  heroContent: {
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.lg,
-    paddingHorizontal: Spacing.xl,
-  },
-  title: {
-    fontSize: Typography.size['2xl'],
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.6,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: Typography.size.sm,
-    color: 'rgba(255,255,255,0.88)',
-    textAlign: 'center',
-    fontWeight: '500',
-    maxWidth: 280,
-    lineHeight: 18,
-  },
-  compactTitle: {
-    fontSize: Typography.size.lg,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    paddingBottom: Spacing.sm,
-  },
-  glassSheet: {
-    flex: 1,
-    marginHorizontal: Spacing.md,
-    marginBottom: Spacing.md,
-    backgroundColor: Colors.glass,
-    borderRadius: Radius['2xl'],
-    borderWidth: 1,
-    borderColor: Colors.glassBorder,
-    overflow: 'hidden',
-    ...Shadow.lg,
+  header: { paddingHorizontal: 24, paddingTop: 4, paddingBottom: 16, gap: 6, alignItems: 'center' },
+  headerCompact: { paddingTop: 8, paddingBottom: 6 },
+  title: { fontSize: 28, fontWeight: '800', color: Colors.text, letterSpacing: -0.6, textAlign: 'center' },
+  titleCompact: { fontSize: 22 },
+  subtitle: { fontSize: 15, color: Colors.textSecondary, lineHeight: 21, textAlign: 'center' },
+  body: { flex: 1 },
+  // Slightly above true centre reads better than dead centre.
+  bodyCentered: { justifyContent: 'center', paddingBottom: 24 },
+  footer: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E3E5EA',
+    gap: 10,
   },
 });

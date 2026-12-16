@@ -26,7 +26,7 @@ export default function WeeklyStepChallenge({ weeklySteps, goal = 50000 }: Props
       </View>
       <View style={styles.track}>
         <LinearGradient
-          colors={['#007AFF', '#389EFA', '#2EDBBD']}
+          colors={['#8B42A3', '#8B42A3', '#A66BBF']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.fill, { width: `${pct}%` }]}
@@ -34,7 +34,7 @@ export default function WeeklyStepChallenge({ weeklySteps, goal = 50000 }: Props
       </View>
       <View style={styles.footer}>
         <Text style={styles.hint}>
-          {progress >= 1 ? '🎉 Goal hit! Great work.' : `${pct}% complete — keep going!`}
+          {progress >= 1 ? '🎉 Goal hit! Great work.' : `${pct}% complete, keep going!`}
         </Text>
         <Text style={styles.pct}>{pct}%</Text>
       </View>

@@ -6,7 +6,7 @@ function buildConditionContent(condition: HealthCondition): ConditionContent {
     overview: `${condition.description} It affects approximately ${condition.prevalence} of the population. ${condition.lifestyleImpact}`,
     symptoms: condition.keySymptoms.map((name, i) => ({
       name,
-      description: `A common symptom of ${condition.name.toLowerCase()} — discuss severity and duration with your healthcare provider.`,
+      description: `A common symptom of ${condition.name.toLowerCase()}, discuss severity and duration with your healthcare provider.`,
       severity: (i === 0 ? 'moderate' : 'mild') as 'mild' | 'moderate' | 'severe',
     })),
     causes: condition.riskFactors.map((factor) => ({
@@ -15,12 +15,12 @@ function buildConditionContent(condition: HealthCondition): ConditionContent {
     })),
     diagnosis: [
       { test: 'Clinical assessment', description: `Your GP or specialist will evaluate symptoms, history, and examination findings relevant to ${condition.name}.` },
-      { test: 'Investigations', description: 'Blood tests, imaging, or referrals may be needed depending on presentation — follow your clinician\'s guidance.' },
+      { test: 'Investigations', description: 'Blood tests, imaging, or referrals may be needed depending on presentation, follow your clinician\'s guidance.' },
     ],
     treatment: condition.managementStrategies.map((strategy) => ({
       category: 'lifestyle' as const,
       name: strategy,
-      description: `An evidence-supported approach for managing ${condition.name.toLowerCase()} — often combined with medical treatment.`,
+      description: `An evidence-supported approach for managing ${condition.name.toLowerCase()}, often combined with medical treatment.`,
       effectiveness: 'Moderate to High',
     })),
     lifestyle: [
@@ -41,7 +41,7 @@ function buildConditionContent(condition: HealthCondition): ConditionContent {
       prevention: 'Regular monitoring, adherence to treatment, and lifestyle support reduce complication risk.',
     })),
     resources: [
-      { type: 'article' as const, title: `${condition.name} — NHS guidance`, description: 'Trusted UK health information and when to seek help.' },
+      { type: 'article' as const, title: `${condition.name}. NHS guidance`, description: 'Trusted UK health information and when to seek help.' },
       { type: 'exercise' as const, title: 'Fitness Hub modules', description: 'Explore related education and movement modules in the app.' },
       { type: 'support' as const, title: 'Wellness Coach', description: 'Ask personalised questions about your wellness plan.' },
     ],

@@ -216,12 +216,12 @@ export default function EnhancedWellnessResultsScreen() {
           <Text style={styles.heroEyebrow}>Assessment complete</Text>
           <Text style={styles.heroTitle}>Your Wellness Score</Text>
           <Text style={styles.explainerText}>
-            Everything in Wellness Shift feeds this score — workouts, nutrition, sleep,
+            Everything in Wellness Shift feeds this score, workouts, nutrition, sleep,
             mood check-ins, and your clinician's input all update it over time.
           </Text>
           {showClinicianNudge ? (
             <Text style={styles.clinicianHint}>
-              Based on what you told us, we'd suggest connecting with a clinician — you can do that any time from the Care tab.
+              Based on what you told us, we'd suggest connecting with a clinician, you can do that any time from the Care tab.
             </Text>
           ) : null}
         </View>

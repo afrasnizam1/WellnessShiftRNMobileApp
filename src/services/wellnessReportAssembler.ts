@@ -9,7 +9,7 @@ import { healthKitService } from './healthkit';
 import type { ActivitySnapshot, WellnessReportSnapshot, WellnessScore } from '../types';
 
 const DISCLAIMER =
-  'For personal records only — not a medical document. Consult a healthcare professional for medical advice.';
+  'For personal records only, not a medical document. Consult a healthcare professional for medical advice.';
 
 export async function buildWellnessReportSnapshot(
   uid: string,

@@ -26,10 +26,10 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   vitamins: topic(
     s('Food first', 'A balanced diet should provide most vitamins. Supplements fill gaps when diet, lifestyle, or health conditions make it hard to get enough.'),
     s('Common supplements', 'Vitamin D (especially in winter in the UK), B12 (plant-based diets), iron (if deficient), and omega-3 are among the most discussed with GPs.'),
-    s('Before you buy', 'Check with a pharmacist or GP — some supplements interact with medications.'),
+    s('Before you buy', 'Check with a pharmacist or GP, some supplements interact with medications.'),
   ),
   'nutrition-basics': topic(
-    s('Plate balance', 'Half your plate vegetables, a quarter lean protein, a quarter whole grains — a simple framework for most meals.'),
+    s('Plate balance', 'Half your plate vegetables, a quarter lean protein, a quarter whole grains, a simple framework for most meals.'),
     s('Energy & recovery', 'Regular meals with protein and fibre help stabilise blood sugar, supporting steady energy and faster recovery after activity.'),
     s('Consistency beats perfection', 'Small sustainable changes outperform strict diets you cannot maintain.'),
   ),
@@ -59,7 +59,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Track & act', 'Connect Apple Health or Health Connect to see heart rate in the app.'),
   ),
   'exercise-fundamentals': topic(
-    s('Start safely', 'Begin with a 5–10 minute warm-up — light movement that raises heart rate and loosens joints.'),
+    s('Start safely', 'Begin with a 5–10 minute warm-up, light movement that raises heart rate and loosens joints.'),
     s('Building a routine', 'Aim for 150 minutes moderate activity weekly (UK guidelines). Mix cardio, strength, and flexibility.'),
     s('Recovery days', 'Muscles adapt during rest. Schedule at least 1–2 lighter days per week.'),
   ),
@@ -90,19 +90,19 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Professional support', 'CBT and talking therapies are highly effective. Contact your GP if anxiety limits daily life.'),
   ),
   depression: topic(
-    s('Recognising depression', 'Persistent low mood, loss of interest, fatigue, and sleep changes lasting 2+ weeks may indicate depression — not weakness.'),
+    s('Recognising depression', 'Persistent low mood, loss of interest, fatigue, and sleep changes lasting 2+ weeks may indicate depression, not weakness.'),
     s('What helps', 'Activity scheduling, social contact, sleep regularity, and daylight exposure support recovery alongside treatment.'),
     s('Get help', 'Speak to your GP or NHS 111. Crisis lines are available 24/7 if you have thoughts of self-harm.'),
   ),
   'stress-disorders': topic(
-    s('Stress and the body', 'Chronic stress keeps the nervous system in fight-or-flight mode. Over weeks and months this can trigger headaches, jaw tension, gut upset, muscle pain, and burnout — even when you feel you are “coping fine” on the surface.'),
+    s('Stress and the body', 'Chronic stress keeps the nervous system in fight-or-flight mode. Over weeks and months this can trigger headaches, jaw tension, gut upset, muscle pain, and burnout, even when you feel you are “coping fine” on the surface.'),
     s('Mind–body symptoms', '• Tension headaches and neck pain\n• IBS-like gut symptoms\n• Chest tightness and rapid heartbeat\n• Fatigue that rest does not fix\n• Brain fog and irritability'),
     s('Breaking the cycle', 'Map your triggers, protect sleep, set boundaries, and use brief daily recovery practices (breathing, walks, body scans). Small consistent resets beat occasional long breaks.'),
     s('When to seek help', 'See your GP if symptoms persist beyond 4 weeks, worsen despite lifestyle changes, or significantly affect work and relationships. Talking therapies and medical review are effective.'),
     s('Related tools', 'Use Breathing Exercises, Stress Assessment, and Chronic Stress Response modules in Fitness Hub.'),
   ),
   insomnia: topic(
-    s('When sleep fails', 'Insomnia includes difficulty falling asleep, staying asleep, or waking too early — often linked to stress, pain, or irregular schedules.'),
+    s('When sleep fails', 'Insomnia includes difficulty falling asleep, staying asleep, or waking too early, often linked to stress, pain, or irregular schedules.'),
     s('CBT-I principles', 'Fixed wake time, stimulus control (bed for sleep only), and wind-down routines are first-line treatments.'),
     s('Medical review', 'See a GP if insomnia persists beyond 3 months or if you snore heavily or gasp at night.'),
   ),
@@ -131,12 +131,12 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   'heart-attack-prevention': topic(
     s('Know your risks', 'Smoking, high BP, diabetes, obesity, family history, and inactivity are major modifiable factors.'),
     s('Lifestyle prevention', 'Mediterranean-style diet, 150 min weekly activity, stress management, and not smoking.'),
-    s('Act on symptoms', 'Chest pressure, arm/jaw pain, breathlessness, or cold sweat — call 999 immediately.'),
+    s('Act on symptoms', 'Chest pressure, arm/jaw pain, breathlessness, or cold sweat, call 999 immediately.'),
   ),
   'chest-pain': topic(
-    s('Types of chest pain', 'Musculoskeletal, reflux, anxiety, and cardiac causes can feel similar — context matters.'),
+    s('Types of chest pain', 'Musculoskeletal, reflux, anxiety, and cardiac causes can feel similar, context matters.'),
     s('Emergency signs', 'Crushing pain, radiation to arm/jaw, sweating, nausea, or breathlessness = call 999.'),
-    s('Non-urgent care', 'Intermittent pain with movement or palpable tenderness may be musculoskeletal — still see a GP if unsure.'),
+    s('Non-urgent care', 'Intermittent pain with movement or palpable tenderness may be musculoskeletal, still see a GP if unsure.'),
   ),
   'heart-disease': topic(
     s('Overview', 'Coronary artery disease narrows blood supply to the heart. Early lifestyle change slows progression.'),
@@ -150,17 +150,17 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   ),
   hypertension: topic(
     s('Silent risk', 'High blood pressure often has no symptoms but damages arteries, kidneys, and the heart over time.'),
-    s('Targets', 'Most adults aim for below 140/90 — lower if you have diabetes or kidney disease.'),
+    s('Targets', 'Most adults aim for below 140/90, lower if you have diabetes or kidney disease.'),
     s('Lifestyle levers', 'Reduce salt, increase potassium-rich foods, exercise, limit alcohol, manage weight and stress.'),
   ),
   cholesterol: topic(
     s('LDL vs HDL', 'High LDL ("bad") cholesterol builds plaque in arteries. HDL ("good") helps remove it.'),
     s('Diet', 'Reduce saturated fat, increase soluble fibre (oats, beans), and include healthy fats from fish and nuts.'),
-    s('Medication', 'Statins are effective when lifestyle alone is insufficient — discuss with your GP.'),
+    s('Medication', 'Statins are effective when lifestyle alone is insufficient, discuss with your GP.'),
   ),
   'stroke-tia': topic(
     s('FAST signs', 'Face drooping, Arm weakness, Speech difficulty, Time to call 999.'),
-    s('TIA warning', 'Transient ischaemic attacks are mini-strokes — urgent assessment prevents a major stroke.'),
+    s('TIA warning', 'Transient ischaemic attacks are mini-strokes, urgent assessment prevents a major stroke.'),
     s('Prevention', 'Control BP, AF, diabetes, cholesterol; do not smoke; stay active.'),
   ),
   'cardiovascular-assessment': topic(
@@ -171,24 +171,24 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
 
   // Metabolic
   hypoglycaemia: topic(
-    s('Low blood sugar', 'Common in diabetes treatment — symptoms include shakiness, sweating, confusion, and irritability.'),
+    s('Low blood sugar', 'Common in diabetes treatment, symptoms include shakiness, sweating, confusion, and irritability.'),
     s('Rule of 15', 'Take 15g fast-acting carbs, wait 15 minutes, recheck. Follow with a snack if due a meal.'),
     s('Prevention', 'Regular meals, match insulin to carbs, and carry glucose tablets when at risk.'),
   ),
   'metabolic-syndrome': topic(
     s('The cluster', 'Waist obesity plus 2 of: high BP, high triglycerides, low HDL, or raised fasting glucose.'),
-    s('Why it matters', 'Strongly linked to type 2 diabetes and heart disease — but largely reversible with lifestyle.'),
+    s('Why it matters', 'Strongly linked to type 2 diabetes and heart disease, but largely reversible with lifestyle.'),
     s('Action plan', 'Weight loss of 5–10%, daily walking, and Mediterranean dietary pattern.'),
   ),
   obesity: topic(
-    s('Complex condition', 'Obesity involves genetics, environment, hormones, and behaviour — not willpower alone.'),
+    s('Complex condition', 'Obesity involves genetics, environment, hormones, and behaviour, not willpower alone.'),
     s('Evidence-based approaches', 'Structured eating plans, activity, sleep, stress care, and sometimes medication or surgery.'),
     s('Sustainable pace', '0.5–1 kg per week is a healthy target. Small wins compound.'),
   ),
   'hypertension-management': topic(
     s('Daily habits', 'Home BP monitoring, medication adherence, and salt reduction are foundational.'),
     s('DASH diet', 'Emphasise fruits, vegetables, whole grains, and low-fat dairy while limiting sodium.'),
-    s('Follow-up', 'Review readings with your GP — aim for consistent logs over 7–14 days.'),
+    s('Follow-up', 'Review readings with your GP, aim for consistent logs over 7–14 days.'),
   ),
 
   // Digestive
@@ -213,26 +213,26 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Red flags', 'Blood, high fever, severe pain, or symptoms beyond 48 hours in adults.'),
   ),
   ibs: topic(
-    s('Functional disorder', 'Abdominal pain with altered bowel habit — diagnosis of exclusion by a clinician.'),
+    s('Functional disorder', 'Abdominal pain with altered bowel habit, diagnosis of exclusion by a clinician.'),
     s('Management', 'Low FODMAP trial, stress reduction, regular meals, and peppermint oil for some.'),
     s('Support', 'Gut-directed hypnotherapy and CBT show strong evidence for symptom relief.'),
   ),
   malnutrition: topic(
-    s('Under-nutrition', 'Inadequate calories, protein, or micronutrients — common in illness and older age.'),
+    s('Under-nutrition', 'Inadequate calories, protein, or micronutrients, common in illness and older age.'),
     s('Signs', 'Unintended weight loss, fatigue, poor wound healing, frequent infections.'),
     s('Action', 'Fortified foods, snacks between meals, and dietitian referral for personalised plans.'),
   ),
 
   // Mental health
   'autonomic-nervous-system': topic(
-    s('Two branches', 'Sympathetic (alert) and parasympathetic (calm) — chronic imbalance affects heart, gut, and sleep.'),
+    s('Two branches', 'Sympathetic (alert) and parasympathetic (calm): chronic imbalance affects heart, gut, and sleep.'),
     s('Regulation', 'Slow exhales, cold water on face, humming, and gentle movement activate the vagus nerve.'),
     s('Practice', 'Use Breathing Exercises daily to train parasympathetic tone.'),
   ),
   adhd: topic(
-    s('Executive function', 'ADHD affects attention, impulse control, and organisation — not laziness.'),
+    s('Executive function', 'ADHD affects attention, impulse control, and organisation, not laziness.'),
     s('Strategies', 'Externalise memory (lists, timers), break tasks small, exercise, and sleep consistently.'),
-    s('Treatment', 'Medication and coaching/therapy are effective — assessment via GP or psychiatrist.'),
+    s('Treatment', 'Medication and coaching/therapy are effective, assessment via GP or psychiatrist.'),
   ),
   addiction: topic(
     s('Brain disease model', 'Addiction hijacks reward pathways. Recovery is possible with support and treatment.'),
@@ -245,12 +245,12 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Extra support', 'Bereavement counselling or Cruse helpline if grief feels stuck or overwhelming.'),
   ),
   'social-anxiety': topic(
-    s('Fear of judgement', 'Intense worry before or during social situations — often with physical anxiety symptoms.'),
+    s('Fear of judgement', 'Intense worry before or during social situations, often with physical anxiety symptoms.'),
     s('Gradual exposure', 'Small, repeated social steps build confidence more than avoidance.'),
     s('Therapy', 'CBT is first-line. Medication may help severe cases under GP guidance.'),
   ),
   'panic-disorder': topic(
-    s('Panic attacks', 'Sudden intense fear with palpitations, breathlessness, chest tightness — peaks in minutes.'),
+    s('Panic attacks', 'Sudden intense fear with palpitations, breathlessness, chest tightness, peaks in minutes.'),
     s('During an attack', 'Remind yourself it will pass. Slow breathing. Ground with 5-4-3-2-1 senses.'),
     s('Long-term', 'CBT reduces attack frequency. Rule out cardiac causes with your GP first.'),
   ),
@@ -262,10 +262,10 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   ptsd: topic(
     s('After trauma', 'Flashbacks, hypervigilance, avoidance, and mood changes persisting beyond a month.'),
     s('Trauma-informed care', 'EMDR and trauma-focused CBT are evidence-based. Safety and stabilisation come first.'),
-    s('Crisis', 'Grounding techniques and professional support — you do not have to manage alone.'),
+    s('Crisis', 'Grounding techniques and professional support, you do not have to manage alone.'),
   ),
   bipolar: topic(
-    s('Mood episodes', 'Depression and mania/hypomania cycles — energy, sleep, and judgement can shift dramatically.'),
+    s('Mood episodes', 'Depression and mania/hypomania cycles, energy, sleep, and judgement can shift dramatically.'),
     s('Stability', 'Medication, sleep regularity, mood tracking, and early warning sign plans.'),
     s('Urgent care', 'Mania with risky behaviour or psychosis needs immediate medical attention.'),
   ),
@@ -277,14 +277,14 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Guided exercise', 'Try Arthritis-Friendly Exercises in Fitness Hub.'),
   ),
   fibromyalgia: topic(
-    s('Widespread pain', 'Chronic pain, fatigue, and cognitive fog — diagnosis by a rheumatologist or GP.'),
+    s('Widespread pain', 'Chronic pain, fatigue, and cognitive fog, diagnosis by a rheumatologist or GP.'),
     s('Pacing', 'Activity management prevents boom-bust cycles. Gradual graded exercise helps.'),
     s('Multimodal care', 'Sleep, stress reduction, gentle movement, and sometimes medication.'),
   ),
   sciatica: topic(
-    s('Nerve irritation', 'Pain radiating leg from lower back — often disc-related, usually improves over weeks.'),
+    s('Nerve irritation', 'Pain radiating leg from lower back, often disc-related, usually improves over weeks.'),
     s('Relief', 'Gentle extension exercises, walking, heat, and avoiding prolonged sitting.'),
-    s('Seek help', 'Progressive leg weakness, numbness in saddle area, or bladder changes — urgent review.'),
+    s('Seek help', 'Progressive leg weakness, numbness in saddle area, or bladder changes, urgent review.'),
   ),
   'plantar-fasciitis': topic(
     s('Heel pain', 'Sharp pain under the heel, worst with first steps in the morning.'),
@@ -299,7 +299,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   'flexibility-assessment': topic(
     s('Why assess', 'Poor mobility increases injury risk and compensatory movement patterns.'),
     s('Simple tests', 'Sit-and-reach, shoulder reach behind back, ankle dorsiflexion against wall.'),
-    s('Improve', 'Daily 10-minute stretching routine — see Stretching Routines module.'),
+    s('Improve', 'Daily 10-minute stretching routine, see Stretching Routines module.'),
   ),
   'posture-analyzer-tool': topic(
     s('Desk posture', 'Ears over shoulders, shoulders relaxed, screen at eye level, feet flat.'),
@@ -309,7 +309,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
 
   // Sleep
   'sleep-apnoea': topic(
-    s('Breathing pauses', 'Repeated airway collapse during sleep — loud snoring, gasping, daytime sleepiness.'),
+    s('Breathing pauses', 'Repeated airway collapse during sleep, loud snoring, gasping, daytime sleepiness.'),
     s('Risks', 'Untreated OSA raises BP, heart disease, and accident risk.'),
     s('Diagnosis', 'Sleep study via GP. CPAP is highly effective for moderate-severe cases.'),
   ),
@@ -326,9 +326,9 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Guided rehab', 'Open Rehabilitation Exercises in Fitness Hub for structured recovery.'),
   ),
   concussion: topic(
-    s('Brain injury', 'Head trauma causing headache, dizziness, confusion, or nausea — take seriously.'),
+    s('Brain injury', 'Head trauma causing headache, dizziness, confusion, or nausea, take seriously.'),
     s('Immediate rest', 'No sport until medically cleared. Gradual return-to-play protocol.'),
-    s('Red flags', 'Worsening headache, repeated vomiting, seizures, unequal pupils — A&E.'),
+    s('Red flags', 'Worsening headache, repeated vomiting, seizures, unequal pupils. A&E.'),
   ),
   'runner-knee': topic(
     s('Patellofemoral pain', 'Pain around or behind kneecap, worse with stairs, squatting, or prolonged sitting.'),
@@ -338,17 +338,17 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   'achilles-tendonitis': topic(
     s('Heel cord overload', 'Pain and stiffness in Achilles tendon, often morning or start of activity.'),
     s('Treatment', 'Eccentric heel drops, load management, proper footwear, avoid sudden hill sprints.'),
-    s('Chronic cases', 'Physiotherapy and gradual return — complete rest alone rarely fixes tendinopathy.'),
+    s('Chronic cases', 'Physiotherapy and gradual return, complete rest alone rarely fixes tendinopathy.'),
   ),
   'acl-injury': topic(
-    s('Knee ligament', 'ACL tears often occur in pivoting sports — pop sensation, swelling, instability.'),
+    s('Knee ligament', 'ACL tears often occur in pivoting sports, pop sensation, swelling, instability.'),
     s('Initial care', 'RICE, crutches if needed, urgent orthopaedic assessment.'),
     s('Rehab', 'Structured physiotherapy pre- and post-surgery if reconstruction is chosen.'),
   ),
 
   // Women's health
   endometriosis: topic(
-    s('Condition', 'Tissue similar to womb lining grows elsewhere — painful periods, pelvic pain, fatigue.'),
+    s('Condition', 'Tissue similar to womb lining grows elsewhere, painful periods, pelvic pain, fatigue.'),
     s('Management', 'Pain relief, hormonal treatments, physiotherapy, and sometimes surgery.'),
     s('Advocacy', 'Track symptoms for GP visits. Specialist referral for suspected endometriosis.'),
   ),
@@ -363,7 +363,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     s('Lifestyle', 'Limit alcohol, stay active, maintain healthy weight.'),
   ),
   'pelvic-floor': topic(
-    s('Why it matters', 'Supports bladder, bowel, and core stability — weakens with age, pregnancy, and surgery.'),
+    s('Why it matters', 'Supports bladder, bowel, and core stability, weakens with age, pregnancy, and surgery.'),
     s('Exercises', 'Kegels: contract pelvic floor, hold 5s, release. 10 reps, 3× daily.'),
     s('Professional help', 'Women\'s health physio for prolapse symptoms or postnatal recovery.'),
   ),
@@ -375,12 +375,12 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
 
   // Immune / chronic
   autoimmune: topic(
-    s('Immune misfire', 'Body attacks its own tissues — rheumatoid arthritis, lupus, coeliac, and others.'),
+    s('Immune misfire', 'Body attacks its own tissues, rheumatoid arthritis, lupus, coeliac, and others.'),
     s('Flare management', 'Rest during flares, anti-inflammatory diet, stress care, medication adherence.'),
     s('Team care', 'Rheumatologist-led care with GP coordination.'),
   ),
   'chronic-fatigue': topic(
-    s('Post-exertional malaise', 'Disproportionate exhaustion after activity — pacing is essential.'),
+    s('Post-exertional malaise', 'Disproportionate exhaustion after activity, pacing is essential.'),
     s('Energy envelope', 'Plan activity within limits. Alternate exertion with rest.'),
     s('Medical review', 'Rule out anaemia, thyroid, sleep disorders, and depression.'),
   ),
@@ -408,7 +408,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   ),
   'smoking-cessation-ext': topic(
     s('Benefits timeline', 'Within 48h taste improves; within 1 year heart disease risk halves.'),
-    s('Quit aids', 'NRT, varenicline, or bupropion via NHS Stop Smoking services — most effective with support.'),
+    s('Quit aids', 'NRT, varenicline, or bupropion via NHS Stop Smoking services, most effective with support.'),
     s('Triggers', 'Identify cues and replace with a new routine (walk, gum, breathing).'),
   ),
   'first-aid': topic(
@@ -434,7 +434,7 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   'physical-inactivity': topic(
     s('Risks', 'Sedentary lifestyle linked to heart disease, diabetes, cancer, and early death.'),
     s('Start small', '10-minute walks after meals. Stand every 30 minutes at work.'),
-    s('Build up', 'Aim for 150 min moderate activity weekly — any movement counts.'),
+    s('Build up', 'Aim for 150 min moderate activity weekly, any movement counts.'),
   ),
   'poor-diet': topic(
     s('Ultra-processed trap', 'UPF displaces whole foods and drives overeating via hyper-palatability.'),
@@ -444,27 +444,27 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
 
   // General conditions
   allergies: topic(
-    s('Types', 'Seasonal (pollen), food, drug, and insect sting allergies — severity varies.'),
+    s('Types', 'Seasonal (pollen), food, drug, and insect sting allergies, severity varies.'),
     s('Management', 'Avoid triggers, antihistamines, nasal sprays. Carry adrenaline auto-injector if prescribed.'),
-    s('Anaphylaxis', 'Throat swelling, breathing difficulty — use EpiPen and call 999.'),
+    s('Anaphylaxis', 'Throat swelling, breathing difficulty, use EpiPen and call 999.'),
   ),
   anaemia: topic(
-    s('Low haemoglobin', 'Causes fatigue, breathlessness, pale skin — iron deficiency is most common.'),
+    s('Low haemoglobin', 'Causes fatigue, breathlessness, pale skin, iron deficiency is most common.'),
     s('Iron sources', 'Red meat, beans, leafy greens. Pair plant iron with vitamin C.'),
     s('Diagnosis', 'Blood test via GP. Investigate cause before long-term supplements.'),
   ),
   'kidney-disease': topic(
     s('Silent progression', 'CKD often asymptomatic until advanced. Diabetes and BP are major causes.'),
     s('Protection', 'Control BP and glucose, limit NSAIDs, stay hydrated, avoid smoking.'),
-    s('Diet', 'Protein and salt moderation may be advised in later stages — follow renal dietitian guidance.'),
+    s('Diet', 'Protein and salt moderation may be advised in later stages, follow renal dietitian guidance.'),
   ),
   'liver-health': topic(
-    s('Fatty liver', 'NAFLD linked to obesity and metabolic syndrome — often reversible with weight loss.'),
+    s('Fatty liver', 'NAFLD linked to obesity and metabolic syndrome, often reversible with weight loss.'),
     s('Myths', 'Detox teas and juice cleanses do not repair liver damage. Lifestyle does.'),
-    s('Alcohol', 'Even moderate drinking matters if you have liver disease — discuss with GP.'),
+    s('Alcohol', 'Even moderate drinking matters if you have liver disease, discuss with GP.'),
   ),
   'skin-conditions': topic(
-    s('Common issues', 'Eczema, acne, psoriasis, and fungal infections — many are manageable with care.'),
+    s('Common issues', 'Eczema, acne, psoriasis, and fungal infections, many are manageable with care.'),
     s('Basics', 'Gentle cleansing, moisturise eczema-prone skin, SPF daily on face.'),
     s('See GP', 'Changing moles, widespread rashes, or infection signs need review.'),
   ),
@@ -476,11 +476,11 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
   'eye-health': topic(
     s(
       'Why eye care matters',
-      'Your eyes work hard every day — focusing on screens, filtering light, and staying lubricated with each blink. Lifestyle habits strongly influence dry eyes, digital strain, and long-term retinal health. Small daily practices protect comfort now and vision later.',
+      'Your eyes work hard every day, focusing on screens, filtering light, and staying lubricated with each blink. Lifestyle habits strongly influence dry eyes, digital strain, and long-term retinal health. Small daily practices protect comfort now and vision later.',
     ),
     s(
       'Foods that support vision',
-      '• Leafy greens (spinach, kale, collards) — lutein & zeaxanthin concentrate in the macula and help filter blue light\n• Colourful veg & fruit (orange peppers, corn, carrots, berries) — carotenoids and vitamin C\n• Oily fish (salmon, sardines, mackerel) — omega-3s (EPA/DHA) support the retina and tear film\n• Eggs — lutein in yolks with dietary fat for absorption\n• Nuts & seeds (almonds, walnuts, chia, flax) — vitamin E and plant omega-3s\n• Legumes & whole grains — zinc and steady energy for eye tissues\nFood first; supplements (e.g. AREDS2-style formulas) only when an eye specialist or GP advises them.',
+      '• Leafy greens (spinach, kale, collards): lutein & zeaxanthin concentrate in the macula and help filter blue light\n• Colourful veg & fruit (orange peppers, corn, carrots, berries): carotenoids and vitamin C\n• Oily fish (salmon, sardines, mackerel): omega-3s (EPA/DHA) support the retina and tear film\n• Eggs, lutein in yolks with dietary fat for absorption\n• Nuts & seeds (almonds, walnuts, chia, flax): vitamin E and plant omega-3s\n• Legumes & whole grains, zinc and steady energy for eye tissues\nFood first; supplements (e.g. AREDS2-style formulas) only when an eye specialist or GP advises them.',
     ),
     s(
       'Hydration & the tear film',
@@ -488,47 +488,47 @@ const HEALTH_TOPIC_CONTENT: Record<string, HealthTopicContent> = {
     ),
     s(
       'Eye exercises & movement habits',
-      '• 20-20-20 rule: every 20 minutes, look ~20 feet (6m) away for 20 seconds to relax focusing muscles\n• Blink breaks: consciously full-blink 10 times when eyes feel dry\n• Near–far focus: hold a thumb at arm’s length, focus near then on a distant object — 10 slow reps\n• Palming: warm palms over closed eyes for 30–60 seconds to rest photostress\n• Whole-body exercise: regular cardio and healthy weight support retinal blood flow and lower risk factors linked to eye disease\n• Outdoor time: daylight exposure is linked with lower myopia risk in developing eyes and helps circadian rhythm',
+      '• 20-20-20 rule: every 20 minutes, look ~20 feet (6m) away for 20 seconds to relax focusing muscles\n• Blink breaks: consciously full-blink 10 times when eyes feel dry\n• Near–far focus: hold a thumb at arm’s length, focus near then on a distant object, 10 slow reps\n• Palming: warm palms over closed eyes for 30–60 seconds to rest photostress\n• Whole-body exercise: regular cardio and healthy weight support retinal blood flow and lower risk factors linked to eye disease\n• Outdoor time: daylight exposure is linked with lower myopia risk in developing eyes and helps circadian rhythm',
     ),
     s(
       'Daily habits that protect eyes',
-      '• Screen setup: 50–65 cm away; top of screen at or below eye level\n• Longer breaks: every 2 hours, step away for 5–15 minutes\n• UV protection: quality sunglasses outdoors (and snow/water glare)\n• Sleep 7–9 hours — overnight tear production and recovery matter\n• Don’t smoke; manage blood pressure, blood sugar, and cholesterol\n• Contact lens hygiene: never sleep in day lenses; replace as directed',
+      '• Screen setup: 50–65 cm away; top of screen at or below eye level\n• Longer breaks: every 2 hours, step away for 5–15 minutes\n• UV protection: quality sunglasses outdoors (and snow/water glare)\n• Sleep 7–9 hours, overnight tear production and recovery matter\n• Don’t smoke; manage blood pressure, blood sugar, and cholesterol\n• Contact lens hygiene: never sleep in day lenses; replace as directed',
     ),
     s(
       'When to get checked',
-      'Book an NHS sight test about every 2 years (sooner if diabetic, family history of glaucoma, or changing vision). Seek urgent care for sudden vision loss, new flashes/floaters, severe pain, or a curtain-like shadow over vision. This module is education — not a substitute for optometry or ophthalmology care.',
+      'Book an NHS sight test about every 2 years (sooner if diabetic, family history of glaucoma, or changing vision). Seek urgent care for sudden vision loss, new flashes/floaters, severe pain, or a curtain-like shadow over vision. This module is education, not a substitute for optometry or ophthalmology care.',
     ),
   ),
   'social-energy': topic(
     s(
       'What we mean by energy',
-      'In Wellness Shift, “energy” means three layered things: (1) biological fuel — sleep, food, movement, and mitochondrial ATP; (2) felt vitality — how alert, motivated, or drained you feel; (3) relational energy — how other people’s presence lifts or depletes you. All three interact. This module focuses on the social layer, with honest context from physics metaphors.',
+      'In Wellness Shift, “energy” means three layered things: (1) biological fuel, sleep, food, movement, and mitochondrial ATP; (2) felt vitality, how alert, motivated, or drained you feel; (3) relational energy, how other people’s presence lifts or depletes you. All three interact. This module focuses on the social layer, with honest context from physics metaphors.',
     ),
     s(
-      'Quantum mechanics — curiosity vs claims',
+      'Quantum mechanics, curiosity vs claims',
       'Quantum physics describes the microscopic world of particles, atoms, and light with extraordinary precision. Your cells obey those laws. What it does not do is prove that you can beam healing “quantum energy” into someone like a laser. Popular wellness language borrows quantum words as metaphors for interconnection and attention. We keep the metaphor inspiring and the science honest: your nervous system, hormones, and social brain are what actually “exchange” energy with people.',
     ),
     s(
       'How you receive energy from people',
-      'Psychology calls this emotional contagion and relational energy. We automatically mimic faces, voice tone, and posture, then feel a version of what others feel (Hatfield, Cacioppo & Rapson). High-quality connection — laughter, safety, being truly heard — raises capacity and mood. Choose energisers: people who leave you clearer, kinder, and more resourceful. Limit chronic drainers when you can, or set time boundaries. Nature + people together (walks, shared meals) compounds the lift.',
+      'Psychology calls this emotional contagion and relational energy. We automatically mimic faces, voice tone, and posture, then feel a version of what others feel (Hatfield, Cacioppo & Rapson). High-quality connection, laughter, safety, being truly heard, raises capacity and mood. Choose energisers: people who leave you clearer, kinder, and more resourceful. Limit chronic drainers when you can, or set time boundaries. Nature + people together (walks, shared meals) compounds the lift.',
     ),
     s(
       'How you pass energy on',
-      'You transmit state before you transmit words. Calm, presence, and warmth co-regulate others’ nervous systems; rushed anxiety spreads the same way. Practices: regulate yourself first (breath, posture, brief pause), listen without fixing, offer specific appreciation, share attention fully (phone down), help in small concrete ways, and end interactions with a clear goodbye rather than abrupt withdrawal. Kindness and humour are highly contagious — in a good way.',
+      'You transmit state before you transmit words. Calm, presence, and warmth co-regulate others’ nervous systems; rushed anxiety spreads the same way. Practices: regulate yourself first (breath, posture, brief pause), listen without fixing, offer specific appreciation, share attention fully (phone down), help in small concrete ways, and end interactions with a clear goodbye rather than abrupt withdrawal. Kindness and humour are highly contagious, in a good way.',
     ),
     s(
       'Daily practice',
-      '• Morning: one energising contact (message, hug, or shared coffee)\n• Midday: notice who raises vs lowers your battery — adjust exposure\n• Before hard talks: 4 cycles of calm breathing so you pass steadiness, not stress\n• Evening: gratitude for one person who gave you energy; one way you gave it back\n• Protect solo recovery — receiving well requires rest, sleep, and food',
+      '• Morning: one energising contact (message, hug, or shared coffee)\n• Midday: notice who raises vs lowers your battery, adjust exposure\n• Before hard talks: 4 cycles of calm breathing so you pass steadiness, not stress\n• Evening: gratitude for one person who gave you energy; one way you gave it back\n• Protect solo recovery, receiving well requires rest, sleep, and food',
     ),
     s(
       'Boundaries & safety',
-      'Receiving energy is not absorbing everyone’s crisis. Empathy without boundaries leads to burnout. If someone is in acute distress, listen and encourage professional help — you are not their sole battery. This is wellness education, not quantum medicine or a substitute for mental-health care.',
+      'Receiving energy is not absorbing everyone’s crisis. Empathy without boundaries leads to burnout. If someone is in acute distress, listen and encourage professional help, you are not their sole battery. This is wellness education, not quantum medicine or a substitute for mental-health care.',
     ),
   ),
   'ear-health': topic(
     s('Hearing protection', 'Limit headphone volume. Earplugs at loud events.'),
-    s('Ear care', 'Do not insert cotton buds — they push wax deeper. Olive oil drops for mild wax.'),
-    s('Infections', 'Outer ear pain after swimming — keep dry, see GP if persistent.'),
+    s('Ear care', 'Do not insert cotton buds, they push wax deeper. Olive oil drops for mild wax.'),
+    s('Infections', 'Outer ear pain after swimming, keep dry, see GP if persistent.'),
   ),
 
   // Assessments
@@ -574,7 +574,7 @@ export function resolveHealthTopicContent(
   return topic(
     s('What you need to know', `${title} affects many aspects of daily life. ${sub} Understanding the basics helps you make informed decisions with your healthcare team.`),
     s('Evidence-based habits', `• Start with one small change this week related to ${domain.toLowerCase()}\n• Track relevant metrics in Fitness Hub calculators and trackers\n• Pair lifestyle changes with regular medical follow-up when needed\n• Use the Wellness Coach for personalised questions`),
-    s('When to seek help', 'Contact your GP if symptoms are new, worsening, or affecting daily function. For urgent concerns — chest pain, severe breathlessness, sudden weakness, or thoughts of self-harm — seek emergency care immediately.'),
+    s('When to seek help', 'Contact your GP if symptoms are new, worsening, or affecting daily function. For urgent concerns, chest pain, severe breathlessness, sudden weakness, or thoughts of self-harm, seek emergency care immediately.'),
     SUPPORT_FOOTER,
   );
 }

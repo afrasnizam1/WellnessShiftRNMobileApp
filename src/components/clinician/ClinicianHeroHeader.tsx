@@ -5,6 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Spacing, Radius, Typography } from '../../theme';
 import { ClinicianTheme } from '../../theme/clinicianTheme';
 import { AnimatedPressable } from '../ui';
+import { useSurfaceTone } from '../../theme/surfaceTone';
 
 type Action = {
   icon: string;
@@ -32,9 +33,10 @@ export default function ClinicianHeroHeader({
   children,
   style,
 }: Props) {
+  const dark = useSurfaceTone() === 'dark';
   return (
     <View style={[styles.shell, style]}>
-      <SafeAreaView edges={['top']} style={styles.safe}>
+      <SafeAreaView edges={['top']} style={[styles.safe, dark && styles.safeDark]}>
         <View style={styles.inner}>
           <View style={styles.topRow}>
             <View style={styles.topLeft}>
@@ -90,6 +92,8 @@ const styles = StyleSheet.create({
   safe: {
     backgroundColor: ClinicianTheme.surface,
   },
+  // Starlight: the header sits on the app's dark base.
+  safeDark: { backgroundColor: 'transparent' },
   inner: {
     paddingHorizontal: Spacing.base,
     paddingTop: Spacing.xs,

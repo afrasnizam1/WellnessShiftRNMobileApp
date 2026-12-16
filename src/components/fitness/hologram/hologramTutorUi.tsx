@@ -178,7 +178,7 @@ export function KeepHealthyCard({ data }: { data: HologramKeepHealthyGuide }) {
       <TipGroup icon="walk" title="Movement & exercise" items={data.exercise} color={Colors.fitness} />
       <TipGroup icon="moon" title="Rest & recovery" items={data.rest} color={Colors.mental} />
       <Text style={styles.disclaimer}>
-        General wellness guidance — not a diagnosis or a personal treatment plan. Speak with a clinician
+        General wellness guidance, not a diagnosis or a personal treatment plan. Speak with a clinician
         before big diet or exercise changes, especially if you have a health condition.
       </Text>
     </View>
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   cardTitle: {
-    fontSize: Typography.size.base,
+    fontSize: Typography.size.md,
     fontWeight: '700',
     color: Colors.text,
   },

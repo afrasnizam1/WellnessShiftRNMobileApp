@@ -33,8 +33,8 @@ export function getCategoryScoreSummary(scores: Record<string, number> | undefin
 }
 
 export function categoryInsight(score: number): string {
-  if (score >= 8) return 'This is a strength — keep building on your current habits.';
-  if (score >= 6) return 'You are doing okay here — small consistent improvements will help.';
-  if (score >= 4) return 'There is room to grow — your daily plan will focus here.';
-  return 'This is a priority focus area — start with one simple habit this week.';
+  if (score >= 8) return 'This is a strength, keep building on your current habits.';
+  if (score >= 6) return 'You are doing okay here, small consistent improvements will help.';
+  if (score >= 4) return 'There is room to grow, your daily plan will focus here.';
+  return 'This is a priority focus area, start with one simple habit this week.';
 }

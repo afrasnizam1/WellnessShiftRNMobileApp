@@ -135,7 +135,7 @@ async function activateAnalytics(user?: UserProfile | null, userInitiated = fals
     contentsquareService.identifyUser(user);
   }
 
-  logger.log(`[CSQ] analytics active on ${Platform.OS} — autocapture + session replay on`);
+  logger.log(`[CSQ] analytics active on ${Platform.OS}, autocapture + session replay on`);
 }
 
 async function deactivateAnalytics(userInitiated = false): Promise<void> {

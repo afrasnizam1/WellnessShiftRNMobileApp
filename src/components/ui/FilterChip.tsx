@@ -39,8 +39,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
     backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
+    borderWidth: 1.5,
+    borderColor: Colors.textTertiary,
     marginRight: Spacing.sm,
   },
   chipActive: {
@@ -50,9 +50,9 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   label: {
-    fontSize: Typography.size.sm,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontSize: Typography.size.base,
+    fontWeight: '500',
+    color: Colors.text,
   },
   labelActive: {
     fontSize: Typography.size.sm,

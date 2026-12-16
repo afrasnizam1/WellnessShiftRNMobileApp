@@ -109,7 +109,7 @@ export function computeBiologicalAge(input: {
     scoreImpactYears <= -0.5
       ? `Wellness score ${overall.toFixed(1)}/10 is pulling your biological age down`
       : scoreImpactYears >= 0.5
-        ? `Wellness score ${overall.toFixed(1)}/10 is raising your biological age — improve habits to reverse it`
+        ? `Wellness score ${overall.toFixed(1)}/10 is raising your biological age, improve habits to reverse it`
         : `Wellness score ${overall.toFixed(1)}/10 is keeping biological age close to your real age`;
 
   return {

@@ -42,7 +42,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: '1. Data We Collect',
-    body: 'We collect account details (name, email), wellness assessment responses, daily plan and fitness activity, app usage events, optional device health metrics, in-app purchase / subscription status from Apple or Google, crash and diagnostic logs, and messages with linked clinicians. Optional menstrual cycle tracking (period dates, flow level, symptoms, and notes) is stored on your device only — see section 4.',
+    body: 'We collect account details (name, email), wellness assessment responses, daily plan and fitness activity, app usage events, optional device health metrics, in-app purchase / subscription status from Apple or Google, crash and diagnostic logs, and messages with linked clinicians. Optional menstrual cycle tracking (period dates, flow level, symptoms, and notes) is stored on your device only, see section 4.',
   },
   {
     title: '2. How We Use Data',
@@ -74,7 +74,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '9. Wellness Coach',
-    body: 'The in-app Wellness Coach provides rule-based lifestyle guidance from your profile and messages — not a generative AI model. Outputs are for education only and are not medical advice. See AI Disclosure / Wellness Coach disclosure in Settings for details.',
+    body: 'The in-app Wellness Coach provides rule-based lifestyle guidance from your profile and messages, not a generative AI model. Outputs are for education only and are not medical advice. See AI Disclosure / Wellness Coach disclosure in Settings for details.',
   },
   {
     title: '10. Your GDPR Rights',
@@ -146,9 +146,9 @@ export const CLINICIAN_ACKNOWLEDGMENTS = [
 ] as const;
 
 export const REGISTRATION_BODIES = [
-  { id: 'GMC', label: 'GMC — Doctors' },
-  { id: 'HCPC', label: 'HCPC — Allied health' },
-  { id: 'NMC', label: 'NMC — Nursing & midwifery' },
+  { id: 'GMC', label: 'GMC. Doctors' },
+  { id: 'HCPC', label: 'HCPC. Allied health' },
+  { id: 'NMC', label: 'NMC. Nursing & midwifery' },
   { id: 'Other', label: 'Other recognised body' },
 ] as const;
 
@@ -158,7 +158,7 @@ export const CLINICIAN_PLATFORM_STATEMENT =
 export const AI_DISCLOSURE_SECTIONS: LegalSection[] = [
   {
     title: 'What the Wellness Coach is',
-    body: 'The in-app Wellness Coach provides general lifestyle guidance based on your wellness score and the topics you ask about. It uses rule-based coaching logic in the app — not a generative AI model. It is educational support, not clinical care.',
+    body: 'The in-app Wellness Coach provides general lifestyle guidance based on your wellness score and the topics you ask about. It uses rule-based coaching logic in the app, not a generative AI model. It is educational support, not clinical care.',
   },
   {
     title: 'What it is not',

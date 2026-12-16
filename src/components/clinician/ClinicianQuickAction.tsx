@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   cardTitle: {
-    fontSize: Typography.size.sm,
+    fontSize: Typography.size.base,
     fontWeight: '700',
     color: Colors.text,
     letterSpacing: -0.2,

@@ -50,7 +50,7 @@ const CALCULATORS: Record<string, {
     },
   },
   hydration: {
-    title: 'Hydration Calculator', icon: '💧', color: '#3498DB',
+    title: 'Hydration Calculator', icon: '💧', color: '#8B42A3',
     fields: [
       { key: 'weight', label: 'Weight', placeholder: '70', unit: 'kg', keyboard: 'decimal-pad' },
       { key: 'activity', label: 'Activity (mins/day)', placeholder: '30', unit: 'min', keyboard: 'decimal-pad' },
@@ -149,7 +149,7 @@ const CALCULATORS: Record<string, {
     },
   },
   'intermittent-fast': {
-    title: 'Intermittent Fasting', icon: '⏳', color: '#F39C12',
+    title: 'Intermittent Fasting', icon: '⏳', color: '#E8833A',
     fields: [
       { key: 'wakeHour', label: 'Wake time (24h)', placeholder: '7', unit: 'hr', keyboard: 'decimal-pad' },
       { key: 'fastHours', label: 'Fasting window', placeholder: '16', unit: 'hrs', keyboard: 'decimal-pad' },
@@ -166,7 +166,7 @@ const CALCULATORS: Record<string, {
   },
   'stress-assessment': {
     title: 'Stress Assessment', icon: '📊', color: Colors.stress,
-    intro: 'Rate each domain honestly — this is a snapshot, not a diagnosis. Your score highlights where to focus: breathing for acute stress, sleep hygiene for recovery, or movement for tension release.',
+    intro: 'Rate each domain honestly, this is a snapshot, not a diagnosis. Your score highlights where to focus: breathing for acute stress, sleep hygiene for recovery, or movement for tension release.',
     fields: [
       { key: 'work', label: 'Work stress (1–10)', placeholder: '5', unit: '/10', keyboard: 'decimal-pad' },
       { key: 'sleep', label: 'Sleep quality (1–10)', placeholder: '5', unit: '/10', keyboard: 'decimal-pad' },
@@ -180,10 +180,10 @@ const CALCULATORS: Record<string, {
       const tips = score <= 3
         ? ['Keep your current routines', 'Log mood weekly to catch early shifts', 'Share what works with your care team']
         : score <= 6
-        ? ['Try 5 min box breathing today', 'Take a 10-minute walk without your phone', 'Review sleep — aim for consistent wake time']
+        ? ['Try 5 min box breathing today', 'Take a 10-minute walk without your phone', 'Review sleep, aim for consistent wake time']
         : ['Use Meditation Timer for 10 min tonight', 'Prioritise 7+ hours sleep', 'Consider speaking with a GP or counsellor'];
       return [
-        { label: 'Stress score', value: score.toFixed(1), desc: 'Out of 10 — composite of work, sleep, mood, and tension' },
+        { label: 'Stress score', value: score.toFixed(1), desc: 'Out of 10, composite of work, sleep, mood, and tension' },
         { label: 'Level', value: level, desc: tips[0] },
         { label: 'Action 1', value: '→', desc: tips[1] },
         { label: 'Action 2', value: '→', desc: tips[2] },
@@ -191,7 +191,7 @@ const CALCULATORS: Record<string, {
     },
   },
   'body-fat': {
-    title: 'Body Fat Calculator', icon: '📏', color: '#8E44AD',
+    title: 'Body Fat Calculator', icon: '📏', color: '#8B42A3',
     fields: [
       { key: 'gender', label: 'Gender (1=male, 2=female)', placeholder: '1', unit: '', keyboard: 'decimal-pad' },
       { key: 'height', label: 'Height', placeholder: '175', unit: 'cm', keyboard: 'decimal-pad' },
@@ -210,7 +210,7 @@ const CALCULATORS: Record<string, {
         : (pct < 14 ? 'Essential fat' : pct < 21 ? 'Athletes' : pct < 25 ? 'Fitness' : pct < 32 ? 'Average' : 'Above average');
       return [
         { label: 'Body fat', value: `${pct.toFixed(1)}%`, desc: 'U.S. Navy circumference method' },
-        { label: 'Category', value: cat, desc: 'Estimate only — not a medical diagnosis' },
+        { label: 'Category', value: cat, desc: 'Estimate only, not a medical diagnosis' },
       ];
     },
   },
@@ -235,7 +235,7 @@ const CALCULATORS: Record<string, {
     },
   },
   'waist-hip': {
-    title: 'Waist-to-Hip Ratio', icon: '📐', color: '#5B2C6F',
+    title: 'Waist-to-Hip Ratio', icon: '📐', color: '#6E2F85',
     fields: [
       { key: 'gender', label: 'Gender (1=male, 2=female)', placeholder: '1', unit: '', keyboard: 'decimal-pad' },
       { key: 'waist', label: 'Waist', placeholder: '85', unit: 'cm', keyboard: 'decimal-pad' },
@@ -284,7 +284,7 @@ const CALCULATORS: Record<string, {
   },
   'strength-assessment': {
     title: 'Strength Assessment', icon: '💪', color: Colors.fitness,
-    intro: 'Perform each test with good form. Compare your results to age-adjusted benchmarks — use this to pick your starting point in the Workout Library.',
+    intro: 'Perform each test with good form. Compare your results to age-adjusted benchmarks, use this to pick your starting point in the Workout Library.',
     fields: [
       { key: 'gender', label: 'Gender (1=male, 2=female)', placeholder: '1', unit: '', keyboard: 'decimal-pad' },
       { key: 'age', label: 'Age', placeholder: '30', unit: 'yrs', keyboard: 'decimal-pad' },
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   heroCard: { borderRadius: Radius.xl, padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
   heroIcon: { fontSize: 48 },

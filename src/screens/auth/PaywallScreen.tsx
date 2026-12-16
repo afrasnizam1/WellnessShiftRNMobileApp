@@ -13,6 +13,8 @@ import { subscriptionService } from '../../services/subscriptionService';
 import {
   canAccessFeature,
   getEffectiveTier,
+  iapService,
+  getProductId,
   isPurchaseCancelled,
   PREMIUM_FEATURES,
   STORE_UNAVAILABLE,
@@ -101,6 +103,17 @@ export default function PaywallScreen() {
   const growthPrice = subscriptionService.getLocalizedPrice('growth', billingPeriod);
   const proPrice = subscriptionService.getLocalizedPrice('pro', billingPeriod);
   const periodSuffix = billingPeriod === 'monthly' ? '/mo' : '/yr';
+  // Free trial (App Store intro offer / Play free-trial phase) for the selected plan, if eligible.
+  const [trialDays, setTrialDays] = useState(0);
+  useEffect(() => {
+    if (!pricesLoaded) return;
+    const id = getProductId(selectedTier, billingPeriod);
+    let live = true;
+    iapService.canStartTrial(id).then((ok) => {
+      if (live) setTrialDays(ok ? iapService.trialDaysForProduct(id) : 0);
+    });
+    return () => { live = false; };
+  }, [pricesLoaded, selectedTier, billingPeriod]);
 
   const completeOnboarding = useCallback(async () => {
     if (fromOnboarding && user) {
@@ -224,7 +237,7 @@ export default function PaywallScreen() {
 
   const primaryLabel = alreadyUnlocked
     ? (fromOnboarding ? 'Continue to app' : 'Continue')
-    : 'Subscribe';
+    : trialDays > 0 ? `Start ${trialDays}-day free trial` : 'Subscribe';
 
   return (
     <AppScreen style={styles.safe}>
@@ -277,8 +290,8 @@ export default function PaywallScreen() {
 
         <View style={styles.plans}>
           {([
-            { id: 'growth' as const, name: 'Growth', desc: 'Wellness Coach, analytics & export', price: growthPrice },
-            { id: 'pro' as const, name: 'Pro', desc: 'Growth + clinician tools', price: proPrice },
+            { id: 'growth' as const, name: 'Plus', desc: 'Unlimited coach, full analytics & PDF report', price: growthPrice },
+            { id: 'pro' as const, name: 'Premium', desc: 'Plus + custom workouts & programmes', price: proPrice },
           ]).map((plan) => {
             const selected = selectedTier === plan.id;
             return (
@@ -324,10 +337,17 @@ export default function PaywallScreen() {
 
         {!alreadyUnlocked && (
           <Text style={styles.trialNote}>
-            {selectedTier === 'pro' ? 'Pro' : 'Growth'} · {billingPeriod === 'yearly' ? '1 year' : '1 month'} ·{' '}
-            {selectedTier === 'pro' ? proPrice : growthPrice}
-            {periodSuffix}
-            {'\n'}
+            {trialDays > 0
+              ? `${trialDays} days free, then ${selectedTier === 'pro' ? proPrice : growthPrice}${periodSuffix} for ${selectedTier === 'pro' ? 'Premium' : 'Plus'}. Cancel any time before the trial ends and you won't be charged.\n`
+              : null}
+            {trialDays > 0 ? null : (
+              <>
+                {selectedTier === 'pro' ? 'Premium' : 'Plus'} · {billingPeriod === 'yearly' ? '1 year' : '1 month'} ·{' '}
+                {selectedTier === 'pro' ? proPrice : growthPrice}
+                {periodSuffix}
+                {'\n'}
+              </>
+            )}
             Auto-renews unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID / Google Play account. Manage or cancel in store settings.
           </Text>
         )}

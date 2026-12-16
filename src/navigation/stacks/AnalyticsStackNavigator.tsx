@@ -12,7 +12,7 @@ const Stack = createNativeStackNavigator<AnalyticsStackParamList>();
 
 export default function AnalyticsStackNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }}>
       <Stack.Screen name={Screen.analyticsDashboard} component={AnalyticsDashboardScreen} />
       <Stack.Screen name={Screen.progressTracking} component={ProgressTrackingScreen} />
       <Stack.Screen name={Screen.wellnessExport} component={WellnessExportScreen} />

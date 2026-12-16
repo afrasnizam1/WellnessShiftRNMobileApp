@@ -96,7 +96,7 @@ export default function ConditionHubScreen() {
 
   return (
     <AppScreen style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenHeader
           title="Health Conditions"
           subtitle="Comprehensive information about common health conditions"

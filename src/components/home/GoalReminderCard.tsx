@@ -39,7 +39,7 @@ export default function GoalReminderCard({ goal }: Props) {
       return;
     }
 
-    Alert.alert(title, 'You do not need the app for this one — do it now, then come back and tap Done.', [
+    Alert.alert(title, 'You do not need the app for this one, do it now, then come back and tap Done.', [
       { text: 'Later', style: 'cancel' },
       { text: 'Done', onPress: () => setDone(true) },
     ]);
@@ -57,7 +57,7 @@ export default function GoalReminderCard({ goal }: Props) {
         </View>
         <View style={styles.content}>
           <Text style={styles.kicker}>{done ? 'Boost complete' : "Today's boost"}</Text>
-          <Text style={styles.title}>{done ? 'Nice work — that is one win for today' : title}</Text>
+          <Text style={styles.title}>{done ? 'Nice work, that is one win for today' : title}</Text>
           <Text style={styles.subtitle}>{done ? 'Come back tomorrow for a new nudge' : subtitle}</Text>
         </View>
         <Ionicons

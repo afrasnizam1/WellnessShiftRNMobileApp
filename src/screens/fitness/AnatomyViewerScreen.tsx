@@ -108,6 +108,8 @@ export default function AnatomyViewerScreen() {
                 modelFile={model.usdzFile}
                 preset={model.preset}
                 height={300}
+                // Full-body models turn slowly on their own; drag still rotates by hand.
+                autoRotate={model.preset === 'skeleton' || model.preset === 'ecorche' || model.preset === 'anatomy'}
               />
             </View>
             <KeepHealthyCard data={keepHealthy} />
@@ -184,7 +186,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40 },
   backText: { fontSize: 32, color: Colors.primary, lineHeight: 38 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   tabBar: {
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.sm,
@@ -206,10 +208,10 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   card: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, ...Shadow.sm, gap: Spacing.sm },
-  cardTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   cardBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
   fact: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 22 },
-  sectionTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   moreRow: { flexDirection: 'row', gap: Spacing.sm },
   moreCard: {
     width: 110, borderRadius: Radius.lg, borderWidth: 1.5,

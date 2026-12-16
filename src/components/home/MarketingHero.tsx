@@ -11,7 +11,7 @@ export default function MarketingHero({ onStartQuiz }: Props) {
   return (
     <AnimatedPressable onPress={onStartQuiz} style={styles.wrap}>
       <LinearGradient
-        colors={['#389EFA', '#946BFA', '#F24D80']}
+        colors={['#8B42A3', '#A66BBF', '#F56389']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
@@ -23,7 +23,7 @@ export default function MarketingHero({ onStartQuiz }: Props) {
         <Text style={styles.title}>Your Wellness Journey</Text>
         <Text style={styles.titleAccent}>Starts with your score</Text>
         <Text style={styles.body}>
-          Everything you do here — workouts, nutrition, sleep, mood, and clinician care — feeds one wellness score you can watch improve.
+          Everything you do here, workouts, nutrition, sleep, mood, and clinician care, feeds one wellness score you can watch improve.
         </Text>
         <View style={styles.ctaRow}>
           <Text style={styles.cta}>Take assessment</Text>

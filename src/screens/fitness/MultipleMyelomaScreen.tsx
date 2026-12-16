@@ -153,7 +153,7 @@ export default function MultipleMyelomaScreen() {
         )}
 
         <Text style={styles.disclaimer}>
-          Education only — not a diagnosis or a screening result. A quiz cannot tell you whether you have multiple myeloma. If you are worried about bone pain, tiredness, repeated infections, or a change in how often you pass urine, speak to your GP. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111.
+          Education only, not a diagnosis or a screening result. A quiz cannot tell you whether you have multiple myeloma. If you are worried about bone pain, tiredness, repeated infections, or a change in how often you pass urine, speak to your GP. In an emergency call 999. For urgent but non-life-threatening concerns in the UK, use NHS 111.
         </Text>
       </ScrollView>
     </AppScreen>

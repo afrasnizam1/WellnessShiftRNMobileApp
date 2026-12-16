@@ -174,9 +174,9 @@ export default function ProgressTrackingScreen() {
           subtitle={scoreLabel(score)}
           hint={
             worst.some((w) => w.key === selectedCategory)
-              ? 'Listed in Focus Areas — prioritise daily plan tasks here.'
+              ? 'Listed in Focus Areas, prioritise daily plan tasks here.'
               : best.some((b) => b.key === selectedCategory)
-                ? 'One of your strengths — maintain these habits.'
+                ? 'One of your strengths, maintain these habits.'
                 : 'Tap bars or list items to compare categories.'
           }
           color={meta?.color ?? Colors.primary}
@@ -221,7 +221,7 @@ export default function ProgressTrackingScreen() {
         {isDemoData && (
           <View style={styles.demoBanner}>
             <Text style={styles.demoBannerText}>
-              Sample trend data — complete check-ins and assessments to see your real progress.
+              Sample trend data, complete check-ins and assessments to see your real progress.
             </Text>
           </View>
         )}
@@ -410,8 +410,8 @@ export default function ProgressTrackingScreen() {
           <Text style={styles.cardTitle}>💡 Insights</Text>
           {[
             change > 0 ? `Your wellness score improved by ${change.toFixed(1)} points over the past ${PERIOD_LABELS[period].toLowerCase()}.` : `Keep completing daily tasks to improve your score.`,
-            worst[0] ? `${worst[0].label} is your biggest opportunity — focus here for the fastest gains.` : '',
-            best[0] ? `${best[0].label} is your strongest category — keep it up!` : '',
+            worst[0] ? `${worst[0].label} is your biggest opportunity, focus here for the fastest gains.` : '',
+            best[0] ? `${best[0].label} is your strongest category, keep it up!` : '',
           ].filter(Boolean).map((insight, i) => (
             <TouchableOpacity
               key={i}
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
 
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing.base, gap: Spacing.md },
-  cardTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text, letterSpacing: -0.3 },
+  cardTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text, letterSpacing: -0.3 },
   chartHint: { fontSize: Typography.size.xs, color: Colors.textTertiary, marginTop: -Spacing.sm },
 
   row2col: { flexDirection: 'row', gap: Spacing.sm },

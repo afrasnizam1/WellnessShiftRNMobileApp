@@ -85,7 +85,12 @@ export default memo(WellnessScoreRingCard);
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
+    shadowColor: '#262E3F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
     paddingTop: Spacing.base,
     paddingBottom: Spacing.sm,
     paddingLeft: Spacing.sm,

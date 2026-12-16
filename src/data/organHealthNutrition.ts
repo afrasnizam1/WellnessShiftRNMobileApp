@@ -27,7 +27,7 @@ export const ORGAN_SECTIONS: OrganSection[] = [
     title: 'Brain & Cognition',
     subtitle: 'Focus, memory, and mental clarity',
     icon: 'bulb-outline',
-    color: '#946BFA',
+    color: '#A66BBF',
     topicId: 'mental-health',
     nutrients: ['B vitamins', 'Omega-3 DHA', 'Antioxidants', 'Hydration'],
     tips: ['Sleep 7–9 hours', 'Brain games in Fitness Hub', 'Manage stress with breathing'],

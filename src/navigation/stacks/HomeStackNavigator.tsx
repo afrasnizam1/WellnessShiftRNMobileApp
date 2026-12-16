@@ -21,7 +21,7 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 export default function HomeStackNavigator() {
   return (
     <Stack.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }}
       screenListeners={carePlanReturnListeners}
     >
       <Stack.Screen name={Screen.homeDashboard} component={HomeScreen} />

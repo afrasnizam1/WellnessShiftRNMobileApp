@@ -13,11 +13,13 @@ import { userService } from '../../services/firebase';
 import { useAppStore } from '../../store';
 import type { UserRole } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import type { IoniconName } from '../../theme/icons';
 
-const ROLES: { role: UserRole; icon: string; title: string; desc: string; features: string[]; color: string }[] = [
+const ROLES: { role: UserRole; icon: IoniconName; title: string; desc: string; features: string[]; color: string }[] = [
   {
     role: 'patient',
-    icon: '🙋',
+    icon: 'person-outline',
     title: 'Patient',
     color: Colors.primary,
     desc: 'I want to track and improve my own wellness',
@@ -31,7 +33,7 @@ const ROLES: { role: UserRole; icon: string; title: string; desc: string; featur
   },
   {
     role: 'clinician',
-    icon: '🩺',
+    icon: 'medkit-outline',
     title: 'Professional',
     color: Colors.accent,
     desc: 'I am a doctor, clinician, neurosurgeon, physiotherapist, or physical therapist',
@@ -86,7 +88,7 @@ export default function RoleSelectScreen() {
             {/* Header row */}
             <View style={styles.roleCardHeader}>
               <View style={[styles.roleIconWrap, { backgroundColor: r.color + '20' }]}>
-                <Text style={styles.roleIcon}>{r.icon}</Text>
+                <Ionicons name={r.icon} size={26} color={r.color} />
               </View>
               <View style={styles.roleHeaderText}>
                 <Text style={[styles.roleTitle, selected === r.role && { color: r.color }]}>{r.title}</Text>
@@ -114,7 +116,7 @@ export default function RoleSelectScreen() {
         {selected === 'clinician' && (
           <View style={styles.clinicianNote}>
             <Text style={styles.clinicianNoteText}>
-              🔒  Clinician accounts require a verified work email and are subject to additional compliance checks before full access is granted.
+              <Ionicons name="lock-closed-outline" size={13} />  Clinician accounts require a verified work email and are subject to additional compliance checks before full access is granted.
             </Text>
           </View>
         )}

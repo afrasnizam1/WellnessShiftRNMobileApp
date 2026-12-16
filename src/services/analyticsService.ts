@@ -93,15 +93,15 @@ export function buildInsightLines(
   if (change > 0.1) {
     lines.push(`Your wellness score improved by ${change.toFixed(1)} points over the past ${periodLabel.toLowerCase()}.`);
   } else if (change < -0.1) {
-    lines.push(`Your score dipped by ${Math.abs(change).toFixed(1)} points — focus on daily plan tasks to recover.`);
+    lines.push(`Your score dipped by ${Math.abs(change).toFixed(1)} points, focus on daily plan tasks to recover.`);
   } else {
-    lines.push('Your score has been steady — small daily wins will move the needle.');
+    lines.push('Your score has been steady, small daily wins will move the needle.');
   }
   if (worst) {
     lines.push(`${worst.label} is your biggest opportunity for improvement.`);
   }
   if (best) {
-    lines.push(`${best.label} is your strongest category — keep building on it.`);
+    lines.push(`${best.label} is your strongest category, keep building on it.`);
   }
   return lines;
 }

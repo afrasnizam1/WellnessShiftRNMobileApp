@@ -62,7 +62,7 @@ export const LEARNING_GUIDES: LearningGuide[] = [
     subtitle: 'How sleep affects health, energy, and performance',
     icon: 'moon-outline',
     imageUrl: 'https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?w=900&q=90',
-    fallbackColors: ['#4338CA', '#7C3AED'],
+    fallbackColors: ['#4338CA', '#8B42A3'],
   },
   {
     id: 'stress-mindfulness',
@@ -78,7 +78,7 @@ export const LEARNING_GUIDES: LearningGuide[] = [
     subtitle: 'Why water matters and how to stay properly hydrated',
     icon: 'water-outline',
     imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=900&q=90',
-    fallbackColors: ['#0891B2', '#2563EB'],
+    fallbackColors: ['#0891B2', '#8B42A3'],
   },
   {
     id: 'gut-health',
@@ -118,7 +118,7 @@ export const LEARNING_GUIDES: LearningGuide[] = [
     subtitle: 'Build routines that stick for the long term',
     icon: 'repeat-outline',
     imageUrl: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=900&q=90&auto=format&fit=crop',
-    fallbackColors: ['#7C3AED', '#4338CA'],
+    fallbackColors: ['#8B42A3', '#4338CA'],
   },
 ];
 

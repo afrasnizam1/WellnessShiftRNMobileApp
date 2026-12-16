@@ -10,7 +10,9 @@ import { useAppStore } from '../store';
 import { firebaseAuth, userService, wellnessService } from '../services/firebase';
 import { isFirstRunAccount, onboardingStorage } from '../services/onboardingStorage';
 import { contentsquareService } from '../services/contentsquareService';
-import { Colors, navigationTheme } from '../theme';
+import { Colors, navigationTheme, navigationThemeStarlight, STARLIGHT_BASE } from '../theme';
+import { SurfaceToneContext } from '../theme/surfaceTone';
+import { useHomeLook } from '../screens/home/homeLook';
 import type { RootStackParamList, UserProfile } from '../types';
 
 import { ClinicianStackNavigator } from './ClinicianStackNavigator';
@@ -316,6 +318,7 @@ export default function RootNavigator() {
   const guestNavActiveRef = useRef(false);
   const lastCsqScreenviewRef = useRef<string | null>(null);
   /** Signed in with Firebase, but the profile could not be loaded. */
+  const homeLook = useHomeLook();
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const retryProfileLoadRef = useRef<(() => Promise<void>) | null>(null);
 
@@ -605,6 +608,21 @@ export default function RootNavigator() {
     }
   }, [user?.uid, user?.role, setClinicianProfileReady, setHasSeenIntro, setAuthLoading]);
 
+  // Patients: register this phone for push (care plans, messages) every time they're in the app.
+  // Onboarding's notification screen can run before the account exists, so it can't do this alone.
+  useEffect(() => {
+    if (!user?.uid || user.role !== 'patient' || !user.onboardingComplete) return;
+    notificationService.registerDevice(user.uid, 'patient').catch(() => {});
+    const unsub = notificationService.onTokenRefresh(user.uid, () => {});
+    return () => {
+      try {
+        unsub?.();
+      } catch {
+        /* ignore */
+      }
+    };
+  }, [user?.uid, user?.role, user?.onboardingComplete]);
+
   useEffect(() => {
     if (!user || user.role !== 'patient' || user.onboardingComplete) {
       setOnboardingRoute(null);
@@ -641,7 +659,7 @@ export default function RootNavigator() {
     let settled = false;
     const timeoutId = setTimeout(() => {
       if (cancelled || settled) return;
-      console.warn('[RootNavigator] clinician gate timeout — clearing spinner (keeping resolved flag)');
+      console.warn('[RootNavigator] clinician gate timeout, clearing spinner (keeping resolved flag)');
       // Do NOT force clinicianProfileReady=false — that incorrectly re-onboards
       // clinicians whose profile check is merely slow.
       setClinicianGateReady(true);
@@ -751,10 +769,16 @@ export default function RootNavigator() {
     firebaseAnalytics.logScreenView(next).catch(() => {});
   };
 
+  // Starlight (the dark design) applies to Home only; the rest of the app stays light.
+  // Flip this to cover the whole signed-in app again.
+  const STARLIGHT_APP_WIDE = false;
+  const starlight = STARLIGHT_APP_WIDE && homeLook === 'glass' && (showPatientMain || showClinician);
+
   return (
+    <SurfaceToneContext.Provider value={starlight ? 'dark' : null}>
     <NavigationContainer
       ref={navigationRef}
-      theme={navigationTheme}
+      theme={starlight ? navigationThemeStarlight : navigationTheme}
       key={`${user?.uid ?? 'guest'}-${sessionEpoch}-${user?.role ?? 'none'}-${user?.onboardingComplete ? 'main' : 'onboard'}-${launchWelcomeGate}-${user?.role === 'clinician' ? (clinicianProfileReady ? 'portal' : 'clinician-onboard') : 'n'}`}
       onReady={() => {
         lastCsqScreenviewRef.current = null;
@@ -765,7 +789,12 @@ export default function RootNavigator() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          contentStyle: { flex: 1, backgroundColor: Colors.background },
+          // Swipe right from anywhere on the screen to go back (iOS).
+          gestureEnabled: true,
+          fullScreenGestureEnabled: true,
+          // Swipe must start near the left edge so it never fights carousels, sliders or the 3D sphere.
+          gestureResponseDistance: { start: 80 },
+          contentStyle: { flex: 1, backgroundColor: starlight ? STARLIGHT_BASE : Colors.background },
         }}
         initialRouteName={initialRouteName}
       >
@@ -840,5 +869,6 @@ export default function RootNavigator() {
         ) : null}
       </Stack.Navigator>
     </NavigationContainer>
+    </SurfaceToneContext.Provider>
   );
 }

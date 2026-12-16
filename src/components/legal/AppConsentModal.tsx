@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.borderLight,
     backgroundColor: Colors.surface,
   },
-  navTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  navTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   close: { fontSize: Typography.size.sm, fontWeight: '600', color: Colors.primary },
   tabRow: {
     flexDirection: 'row',
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderLight,
     gap: Spacing.xs,
   },
-  sectionTitle: { fontSize: Typography.size.base, fontWeight: '700', color: Colors.text },
+  sectionTitle: { fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   sectionBody: { fontSize: Typography.size.sm, color: Colors.textSecondary, lineHeight: 21 },
   footer: {
     padding: Spacing.base,

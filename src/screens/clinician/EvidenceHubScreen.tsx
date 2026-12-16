@@ -27,7 +27,7 @@ export default function EvidenceHubScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.disclaimer}>
-          Summaries for education only — not medical advice. Verify sources before clinical use.
+          Summaries for education only, not medical advice. Verify sources before clinical use.
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {CATEGORIES.map((c) => (

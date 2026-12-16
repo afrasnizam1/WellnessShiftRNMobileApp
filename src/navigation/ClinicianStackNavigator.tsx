@@ -29,7 +29,7 @@ const Stack = createNativeStackNavigator<ClinicianStackParamList>();
 
 export function ClinicianStackNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, gestureResponseDistance: { start: 80 } }}>
       <Stack.Screen name={Screen.clinicianTabs} component={ClinicianTabNavigator} />
       <Stack.Screen name={Screen.clinicianInbox} component={ClinicianInboxScreen} />
       <Stack.Screen name={Screen.patientDetail} component={PatientDetailScreen} />

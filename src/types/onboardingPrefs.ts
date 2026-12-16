@@ -17,7 +17,7 @@ export const CLINICIAN_CONNECT_ELIGIBILITY =
   'You can connect with a professional on Wellness Shift. Doctors, clinicians, neurosurgeons, physiotherapists, physical therapists, and other registered practitioners can share a care plan and message you. Ask them for their invite code, then enter it in My Care. This is support and education, not a diagnosis. It is not a directory and not a drop-in booking service.';
 
 export const CLINICIAN_CONNECT_SHORT =
-  'Doctor, physio, or therapist. Use their invite code in My Care';
+  'Your doctor, physio or therapist sends your plan and sees your progress between visits';
 
 /** Professions a professional account can register as. */
 export const PROFESSIONAL_SPECIALTIES = [

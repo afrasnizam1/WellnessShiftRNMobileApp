@@ -15,7 +15,7 @@ import { useAppStore } from '../../store';
 import type { DailyActivityPoint } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 
-const ORANGE = '#FF9500';
+const ORANGE = '#E8833A';
 const MOVE_GOAL = 600;
 const EXERCISE_GOAL = 30;
 const STAND_GOAL = 12;
@@ -165,7 +165,7 @@ export default function StepsDetailScreen() {
                 <Text style={styles.metricUnit}>min</Text>
               </View>
               <View style={styles.metricRow}>
-                <Text style={[styles.metricLabel, { color: '#007AFF' }]}>Stand</Text>
+                <Text style={[styles.metricLabel, { color: '#8B42A3' }]}>Stand</Text>
                 <Text style={styles.metricValue}>{standHours.toLocaleString()}</Text>
                 <Text style={styles.metricUnit}>hr</Text>
               </View>

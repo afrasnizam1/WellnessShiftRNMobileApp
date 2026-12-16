@@ -24,6 +24,7 @@ class HologramSceneUIView: UIView {
 
   private let sceneView = SCNView()
   private var modelContainer: SCNNode?
+  private var currentPreset: HologramLoader.Preset?
   private let loadingOverlay = UIView()
   private let loadingSpinner = UIActivityIndicatorView(style: .large)
   private let loadingLabel = UILabel()
@@ -57,7 +58,7 @@ class HologramSceneUIView: UIView {
 
     loadingLabel.text = "Downloading 3D model…"
     loadingLabel.textColor = UIColor.white.withAlphaComponent(0.85)
-    loadingLabel.font = .systemFont(ofSize: 13, weight: .medium)
+    loadingLabel.font = UIFont(name: "Figtree-Medium", size: 13) ?? .systemFont(ofSize: 13, weight: .medium)
     loadingLabel.textAlignment = .center
     loadingLabel.translatesAutoresizingMaskIntoConstraints = false
     loadingOverlay.addSubview(loadingLabel)
@@ -151,6 +152,7 @@ class HologramSceneUIView: UIView {
         .checkConsistency: true,
       ])
       sceneView.scene = scene
+      currentPreset = preset
       modelContainer = HologramLoader.apply(preset: preset, to: scene, sceneView: sceneView)
       updateAutoRotate()
       print("✅ HologramSceneView: loaded \(fileName).usdz (\(preset.rawValue))")
@@ -163,8 +165,11 @@ class HologramSceneUIView: UIView {
   private func updateAutoRotate() {
     guard let node = modelContainer else { return }
     node.removeAction(forKey: "idleSpin")
-    guard autoRotate else { return }
-    let spin = SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 28))
+    // The brain always turns, clockwise seen from above (negative turn about the vertical axis).
+    let isBrain = currentPreset == .brain
+    guard autoRotate || isBrain else { return }
+    let turn: CGFloat = isBrain ? -.pi * 2 : .pi * 2
+    let spin = SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: turn, z: 0, duration: isBrain ? 24 : 40))
     node.runAction(spin, forKey: "idleSpin")
   }
 }
@@ -172,12 +177,24 @@ class HologramSceneUIView: UIView {
 // MARK: - Loader (mirrors native Hologram*3DView / BeatingHeart3DView)
 
 enum HologramLoader {
-  /// On-Demand Resource tag reserved for future large packs (App Store only).
-  /// Simulator/local debug does not reliably serve ODR, so models ship in the base bundle.
+  /// On-Demand Resource tag for the anatomy models (about 70 MB). They are not part of the
+  /// App Store download: the App Store serves them the first time a model is opened.
+  /// Local / Xcode installs embed the packs next to the app (OnDemandResources/), which
+  /// bundleURL also finds.
   static let onDemandTag = "holograms_large"
 
-  /// Empty while models are bundled — ODR download path kept for a future App Store setup.
-  static let onDemandModels: Set<String> = []
+  /// Every model tagged holograms_large in the Xcode project (Resources build phase).
+  static let onDemandModels: Set<String> = [
+    "Beating-heart",
+    "Brain_hologram",
+    "Ecorche_-_Anatomy_study",
+    "Free_Pack_-_Human_Skeleton",
+    "Male_Full_Body_Ecorche",
+    "Realistic_Human_Stomach",
+    "Struktur_Paru-Paru_Manusia_3D_Model",
+    "adult_heart_and_bronchial_airways",
+    "adult_heart_and_lungs",
+  ]
 
   enum Preset: String {
     case brain
@@ -204,9 +221,12 @@ enum HologramLoader {
 
     // Debug / local ODR: asset packs live next to the .app under OnDemandResources/
     if let resourceURL = Bundle.main.resourceURL {
-      let odrRoot = resourceURL
-        .deletingLastPathComponent()
-        .appendingPathComponent("OnDemandResources", isDirectory: true)
+      // Packs sit inside the .app when EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE=YES (local phone /
+      // simulator builds), or next to it for some Xcode installs.
+      for odrRoot in [
+        resourceURL.appendingPathComponent("OnDemandResources", isDirectory: true),
+        resourceURL.deletingLastPathComponent().appendingPathComponent("OnDemandResources", isDirectory: true),
+      ] {
       if let enumerator = FileManager.default.enumerator(
         at: odrRoot,
         includingPropertiesForKeys: nil,
@@ -216,6 +236,7 @@ enum HologramLoader {
         for case let fileURL as URL in enumerator where fileURL.lastPathComponent == target {
           return fileURL
         }
+      }
       }
     }
     return nil
@@ -289,8 +310,16 @@ enum HologramLoader {
     if naturalColor {
       applyNaturalAnatomyMaterials(on: container, splitSkeleton: preset == .anatomy)
     }
-    scene.lightingEnvironment.contents = UIColor(white: naturalColor ? 0.88 : 0.55, alpha: 1)
-    scene.lightingEnvironment.intensity = naturalColor ? 1.35 : 0.85
+    if naturalColor {
+      // Studio-style reflections (bright overhead softbox, dark floor) give muscle real
+      // highlights and falloff; a flat grey environment made everything look painted.
+      scene.lightingEnvironment.contents = studioEnvironmentImage()
+      scene.lightingEnvironment.intensity = 1.1
+      sceneView.antialiasingMode = .multisampling4X
+    } else {
+      scene.lightingEnvironment.contents = UIColor(white: 0.55, alpha: 1)
+      scene.lightingEnvironment.intensity = 0.85
+    }
     addLights(to: scene.rootNode, accent: accent, accentIntensity: accentIntensity, naturalColor: naturalColor)
 
     let (_, framed) = modelBounds(for: root)
@@ -315,29 +344,52 @@ enum HologramLoader {
   /// Skinned/morph USDZ — keep the hierarchy intact, but scale/center the top-level
   /// content so the embedded AR camera cannot leave us inside the mesh.
   private static func applyBeatingHeart(to scene: SCNScene, sceneView: SCNView) {
+    // Skinned + animated USDZ: never move, re-pivot or rescale its nodes (that detaches the
+    // mesh from its bones and leaves an empty view). Leave the model as authored and frame
+    // the camera on its real bounds instead.
     let root = scene.rootNode
-    revealMaterials(on: root)
     disableEmbeddedCameras(in: root)
-    addLights(to: root, accent: .red, accentIntensity: 1200, naturalColor: false)
     playEmbeddedAnimations(on: root)
     sceneView.isPlaying = true
     sceneView.autoenablesDefaultLighting = true
     sceneView.cameraControlConfiguration.autoSwitchToFreeCamera = false
     sceneView.cameraControlConfiguration.allowsTranslation = false
 
-    let targetSize: Float = 1.45
+    let (mn, mx) = root.boundingBox
+    let center = SCNVector3((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2)
+    let size = max(Float(0.001), max(mx.x - mn.x, max(mx.y - mn.y, mx.z - mn.z)))
     let fieldOfView: CGFloat = 52
-    let fill: Float = 2.8
-    normalizeContent(in: root, targetSize: targetSize)
-    frameCameraOnOrigin(in: scene, sceneView: sceneView, fieldOfView: fieldOfView, fill: fill)
+    let fov = Float(fieldOfView) * .pi / 180
+    // A little room around it so the beat never clips the edges.
+    let distance = (size / 2) / tan(fov / 2) * 1.3
 
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-      normalizeContent(in: root, targetSize: targetSize)
-      frameCameraOnOrigin(in: scene, sceneView: sceneView, fieldOfView: fieldOfView, fill: fill)
-    }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-      frameCameraOnOrigin(in: scene, sceneView: sceneView, fieldOfView: fieldOfView, fill: fill)
-    }
+    let cameraNode = SCNNode()
+    cameraNode.name = "WellnessShiftFramingCamera"
+    let camera = SCNCamera()
+    camera.fieldOfView = fieldOfView
+    camera.zNear = Double(size) * 0.01
+    camera.zFar = Double(size) * 30
+    camera.automaticallyAdjustsZRange = false
+    cameraNode.camera = camera
+    cameraNode.position = SCNVector3(center.x, center.y, center.z + distance)
+    cameraNode.look(at: center)
+    root.addChildNode(cameraNode)
+    sceneView.pointOfView = cameraNode
+    sceneView.defaultCameraController.pointOfView = cameraNode
+    sceneView.defaultCameraController.target = center
+
+    let ambient = SCNNode()
+    ambient.light = SCNLight()
+    ambient.light?.type = .ambient
+    ambient.light?.intensity = 600
+    root.addChildNode(ambient)
+    let key = SCNNode()
+    key.light = SCNLight()
+    key.light?.type = .directional
+    key.light?.intensity = 1200
+    key.position = SCNVector3(center.x, center.y + distance, center.z + distance)
+    key.look(at: center)
+    root.addChildNode(key)
   }
 
   private static func disableEmbeddedCameras(in root: SCNNode) {
@@ -370,13 +422,15 @@ enum HologramLoader {
     in scene: SCNScene,
     sceneView: SCNView,
     fieldOfView: CGFloat,
-    fill: Float
+    fill: Float,
+    minDistance: Float = 1.7
   ) {
     let root = scene.rootNode
-    let (_, maxDimension) = modelBounds(for: root)
+    // Aim at the heart's real centre (an animated mesh can sit off the origin), so it's dead centre.
+    let (center, maxDimension) = modelBounds(for: root)
     let visible = max(maxDimension, 0.8)
     let fov = Float(fieldOfView) * .pi / 180
-    let distance = max((visible / 2) / tan(fov / 2) * fill, 3.4)
+    let distance = max((visible / 2) / tan(fov / 2) * fill, minDistance)
 
     let cameraNode: SCNNode
     if let existing = root.childNode(withName: "WellnessShiftFramingCamera", recursively: false),
@@ -393,12 +447,12 @@ enum HologramLoader {
     cameraNode.camera?.zNear = 0.05
     cameraNode.camera?.zFar = 120
     cameraNode.camera?.automaticallyAdjustsZRange = false
-    cameraNode.position = SCNVector3(0, 0, distance)
+    cameraNode.position = SCNVector3(center.x, center.y, center.z + distance)
     cameraNode.eulerAngles = SCNVector3Zero
-    cameraNode.look(at: SCNVector3Zero)
+    cameraNode.look(at: center)
     sceneView.pointOfView = cameraNode
     sceneView.defaultCameraController.pointOfView = cameraNode
-    sceneView.defaultCameraController.target = SCNVector3Zero
+    sceneView.defaultCameraController.target = center
   }
 
   private static func revealMaterials(on root: SCNNode) {
@@ -536,19 +590,27 @@ enum HologramLoader {
       for material in geometry.materials {
         material.isDoubleSided = true
         material.lightingModel = .physicallyBased
-        material.metalness.contents = 0.04
-        material.roughness.contents = 0.62
+        material.metalness.contents = 0.0
+        material.roughness.contents = 0.5
         material.emission.contents = UIColor.black
         material.emission.intensity = 0
       }
 
       guard splitSkeleton else {
         for material in geometry.materials {
-          if isNearWhite(material.diffuse.contents) {
+          let hasTexture = material.diffuse.contents != nil && !(material.diffuse.contents is UIColor)
+          if hasTexture {
+            // Keep the authored colour + normal maps: they carry the fibre detail.
+            material.diffuse.intensity = 1.0
+            material.normal.intensity = 1.0
+            material.roughness.contents = 0.48
+          } else if isNearWhite(material.diffuse.contents) {
             material.diffuse.contents = muscle
-            material.metalness.contents = 0.03
-            material.roughness.contents = 0.68
+            material.roughness.contents = 0.55
           }
+          // Thin moist sheen on tissue, the main cue that reads as "real" rather than plastic.
+          material.clearCoat.contents = 0.22
+          material.clearCoatRoughness.contents = 0.35
         }
         return
       }
@@ -672,6 +734,10 @@ enum HologramLoader {
   }
 
   private static func addLights(to root: SCNNode, accent: UIColor, accentIntensity: CGFloat, naturalColor: Bool = false) {
+    if naturalColor {
+      addStudioLights(to: root)
+      return
+    }
     let directional = SCNNode()
     directional.light = SCNLight()
     directional.light?.type = .directional
@@ -705,12 +771,87 @@ enum HologramLoader {
     root.addChildNode(accentLight)
   }
 
+  /// Three-point studio rig: warm shadow-casting key, soft cool fill, strong back rim.
+  private static func addStudioLights(to root: SCNNode) {
+    let key = SCNNode()
+    key.light = SCNLight()
+    key.light?.type = .directional
+    key.light?.intensity = 1250
+    key.light?.color = UIColor(red: 1.0, green: 0.96, blue: 0.91, alpha: 1)
+    key.light?.castsShadow = true
+    key.light?.shadowMode = .deferred
+    key.light?.shadowRadius = 6
+    key.light?.shadowSampleCount = 16
+    key.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+    key.light?.shadowColor = UIColor.black.withAlphaComponent(0.55)
+    key.light?.orthographicScale = 2.5
+    key.eulerAngles = SCNVector3(-Float.pi / 4, Float.pi / 5, 0)
+    root.addChildNode(key)
+
+    let fill = SCNNode()
+    fill.light = SCNLight()
+    fill.light?.type = .directional
+    fill.light?.intensity = 280
+    fill.light?.color = UIColor(red: 0.86, green: 0.91, blue: 1.0, alpha: 1)
+    fill.eulerAngles = SCNVector3(-Float.pi / 10, -Float.pi / 3, 0)
+    root.addChildNode(fill)
+
+    // Rim from behind: outlines the body against the black stage.
+    let rim = SCNNode()
+    rim.light = SCNLight()
+    rim.light?.type = .directional
+    rim.light?.intensity = 900
+    rim.light?.color = UIColor(red: 0.92, green: 0.95, blue: 1.0, alpha: 1)
+    rim.eulerAngles = SCNVector3(-Float.pi / 8, Float.pi, 0)
+    root.addChildNode(rim)
+
+    let ambient = SCNNode()
+    ambient.light = SCNLight()
+    ambient.light?.type = .ambient
+    ambient.light?.intensity = 120
+    root.addChildNode(ambient)
+  }
+
+  /// Equirectangular studio gradient used for image-based lighting.
+  private static func studioEnvironmentImage() -> UIImage {
+    let size = CGSize(width: 512, height: 256)
+    return UIGraphicsImageRenderer(size: size).image { ctx in
+      let cg = ctx.cgContext
+      let colors = [
+        UIColor(white: 1.0, alpha: 1).cgColor,   // overhead softbox
+        UIColor(white: 0.62, alpha: 1).cgColor,
+        UIColor(white: 0.18, alpha: 1).cgColor,  // horizon
+        UIColor(white: 0.04, alpha: 1).cgColor,  // floor
+      ] as CFArray
+      let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.22, 0.52, 1])!
+      cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+      // Two vertical strip lights for long highlights along the limbs.
+      cg.setFillColor(UIColor(white: 1, alpha: 0.85).cgColor)
+      cg.fill(CGRect(x: size.width * 0.18, y: size.height * 0.15, width: 18, height: size.height * 0.4))
+      cg.fill(CGRect(x: size.width * 0.68, y: size.height * 0.15, width: 14, height: size.height * 0.4))
+    }
+  }
+
   private static func setupCamera(on sceneView: SCNView, in scene: SCNScene, distance: Float, fieldOfView: CGFloat, hdr: Bool = false) {
     let cameraNode = SCNNode()
     cameraNode.camera = SCNCamera()
     cameraNode.camera?.fieldOfView = fieldOfView
     cameraNode.camera?.automaticallyAdjustsZRange = true
     cameraNode.camera?.wantsHDR = hdr
+    if hdr {
+      cameraNode.camera?.wantsExposureAdaptation = false
+      cameraNode.camera?.exposureOffset = -0.1
+      cameraNode.camera?.minimumExposure = -1
+      cameraNode.camera?.maximumExposure = 1
+      cameraNode.camera?.contrast = 0.12
+      cameraNode.camera?.saturation = 1.05
+      cameraNode.camera?.bloomIntensity = 0
+      // Darkens creases between muscles so the form reads in 3D.
+      cameraNode.camera?.screenSpaceAmbientOcclusionIntensity = 1.1
+      cameraNode.camera?.screenSpaceAmbientOcclusionRadius = 0.06
+      cameraNode.camera?.screenSpaceAmbientOcclusionNormalThreshold = 0.3
+      cameraNode.camera?.screenSpaceAmbientOcclusionDepthThreshold = 0.2
+    }
     cameraNode.position = SCNVector3(0, 0, distance)
     cameraNode.look(at: SCNVector3(0, 0, 0))
     scene.rootNode.addChildNode(cameraNode)

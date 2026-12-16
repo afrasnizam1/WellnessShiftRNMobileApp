@@ -55,7 +55,7 @@ export default function NotificationPermissionScreen() {
           <IconBadge name="notifications-outline" color={Colors.brand} size="lg" />
           <Text style={styles.title}>Build your daily habit</Text>
           <Text style={styles.subtitle}>
-            Gentle reminders for check-ins, your daily plan, and mindfulness — only when you want them.
+            Gentle reminders for check-ins, your daily plan, and mindfulness, only when you want them.
           </Text>
         </View>
 
