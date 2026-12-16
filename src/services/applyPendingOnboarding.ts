@@ -4,6 +4,7 @@ import type { MoodLevel } from '../types';
 import { pendingBelongsTo, pendingOnboardingStorage } from './pendingOnboardingStorage';
 import { onboardingStorage } from './onboardingStorage';
 import { userService, wellnessService } from './firebase';
+import { scoreEngine } from './scoreEngine';
 import { checkInService } from './checkInService';
 
 /** Apply pre-auth quiz/goals to the account and return the latest profile. */
@@ -70,6 +71,8 @@ export async function applyPendingOnboardingToAccount(uid: string): Promise<bool
     // overwrite any newer check-in. Only guest scores are copied across.
     if (!pending.ownerUid) {
       await wellnessService.saveScore(uid, pending.wellnessScore);
+      // The quiz result is the floor that inactive areas decay back to.
+      await scoreEngine.setBaseline(uid, pending.wellnessScore);
     }
     await onboardingStorage.markQuizComplete(uid);
     if (pending.quizAnswers) {

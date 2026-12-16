@@ -8,6 +8,7 @@ import { signOutCurrentUser } from './authSession';
 
 const USER_SUBCOLLECTIONS = [
   'wellnessScores',
+  'scoreLedger',
   'dailyPlans',
   'carePlans',
   'habits',

@@ -26,6 +26,10 @@ interface AppState {
   setDailyPlan: (plan: DailyPlan | null) => void;
   markTaskComplete: (taskId: string) => void;
   setGymVisit: (visited: boolean) => void;
+  /** scoreEngine action keys already counted today (e.g. "module:breathing"). */
+  todaysScoreActions: string[];
+  setTodaysScoreActions: (keys: string[]) => void;
+  addTodaysScoreAction: (key: string) => void;
   checkInStreak: number;
   hasCheckedInToday: boolean;
   todaysCheckIn: DailyCheckIn | null;
@@ -114,6 +118,14 @@ export const useAppStore = create<AppState>((set) => ({
         },
       };
     }),
+  todaysScoreActions: [],
+  setTodaysScoreActions: (todaysScoreActions) => set({ todaysScoreActions }),
+  addTodaysScoreAction: (key) =>
+    set((state) =>
+      state.todaysScoreActions.includes(key)
+        ? state
+        : { todaysScoreActions: [...state.todaysScoreActions, key] },
+    ),
   setGymVisit: (visited) =>
     set((state) => {
       if (!state.dailyPlan) return state;
@@ -184,6 +196,7 @@ export const useAppStore = create<AppState>((set) => ({
       wellnessScore: null,
       lastQuizAnswers: null,
       dailyPlan: null,
+      todaysScoreActions: [],
       activity: null,
       insights: [],
       chatMessages: [],

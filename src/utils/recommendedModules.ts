@@ -118,3 +118,17 @@ export function getScoreImprovementAdvice(
     };
   });
 }
+
+/**
+ * Areas a module improves besides its own wellnessCategory: every category whose
+ * "How to improve" list recommends it. Used so finishing a module recommended for
+ * a low area (e.g. Social) actually moves that area.
+ */
+export function secondaryCategoriesForModule(
+  moduleId: string,
+  primary?: WellnessCategoryKey,
+): WellnessCategoryKey[] {
+  return (Object.keys(CATEGORY_MODULE_IDS) as WellnessCategoryKey[]).filter(
+    (key) => key !== primary && CATEGORY_MODULE_IDS[key].includes(moduleId),
+  );
+}

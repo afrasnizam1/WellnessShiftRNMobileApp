@@ -397,6 +397,16 @@ export const contentsquareService = {
     publishScreenview(screenview);
   },
 
+  /** Wellness score loop events (module_completed, score_changed). */
+  trackScoreEvent: (name: string, properties: Record<string, string | number>) => {
+    if (!canUseContentsquare() || !analyticsActive) return;
+    try {
+      CSQ.trackEvent(name, properties);
+    } catch (error) {
+      logger.warn('[contentsquare] trackScoreEvent failed', error);
+    }
+  },
+
   trackSubscriptionPurchase: (
     productId: string,
     price: number,

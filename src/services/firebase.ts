@@ -356,6 +356,10 @@ export const planService = {
 };
 
 export const wellnessScoreService = {
+  /**
+   * @deprecated Use `scoreEngine.recordWellnessAction` (or the
+   * `useRecordWellnessAction` hook) so daily limits and history apply.
+   */
   applyTaskCompletionBoost: async (
     uid: string,
     category: WellnessCategoryKey,

@@ -15,6 +15,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../theme';
 import { AppCard, AnimatedPressable, ScreenHeader } from '../../components/ui';
 import AppScreen from '../../components/common/AppScreen';
+import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 import {
   HIGH_PROTEIN_MEALS,
   HIGH_PROTEIN_SLOT_FILTERS,
@@ -89,6 +90,8 @@ export default function HighProteinMealsScreen() {
           Portions are guides, not medical advice. Adjust for your calorie and protein goals, or talk to a
           dietitian for personalised plans.
         </Text>
+
+        <ModuleCompleteButton moduleId="high-protein-meals" label="I've picked my meals" />
       </ScrollView>
 
       <MealDetailModal key={selected?.id ?? 'closed'} meal={selected} onClose={() => setSelected(null)} />

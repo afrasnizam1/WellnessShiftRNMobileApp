@@ -13,6 +13,7 @@ import type { FitnessModule } from '../../types';
 import { getGuidedProgram } from '../../data/guidedProgramContent';
 import AppScreen from '../../components/common/AppScreen';
 import MindfulnessToolkit from '../../components/fitness/MindfulnessToolkit';
+import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 
 
 /** Seconds for a step from text like "1 min", "30s", "10–15 min", "30s each leg". Null when it is reps. */
@@ -216,6 +217,8 @@ export default function GuidedProgramScreen() {
             </View>
           ))}
         </View>
+
+        <ModuleCompleteButton moduleId={module.id} label="I've done this session" />
 
         <View style={{ height: Spacing.xl }} />
       </ScrollView>

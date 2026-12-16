@@ -5,6 +5,19 @@ import { Colors, Typography, Spacing, fitnessModuleIonIcon } from '../../theme';
 import { AppCard, AnimatedPressable, IconBadge } from '../ui';
 import { scoreLabelColor } from '../analytics';
 import type { ScoreImprovementAdvice } from '../../utils/recommendedModules';
+import { useAppStore } from '../../store';
+import { actionKeyFor } from '../../services/scoreEngine';
+import { SCORE_RULES, computeAward } from '../../services/scoreRules';
+
+/** Modules that open another module's screen, so they're counted under that id. */
+const COUNTED_AS: Record<string, string> = {
+  'sleep-tools': 'sleep-debt',
+};
+
+function isDoneToday(moduleId: string, doneKeys: string[]): boolean {
+  const ids = [moduleId, COUNTED_AS[moduleId]].filter(Boolean) as string[];
+  return ids.some((id) => doneKeys.includes(actionKeyFor({ source: 'module', sourceId: id })));
+}
 
 type Props = {
   plan: ScoreImprovementAdvice[];
@@ -13,6 +26,7 @@ type Props = {
 };
 
 export default function ScoreImprovementCard({ plan, canOpenModules, onOpenModule }: Props) {
+  const doneKeys = useAppStore((s) => s.todaysScoreActions);
   if (plan.length === 0) return null;
 
   return (
@@ -20,7 +34,7 @@ export default function ScoreImprovementCard({ plan, canOpenModules, onOpenModul
       <Text style={styles.sectionTitle}>How to improve your score & age</Text>
       <Text style={styles.sectionSub}>
         {canOpenModules
-          ? 'Your lowest quiz areas. Tap a module to start it in Fitness Hub.'
+          ? 'Your lowest areas. Finish a module to raise that score — each one counts once a day.'
           : 'Your lowest quiz areas. After you finish setup, open Fitness Hub and start with these.'}
       </Text>
       {plan.map((item, index) => (
@@ -33,7 +47,12 @@ export default function ScoreImprovementCard({ plan, canOpenModules, onOpenModul
             </Text>
           </View>
           <Text style={styles.adviceWhy}>{item.why}</Text>
-          {item.modules.map((module) => (
+          {item.modules.map((module) => {
+            const done = isDoneToday(module.id, doneKeys);
+            // Points this module adds to the area it's recommended for.
+            const share = module.wellnessCategory === item.categoryKey ? 1 : SCORE_RULES.secondaryFactor;
+            const estimate = computeAward(SCORE_RULES.points.module * share, item.score, 0).points;
+            return (
             <AnimatedPressable
               key={module.id}
               style={styles.moduleRow}
@@ -47,11 +66,22 @@ export default function ScoreImprovementCard({ plan, canOpenModules, onOpenModul
                 <Text style={styles.moduleTitle}>{module.title}</Text>
                 <Text style={styles.moduleSub}>{module.subtitle}</Text>
               </View>
+              {done ? (
+                <View style={[styles.pill, styles.pillDone]} accessibilityLabel="Done today">
+                  <Ionicons name="checkmark" size={12} color={Colors.success} />
+                  <Text style={[styles.pillText, { color: Colors.success }]}>Done today</Text>
+                </View>
+              ) : estimate > 0 ? (
+                <View style={[styles.pill, { backgroundColor: item.categoryColor + '18' }]}>
+                  <Text style={[styles.pillText, { color: item.categoryColor }]}>+{estimate.toFixed(2)}</Text>
+                </View>
+              ) : null}
               {canOpenModules ? (
                 <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
               ) : null}
             </AnimatedPressable>
-          ))}
+            );
+          })}
         </View>
       ))}
     </AppCard>
@@ -71,6 +101,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.borderLight,
   },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  pillDone: { backgroundColor: Colors.success + '18' },
+  pillText: { fontSize: Typography.size.xs, fontWeight: '700' },
   moduleTitle: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text },
   moduleSub: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginTop: 2 },
   adviceBlock: {

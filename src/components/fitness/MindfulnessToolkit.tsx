@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -6,6 +6,9 @@ import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from
 import { Screen } from '../../navigation/screenNames';
 import AppScreen from '../common/AppScreen';
 import { BrandButton } from '../ui';
+import ScoreGainBanner from '../wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import type { IoniconName } from '../../theme/icons';
 
 type Tool = {
@@ -105,6 +108,14 @@ export default function MindfulnessToolkit() {
   const [step, setStep] = useState(0);
   const tool = TOOLS.find((item) => item.id === toolId) ?? null;
   const done = tool != null && step >= tool.steps.length;
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { recordModule } = useRecordWellnessAction();
+
+  // Finishing any practice counts towards the wellness score (once per day).
+  useEffect(() => {
+    if (!done) return;
+    recordModule('mindfulness-toolkit').then(setAward).catch(() => {});
+  }, [done, recordModule]);
 
   const openTool = (id: string) => {
     setToolId(id);
@@ -165,6 +176,7 @@ export default function MindfulnessToolkit() {
           </>
         ) : done ? (
           <View style={styles.doneCard}>
+            <ScoreGainBanner award={award} />
             <Text style={styles.doneTitle}>That’s the practice.</Text>
             <Text style={styles.doneBody}>
               You don’t need to feel different. You interrupted the spiral. Use the same tool the next time this feeling shows up.

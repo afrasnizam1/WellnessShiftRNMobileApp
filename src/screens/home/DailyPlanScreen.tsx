@@ -7,7 +7,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
-import { planService, wellnessScoreService } from '../../services/firebase';
+import { planService } from '../../services/firebase';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import { gamificationService } from '../../services/gamificationService';
 import GymVisitSection from '../../components/home/GymVisitSection';
 import { navigateToLinkedModule } from '../../utils/fitnessNavigation';
@@ -22,6 +23,7 @@ export default function DailyPlanScreen() {
     user, dailyPlan, wellnessScore,
     markTaskComplete, setGymVisit, setWellnessScore, setDailyPlan,
   } = useAppStore();
+  const { record: recordWellnessAction } = useRecordWellnessAction();
   const [completing, setCompleting] = useState<string | null>(null);
 
   const handleComplete = async (taskId: string) => {
@@ -36,11 +38,12 @@ export default function DailyPlanScreen() {
     );
     if (updatedPlan) setDailyPlan(updatedPlan);
 
-    const updatedScore = await wellnessScoreService.applyTaskCompletionBoost(
-      user.uid,
-      task.category,
-      task.scoreBoost
-    );
+    const updatedScore = (await recordWellnessAction({
+      source: 'task',
+      sourceId: task.id,
+      category: task.category,
+      basePoints: task.scoreBoost,
+    }))?.score ?? null;
     if (updatedScore) setWellnessScore(updatedScore);
     gamificationService.recordEvent(user.uid, 'tasksCompleted').catch(() => {});
     if (task.category === 'mental' || task.category === 'sleep') {
@@ -54,11 +57,7 @@ export default function DailyPlanScreen() {
     setGymVisit(visited);
     await planService.updateGymVisit(user.uid, dailyPlan.date, visited);
     if (visited) {
-      const updatedScore = await wellnessScoreService.applyTaskCompletionBoost(
-        user.uid,
-        'fitness',
-        0.2
-      );
+      const updatedScore = (await recordWellnessAction({ source: 'gym', sourceId: 'visit', category: 'fitness' }))?.score ?? null;
       if (updatedScore) setWellnessScore(updatedScore);
       gamificationService.recordEvent(user.uid, 'gymVisits').catch(() => {});
     }

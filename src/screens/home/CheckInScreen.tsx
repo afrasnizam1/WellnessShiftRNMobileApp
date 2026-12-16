@@ -10,6 +10,10 @@ import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from
 import { useAppStore } from '../../store';
 import { checkInService } from '../../services/checkInService';
 import { gamificationService } from '../../services/gamificationService';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import { CHECKIN_CATEGORIES } from '../../services/scoreRules';
+import type { ScoreAward } from '../../services/scoreEngine';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
 import type { MoodLevel } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 
@@ -45,6 +49,8 @@ export default function CheckInScreen() {
   const [saved, setSaved] = useState(false);
   const [savedStreak, setSavedStreak] = useState(0);
   const pop = useRef(new Animated.Value(0)).current;
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { record } = useRecordWellnessAction();
 
   useEffect(() => {
     if (!user) return;
@@ -74,6 +80,13 @@ export default function CheckInScreen() {
       ]);
       setCheckInMeta({ streak, hasCheckedInToday: checkedIn, todaysCheckIn });
       gamificationService.evaluateAchievements(user.uid).catch(() => {});
+      // Checking in counts towards the wellness score (once per day).
+      const checkInAward = await record({
+        source: 'checkin',
+        sourceId: 'daily',
+        category: CHECKIN_CATEGORIES[0],
+      }).catch(() => null);
+      setAward(checkInAward && checkInAward.points > 0 ? checkInAward : null);
       setSavedStreak(streak);
       setSaved(true);
       Vibration.vibrate([0, 40, 60, 40]);
@@ -114,6 +127,11 @@ export default function CheckInScreen() {
           <Text style={styles.savedChip}>Energy · {ENERGY.find((e) => e.value === energy)?.label}</Text>
           <Text style={styles.savedChip}>Stress · {STRESS.find((x) => x.value === stress)?.label}</Text>
         </View>
+        {award ? (
+          <View style={styles.savedAward}>
+            <ScoreGainBanner award={award} />
+          </View>
+        ) : null}
         <Text style={styles.savedHint}>This feeds your wellness sphere, streak and Coach summary.</Text>
         <TouchableOpacity style={[styles.saveBtn, styles.doneBtn]} onPress={() => navigation.goBack()}>
           <Text style={styles.saveBtnText}>Back to Home</Text>
@@ -287,6 +305,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     overflow: 'hidden',
   },
+  savedAward: { alignSelf: 'stretch', paddingHorizontal: Spacing.xl, marginTop: Spacing.lg },
   savedHint: { fontSize: 13, color: Colors.textTertiary, textAlign: 'center', marginTop: Spacing.lg, paddingHorizontal: Spacing.xl },
   doneBtn: { alignSelf: 'stretch', marginHorizontal: Spacing.xl, marginTop: Spacing.xl },
   missingHint: { fontSize: 13, color: Colors.textTertiary, textAlign: 'center', marginTop: Spacing.sm },

@@ -10,6 +10,9 @@ import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Radius, Shadow, Spacing, Typography, fitnessModuleIonIcon, tabBarScrollPadding } from '../../theme';
+import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
+import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
+import type { ScoreAward } from '../../services/scoreEngine';
 import AppScreen from '../../components/common/AppScreen';
 import { AnimatedPressable, BackButton, IconBadge } from '../../components/ui';
 import { useAppStore } from '../../store';
@@ -68,6 +71,8 @@ export default function HealthTrackerScreen() {
   const [value, setValue] = useState('');
   const [value2, setValue2] = useState('');
   const [note, setNote] = useState('');
+  const [award, setAward] = useState<ScoreAward | null>(null);
+  const { recordModule } = useRecordWellnessAction();
 
   useEffect(() => {
     trackerStorage.list(uid, tracker.id).then(setItems);
@@ -95,7 +100,9 @@ export default function HealthTrackerScreen() {
     setValue('');
     setValue2('');
     setNote('');
-  }, [uid, tracker.id, note]);
+    // Logging a reading counts towards the wellness score (once per tracker per day).
+    recordModule(tracker.id).then(setAward).catch(() => {});
+  }, [uid, tracker.id, note, recordModule]);
 
   const submit = useCallback(() => {
     const v = parseFloat(value.replace(',', '.'));
@@ -246,6 +253,8 @@ export default function HealthTrackerScreen() {
               </AnimatedPressable>
             ) : null}
           </View>
+
+          <ScoreGainBanner award={award} />
 
           {/* Trend */}
           {chartValues.length >= 2 ? (
