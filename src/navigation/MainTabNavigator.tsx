@@ -66,6 +66,8 @@ export function MainTabNavigator() {
     {/* Hidden on Home (the plan is in the page) and on pushed screens. */}
     <CarePlanArrivalNotice />
     <Tab.Navigator
+      // Keep visited tabs attached (hidden + frozen) so switching back never flashes an empty frame.
+      detachInactiveScreens={false}
       backBehavior="history"
       // Tapping a tab always opens that tab's first page, not wherever you left it.
       screenListeners={({ navigation, route }) => ({

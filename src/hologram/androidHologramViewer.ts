@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 type Preset =
   | 'brain'
@@ -27,19 +28,29 @@ if (hintEl && autoRotateRequested) {
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: false,
+  antialias: true,
   alpha: false,
   powerPreference: 'high-performance',
 });
 renderer.setClearColor(0x000000, 1);
-// Emulator / high-DPI WebViews struggle above 1.5× — big win for dense USDZ/point clouds.
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+// Render close to the screen's real density so models look as crisp as on iOS.
+// (We only redraw while the model moves, so the extra pixels cost little.)
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.LinearToneMapping;
-renderer.toneMappingExposure = 1.05;
+// Filmic tone mapping + a soft studio environment = the natural, glossy look of the iOS viewer.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
+{
+  // Image-based lighting: gives surfaces real reflections and soft shading instead of flat plastic.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  pmrem.dispose();
+}
+const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
 const camera = new THREE.PerspectiveCamera(55, 1, 0.01, 100);
 camera.position.set(0, 0, 3);
@@ -113,7 +124,8 @@ function addLights(accentHex: number, accentIntensity: number, naturalColor: boo
   fill.position.set(-2.4, 1.8, 2.2);
   scene.add(fill);
 
-  const ambient = new THREE.AmbientLight(0xffffff, naturalColor ? 0.55 : 0.8);
+  // The studio environment already lights the model softly, so keep ambient low for depth.
+  const ambient = new THREE.AmbientLight(0xffffff, naturalColor ? 0.25 : 0.5);
   scene.add(ambient);
 
   const accent = new THREE.DirectionalLight(accentHex, accentIntensity);
@@ -276,8 +288,12 @@ function optimizeForMobile(root: THREE.Object3D) {
     if (!mesh.isMesh || !mesh.material) return;
     const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     list.forEach((mat) => {
-      mat.precision = 'mediump';
-      if ('envMap' in mat) (mat as THREE.MeshStandardMaterial).envMap = null;
+      // Full precision + sharp textures at grazing angles (modern phones handle this easily).
+      const tex = (mat as THREE.MeshStandardMaterial).map;
+      if (tex) {
+        tex.anisotropy = maxAnisotropy;
+        tex.needsUpdate = true;
+      }
       if ('flatShading' in mat) (mat as THREE.MeshStandardMaterial).flatShading = false;
       mat.needsUpdate = true;
     });
@@ -429,7 +445,7 @@ function applyPreset(root: THREE.Object3D, kind: Preset) {
 
   if (framing.naturalColor) {
     applyNaturalAnatomyMaterials(root, kind === 'anatomy');
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.1;
   }
   addLights(framing.accent, framing.accentIntensity, framing.naturalColor);
   fitCamera(scaler, framing.fieldOfView, framing.fill);

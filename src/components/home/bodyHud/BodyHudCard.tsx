@@ -283,6 +283,19 @@ function BodyHudCard({
         style={styles.stage}
         onLayout={onStageLayout}
       >
+        {/* Always-visible overall wellness score (the sphere's centre cycles through facts). Its own row, so it never covers the orb. */}
+        <View style={[styles.scoreBadge, portal && [styles.scoreBadgeCentered, styles.scoreBadgeLight]]} pointerEvents="none" testID="body_hud_overall_score">
+          <Text style={[styles.scoreBadgeLabel, portal && styles.ltMuted]}>WELLNESS SCORE</Text>
+          <View style={styles.scoreBadgeRow}>
+            <Text style={[styles.scoreBadgeValue, portal && styles.ltText]}>{hasScore ? overall.toFixed(1) : '—'}</Text>
+            <Text style={[styles.scoreBadgeOf, portal && styles.ltMuted]}>/ 10</Text>
+            {hasScore && delta != null && Math.abs(delta) >= 0.05 ? (
+              <Text style={[styles.scoreBadgeDelta, { color: delta > 0 ? '#5BE3A8' : '#FF8A8A' }]}>
+                {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}
+              </Text>
+            ) : null}
+          </View>
+        </View>
         <View
           style={[
             styles.sphereSlot,
@@ -321,19 +334,6 @@ function BodyHudCard({
               burstKey={burstKey}
               explodeKey={explodeKey}
             />
-          </View>
-          {/* Always-visible overall wellness score (the sphere's centre cycles through facts). */}
-          <View style={[styles.scoreBadge, portal && { left: undefined, alignSelf: 'center', alignItems: 'center', top: portalD * 0.04 }]} pointerEvents="none" testID="body_hud_overall_score">
-            <Text style={styles.scoreBadgeLabel}>WELLNESS SCORE</Text>
-            <View style={styles.scoreBadgeRow}>
-              <Text style={styles.scoreBadgeValue}>{hasScore ? overall.toFixed(1) : '—'}</Text>
-              <Text style={styles.scoreBadgeOf}>/ 10</Text>
-              {hasScore && delta != null && Math.abs(delta) >= 0.05 ? (
-                <Text style={[styles.scoreBadgeDelta, { color: delta > 0 ? '#5BE3A8' : '#FF8A8A' }]}>
-                  {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}
-                </Text>
-              ) : null}
-            </View>
           </View>
           {training || activeMode ? (
             <View style={styles.modeBadge} pointerEvents="none" accessibilityLabel={training ? 'Training mode' : 'Active'}>
@@ -485,22 +485,25 @@ const styles = StyleSheet.create({
   },
   modeDot: { width: 7, height: 7, borderRadius: 4 },
   scoreBadge: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    paddingHorizontal: 7,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 9,
-    backgroundColor: 'rgba(20, 8, 30, 0.5)',
+    marginBottom: 2,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255, 255, 255, 0.14)',
-    zIndex: 5,
   },
-  scoreBadgeLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 7.5, fontWeight: '700', letterSpacing: 0.8 },
+  scoreBadgeCentered: { alignSelf: 'center' },
+  scoreBadgeLight: { backgroundColor: 'rgba(38,46,63,0.05)', borderColor: 'rgba(38,46,63,0.12)' },
+  scoreBadgeLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 9, fontWeight: '700', letterSpacing: 0.8 },
   scoreBadgeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
-  scoreBadgeValue: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
-  scoreBadgeOf: { color: 'rgba(255,255,255,0.6)', fontSize: 9, fontWeight: '600' },
-  scoreBadgeDelta: { fontSize: 9, fontWeight: '700', marginLeft: 1, fontVariant: ['tabular-nums'] },
+  scoreBadgeValue: { color: '#FFFFFF', fontSize: 15, fontWeight: '800', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  scoreBadgeOf: { color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: '600' },
+  scoreBadgeDelta: { fontSize: 10, fontWeight: '700', marginLeft: 1, fontVariant: ['tabular-nums'] },
 
   modeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   // Sits straight on the dark top of Home: no box of its own.

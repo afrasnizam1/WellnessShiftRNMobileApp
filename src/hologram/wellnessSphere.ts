@@ -1050,6 +1050,166 @@ function start() {
   const NUM_OUT = 2.25; // dots start flying back
   const NUM_BACK = 0.7;
 
+
+  /* ---------- Training mode FX: only while a live workout reading is shown ---------- */
+  // 1) heartbeat shockwaves on the equator, 2) orbiting comets with trails,
+  // 3) everything tinted by the heart-rate zone colour, 4) embers rising off the globe.
+  const fx = new THREE.Group();
+  fx.visible = false;
+  scene.add(fx);
+  const fxCol = new THREE.Color('#FF4D6D');
+  const fxTarget = new THREE.Color('#FF4D6D');
+  let fxAmt = 0; // 0..1 fade in/out
+  let fxBeatInt = 0;
+  let fxPhase = 0;
+  let fxOrbit = 0;
+
+  // Soft round dot texture for comets + embers.
+  const dotTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    return t;
+  })();
+
+  // 1) Shockwave rings: a small pool, laid flat around the globe's equator.
+  const WAVES = 5;
+  const waves: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; born: number }[] = [];
+  const waveGeo = new THREE.RingGeometry(0.972, 1.0, 128);
+  for (let i = 0; i < WAVES; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(waveGeo, mat);
+    mesh.rotation.x = -Math.PI / 2 + 0.62; // tilted toward the camera so it reads as a halo
+    mesh.visible = false;
+    fx.add(mesh);
+    waves.push({ mesh, mat, born: -10 });
+  }
+  let waveNext = 0;
+  const spawnWave = (t: number) => {
+    const w = waves[waveNext];
+    waveNext = (waveNext + 1) % WAVES;
+    w.born = t;
+    w.mesh.visible = true;
+  };
+
+  // 2) Comets: three orbits, each a head + fading tail drawn as points.
+  const COMETS = 3;
+  const TAIL = 28;
+  const cometGeo = new THREE.BufferGeometry();
+  const cometPos = new Float32Array(COMETS * TAIL * 3);
+  const cometCol = new Float32Array(COMETS * TAIL * 3);
+  cometGeo.setAttribute('position', new THREE.BufferAttribute(cometPos, 3));
+  cometGeo.setAttribute('color', new THREE.BufferAttribute(cometCol, 3));
+  const cometMat = new THREE.PointsMaterial({ size: 0.15, map: dotTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  fx.add(new THREE.Points(cometGeo, cometMat));
+  const orbits = [
+    { r: 1.22, tilt: 0.42, yaw: 0.0, speed: 1.0, off: 0 },
+    { r: 1.3, tilt: -0.55, yaw: 1.1, speed: 0.82, off: 2.1 },
+    { r: 1.16, tilt: 0.18, yaw: 2.3, speed: 1.18, off: 4.2 },
+  ];
+  const orbitPoint = (o: (typeof orbits)[number], a: number, out: THREE.Vector3) => {
+    const x = Math.cos(a) * o.r, z = Math.sin(a) * o.r;
+    const y1 = -z * Math.sin(o.tilt), z1 = z * Math.cos(o.tilt);
+    out.set(x * Math.cos(o.yaw) + z1 * Math.sin(o.yaw), y1, -x * Math.sin(o.yaw) + z1 * Math.cos(o.yaw));
+    return out;
+  };
+
+  // 4) Embers: sparks that rise off the globe and fade.
+  const EMBERS = 70;
+  const emberGeo = new THREE.BufferGeometry();
+  const emberPos = new Float32Array(EMBERS * 3);
+  const emberCol = new Float32Array(EMBERS * 3);
+  const emberLife = new Float32Array(EMBERS);
+  const emberVel = new Float32Array(EMBERS * 3);
+  const emberRng = rngOf(97);
+  const resetEmber = (i: number, randomAge: boolean) => {
+    const th = emberRng() * Math.PI * 2, ph = Math.acos(2 * emberRng() - 1);
+    const r = 0.95 + emberRng() * 0.1;
+    emberPos[i * 3] = Math.sin(ph) * Math.cos(th) * r;
+    emberPos[i * 3 + 1] = Math.cos(ph) * r * 0.8;
+    emberPos[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * r;
+    emberVel[i * 3] = emberPos[i * 3] * 0.12;
+    emberVel[i * 3 + 1] = 0.25 + emberRng() * 0.35;
+    emberVel[i * 3 + 2] = emberPos[i * 3 + 2] * 0.12;
+    emberLife[i] = randomAge ? emberRng() : 0;
+  };
+  for (let i = 0; i < EMBERS; i++) resetEmber(i, true);
+  emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+  emberGeo.setAttribute('color', new THREE.BufferAttribute(emberCol, 3));
+  const emberMat = new THREE.PointsMaterial({ size: 0.07, map: dotTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  fx.add(new THREE.Points(emberGeo, emberMat));
+
+  const tmpV = new THREE.Vector3();
+  const updateFx = (t: number, dt: number) => {
+    const key = state.live && (state.live as { key?: string }).key;
+    const label = state.live?.label ?? '';
+    const on = !!state.live && (key === 'live_heart' || key === 'live_run' || typeof state.live.bpm === 'number' || /km$/.test(label));
+    fxAmt += ((on ? 1 : 0) - fxAmt) * Math.min(1, dt * 2.2);
+    fx.visible = fxAmt > 0.01;
+    if (!fx.visible) return;
+    if (state.live?.color) fxTarget.set(state.live.color);
+    fxCol.lerp(fxTarget, Math.min(1, dt * 3));
+    const bpm = state.live && typeof state.live.bpm === 'number' && state.live.bpm > 30 ? Math.min(state.live.bpm, 220) : 150;
+    const intensity = Math.min(1, Math.max(0, (bpm - 90) / 100)); // 0 at 90 bpm, 1 at 190
+
+    // Shockwave on every beat.
+    fxPhase += dt * (bpm / 60);
+    const bi = Math.floor(fxPhase);
+    if (bi !== fxBeatInt) {
+      fxBeatInt = bi;
+      if (on) spawnWave(t);
+    }
+    for (const w of waves) {
+      const age = t - w.born;
+      if (age > 1.6) { w.mesh.visible = false; continue; }
+      const k = age / 1.6;
+      w.mesh.scale.setScalar(1.02 + k * (0.42 + intensity * 0.28));
+      w.mat.color.copy(fxCol);
+      w.mat.opacity = (1 - k) * (1 - k) * 0.85 * fxAmt;
+    }
+
+    // Comets: faster with heart rate.
+    fxOrbit += dt * (1.1 + intensity * 1.6);
+    for (let c = 0; c < COMETS; c++) {
+      const o = orbits[c];
+      for (let j = 0; j < TAIL; j++) {
+        const a = fxOrbit * o.speed + o.off - j * 0.045;
+        orbitPoint(o, a, tmpV);
+        const idx = (c * TAIL + j) * 3;
+        cometPos[idx] = tmpV.x; cometPos[idx + 1] = tmpV.y; cometPos[idx + 2] = tmpV.z;
+        const fade = Math.pow(1 - j / TAIL, 1.5) * fxAmt * (j === 0 ? 1.8 : 1.15);
+        cometCol[idx] = Math.min(1, fxCol.r * fade + (j < 2 ? 0.5 * fxAmt : 0));
+        cometCol[idx + 1] = Math.min(1, fxCol.g * fade + (j < 2 ? 0.5 * fxAmt : 0));
+        cometCol[idx + 2] = Math.min(1, fxCol.b * fade + (j < 2 ? 0.5 * fxAmt : 0));
+      }
+    }
+    cometGeo.attributes.position.needsUpdate = true;
+    cometGeo.attributes.color.needsUpdate = true;
+
+    // Embers rise and fade; more of them, faster, at higher intensity.
+    const emberSpeed = 0.5 + intensity * 0.9;
+    for (let i = 0; i < EMBERS; i++) {
+      emberLife[i] += dt * 0.45 * emberSpeed;
+      if (emberLife[i] >= 1) resetEmber(i, false);
+      const l = emberLife[i];
+      emberPos[i * 3] += emberVel[i * 3] * dt * emberSpeed;
+      emberPos[i * 3 + 1] += emberVel[i * 3 + 1] * dt * emberSpeed;
+      emberPos[i * 3 + 2] += emberVel[i * 3 + 2] * dt * emberSpeed;
+      const a = Math.sin(l * Math.PI) * fxAmt * (0.55 + intensity * 0.45);
+      emberCol[i * 3] = fxCol.r * a; emberCol[i * 3 + 1] = fxCol.g * a; emberCol[i * 3 + 2] = fxCol.b * a;
+    }
+    emberGeo.attributes.position.needsUpdate = true;
+    emberGeo.attributes.color.needsUpdate = true;
+    fx.rotation.y = spin.rotation.y * 0.15;
+  };
+
   const frame = () => {
     raf = 0;
     if (!state.active) return; // Home not visible — stop burning GPU until resumed.
@@ -1181,7 +1341,7 @@ function start() {
         }
       } else if (!pinned && !state.paused) {
         const flourish = (1 - intro) * (1 - intro) * 3.4;
-        rotY += (0.22 + flourish) * dt + velY;
+        rotY += (0.22 + flourish + fxAmt * 0.28) * dt + velY;
         velY *= 0.94;
       } else {
         velY *= 0.94;
@@ -1226,6 +1386,7 @@ function start() {
     if (ringSpin) ringSpin.rotation.y = rotY;
     heart.rotation.y = t * 0.12;
     heart.rotation.x = Math.sin(t * 0.2) * 0.2;
+    updateFx(t, dt);
     renderer.render(scene, camera);
   };
 

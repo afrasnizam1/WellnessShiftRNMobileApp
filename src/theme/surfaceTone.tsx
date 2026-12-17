@@ -8,7 +8,7 @@
  * Import once in index.js, after applyGlobalFont.
  */
 import React, { createContext, useContext } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Colors } from './index';
 
 export type SurfaceTone = 'dark' | null;
@@ -101,6 +101,13 @@ function remapView(style: unknown) {
   for (const k of BORDER_KEYS) {
     const b = BORDER.get(norm(flat[k]));
     if (b) (patch ??= {})[k] = b;
+  }
+  // Android draws `elevation` as a solid shadow under the view. Behind a see-through glass
+  // card that shadow shows through as a dark box, so translucent surfaces get no elevation.
+  if (Platform.OS === 'android' && typeof flat.elevation === 'number' && flat.elevation > 0) {
+    const finalBg = (patch?.backgroundColor as string | undefined) ?? flat.backgroundColor;
+    const a = rgba(finalBg);
+    if (!a || a[3] < 1) (patch ??= {}).elevation = 0;
   }
   return patch ? [style, patch] : style;
 }

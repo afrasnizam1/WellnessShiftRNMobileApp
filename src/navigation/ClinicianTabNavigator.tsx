@@ -45,6 +45,8 @@ export function ClinicianTabNavigator() {
   const tabBar = [styles.tabBar, { bottom: tabLayout.bottom }];
   return (
     <Tab.Navigator
+      // Keep visited tabs attached (hidden + frozen) so switching back never flashes an empty frame.
+      detachInactiveScreens={false}
       screenOptions={{
         headerShown: false,
         sceneContainerStyle: [styles.sceneWithTab, { paddingBottom: tabLayout.contentInset }],
