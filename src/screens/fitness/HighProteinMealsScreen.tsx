@@ -153,7 +153,7 @@ function MealDetailModal({
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
-      <AppScreen style={styles.safe} mesh={false}>
+      <AppScreen style={styles.safe} mesh={false} edges={['top', 'left', 'right', 'bottom']}>
         <ScreenHeader title={meal.name} onBack={onClose} />
         <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
           {!imageFailed ? (

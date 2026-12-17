@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors, Typography, Spacing, Radius } from '../../theme';
+import { Colors, Typography, Spacing, Radius, useSafeBottom } from '../../theme';
 import { AppCard, BrandButton, IconBadge } from '../../components/ui';
 import type { IoniconName } from '../../theme/icons';
 import { useAppStore } from '../../store';
@@ -37,6 +37,8 @@ type Props = {
 };
 
 export default function StartHereOnboardingModal({ visible, onClose, onComplete }: Props) {
+  // Keep the buttons clear of the iPhone home indicator / Android navigation bar.
+  const safeBottom = useSafeBottom(Spacing.base);
   const { user } = useAppStore();
   const [step, setStep] = useState(0);
   const [goals, setGoals] = useState<string[]>([]);
@@ -188,7 +190,7 @@ export default function StartHereOnboardingModal({ visible, onClose, onComplete 
           )}
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: safeBottom }]}>
           {step > 0 && (
             <TouchableOpacity onPress={() => setStep((s) => s - 1)} style={styles.backBtn}>
               <Text style={styles.backText}>Back</Text>

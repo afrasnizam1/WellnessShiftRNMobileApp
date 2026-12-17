@@ -5,7 +5,7 @@ import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/na
 import { Platform, StyleSheet, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { MainTabParamList } from '../types';
-import { Colors, Typography, Shadow, TAB_ICONS, TabBarMetrics, type IoniconName } from '../theme';
+import { Colors, Typography, Shadow, TAB_ICONS, TabBarMetrics, useTabBarLayout, type IoniconName } from '../theme';
 import { useAppStore } from '../store';
 
 import CarePlanArrivalNotice from '../components/home/CarePlanArrivalNotice';
@@ -56,6 +56,10 @@ export function MainTabNavigator() {
   const hasClinician = useAppStore((s) => !!s.user?.clinicianId);
   const hasUnseenCarePlan = useAppStore((s) => s.hasUnseenCarePlan);
   const homeLook = useHomeLook();
+  // Lift the floating bar above the Android nav bar / iPhone home indicator on every device.
+  const tabLayout = useTabBarLayout();
+  const tabBar = [styles.tabBar, { bottom: tabLayout.bottom }];
+  const sceneWithTab = [styles.scene, styles.sceneWithTab, { paddingBottom: tabLayout.contentInset }];
 
   return (
     <View style={styles.root}>
@@ -75,8 +79,8 @@ export function MainTabNavigator() {
       })}
       screenOptions={({ route }) => ({
         headerShown: false,
-        sceneContainerStyle: [styles.scene, styles.sceneWithTab],
-        tabBarStyle: styles.tabBar,
+        sceneContainerStyle: sceneWithTab,
+        tabBarStyle: tabBar,
         tabBarActiveTintColor: Colors.tabActive,
         tabBarInactiveTintColor: Colors.tabInactive,
         tabBarShowLabel: true,
@@ -105,7 +109,7 @@ export function MainTabNavigator() {
           return {
             tabBarLabel: 'Home',
             tabBarAccessibilityLabel: 'Home tab',
-            ...(dark ? { tabBarStyle: [styles.tabBar, styles.tabBarDark], tabBarInactiveTintColor: '#9AA1AE' } : null),
+            ...(dark ? { tabBarStyle: [...tabBar, styles.tabBarDark], tabBarInactiveTintColor: '#9AA1AE' } : null),
           };
         }}
       />
@@ -124,8 +128,8 @@ export function MainTabNavigator() {
             tabBarLabel: 'Coach',
             tabBarAccessibilityLabel: 'Wellness Coach tab',
             // Floating tab bar overlays chat/detail input — hide on those screens
-            tabBarStyle: hideTab ? { display: 'none' } : styles.tabBar,
-            sceneContainerStyle: hideTab ? styles.scene : [styles.scene, styles.sceneWithTab],
+            tabBarStyle: hideTab ? { display: 'none' } : tabBar,
+            sceneContainerStyle: hideTab ? styles.scene : sceneWithTab,
           };
         }}
       />

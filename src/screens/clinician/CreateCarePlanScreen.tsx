@@ -388,7 +388,7 @@ export default function CreateCarePlanScreen() {
         presentationStyle="pageSheet"
         onRequestClose={() => setPatientPickerOpen(false)}
       >
-        <AppScreen style={styles.safe}>
+        <AppScreen style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
           <View style={styles.header}>
             <TouchableOpacity
               onPress={() => setPatientPickerOpen(false)}

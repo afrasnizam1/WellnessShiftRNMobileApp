@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppScreen from '../../components/common/AppScreen';
 import { AppCard, ScreenHeader } from '../../components/ui';
-import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../theme';
+import { Colors, Typography, Spacing, Radius, tabBarScrollPadding, useSafeBottom } from '../../theme';
 import { Screen } from '../../navigation/screenNames';
 import AnatomyViewer, { ANATOMY_MODELS, type AnatomyModel } from '../../components/anatomy/AnatomyViewer';
 
@@ -100,6 +100,7 @@ const LEARNING_MODULES = [
 ];
 
 export default function AnatomyExplorerScreen() {
+  const sheetBottom = useSafeBottom(Spacing.lg);
   const navigation = useNavigation<any>();
   const [selectedModel, setSelectedModel] = useState<AnatomyModel>(ANATOMY_MODELS.humanSkeleton);
   const [selectedHotspot, setSelectedHotspot] = useState<AnatomyHotspot | null>(null);
@@ -305,6 +306,7 @@ export default function AnatomyExplorerScreen() {
           <Animated.View
             style={[
               styles.hotspotModal,
+              { paddingBottom: sheetBottom },
               {
                 transform: [
                   {

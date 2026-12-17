@@ -300,7 +300,7 @@ export default function ClinicianTemplatesScreen() {
         onRequestClose={() => setPreviewTemplate(null)}
       >
         {previewTemplate ? (
-          <AppScreen style={styles.safe}>
+          <AppScreen style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
             <View style={styles.header}>
               <TouchableOpacity
                 onPress={() => setPreviewTemplate(null)}

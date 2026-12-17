@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, Modal, ScrollView, TouchableOpacity,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Colors, Typography, Spacing, Radius } from '../../theme';
+import { Colors, Typography, Spacing, Radius, useSafeBottom } from '../../theme';
 import { TERMS_SECTIONS, PRIVACY_SECTIONS } from '../../data/legalContent';
 import { BrandButton } from '../ui';
 import LegalCheckboxRow from './LegalCheckboxRow';
@@ -15,6 +15,8 @@ type Props = {
 };
 
 export default function AppConsentModal({ visible, onClose, onAccept }: Props) {
+  // Keep the buttons clear of the iPhone home indicator / Android navigation bar.
+  const safeBottom = useSafeBottom(Spacing.xl);
   const [tab, setTab] = useState<'terms' | 'privacy'>('terms');
   const [agreed, setAgreed] = useState(false);
 
@@ -69,7 +71,7 @@ export default function AppConsentModal({ visible, onClose, onAccept }: Props) {
           ))}
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: safeBottom }]}>
           <LegalCheckboxRow
             checked={agreed}
             onToggle={() => setAgreed((v) => !v)}

@@ -4,7 +4,7 @@
  * the person's own scores: what the orb is, what each slice means, the Pulse, how it updates.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { Modal, View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import WellnessSphereView from './WellnessSphereView';
@@ -49,6 +49,9 @@ type Props = {
 
 export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Props) {
   const insets = useSafeAreaInsets();
+  // Short phones: the orb gives up height so the explanation still has room.
+  const { height: winH } = useWindowDimensions();
+  const orbHeight = Math.min(340, Math.round(winH * 0.4));
   const [step, setStep] = useState(0);
   // The welcome film plays first each time the intro opens, then the walkthrough.
   const [cinematic, setCinematic] = useState(true);
@@ -205,7 +208,7 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
           </Pressable>
         </View>
 
-        <View style={styles.orb}>
+        <View style={[styles.orb, { height: orbHeight, marginTop: orbHeight < 300 ? 12 : 28 }]}>
           <WellnessSphereView
             pcts={pcts}
             colors={colors}

@@ -200,12 +200,13 @@ function HealthSyncIllustration({ size }: { size: number }) {
 export default function HealthKitPermissionScreen() {
   const navigation = useNavigation<any>();
   const { user, hasSeenIntro } = useAppStore();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [loading, setLoading] = useState(false);
   const isReconnect = user?.onboardingComplete === true;
   const canGoBack = navigation.canGoBack?.() ?? false;
 
-  const illustrationSize = Math.min(Math.round(width * 0.78), 320);
+  // Short phones (SE/8, small Androids): shrink the art so the buttons stay on screen.
+  const illustrationSize = Math.min(Math.round(width * 0.78), 320, Math.round(height * (height < 740 ? 0.27 : 0.36)));
 
   const leaveScreen = async () => {
     if (user) {

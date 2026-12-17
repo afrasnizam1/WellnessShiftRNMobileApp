@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, Modal, ScrollView, TouchableOpacity,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Colors, Typography, Spacing, Radius } from '../../theme';
+import { Colors, Typography, Spacing, Radius, useSafeBottom } from '../../theme';
 import { MEDICAL_DISCLAIMER_SECTIONS } from '../../data/legalContent';
 import { BrandButton } from '../ui';
 
@@ -13,6 +13,8 @@ type Props = {
 };
 
 export default function MedicalDisclaimerModal({ visible, onAcknowledge }: Props) {
+  // Keep the buttons clear of the iPhone home indicator / Android navigation bar.
+  const safeBottom = useSafeBottom(Spacing.xl);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.safe}>
@@ -41,7 +43,7 @@ export default function MedicalDisclaimerModal({ visible, onAcknowledge }: Props
           ))}
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: safeBottom }]}>
           <BrandButton label="I Understand" onPress={onAcknowledge} />
         </View>
       </View>

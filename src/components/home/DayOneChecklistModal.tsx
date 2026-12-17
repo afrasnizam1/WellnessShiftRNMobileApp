@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal,
 } from 'react-native';
-import { Colors, Typography, Spacing, Radius } from '../../theme';
+import { Colors, Typography, Spacing, Radius, useSafeBottom } from '../../theme';
 import { BrandButton } from '../../components/ui';
 import { useAppStore } from '../../store';
 import { onboardingStorage } from '../../services/onboardingStorage';
@@ -18,6 +18,8 @@ type Props = {
 export default function DayOneChecklistModal({
   visible, onClose, onMarkComplete, onOpenCheckIn, onOpenCareTeam,
 }: Props) {
+  // Keep the buttons clear of the iPhone home indicator / Android navigation bar.
+  const safeBottom = useSafeBottom(Spacing.base);
   const { user } = useAppStore();
   const [openedCheckIn, setOpenedCheckIn] = useState(false);
   const [tappedExplore, setTappedExplore] = useState(false);
@@ -86,7 +88,7 @@ export default function DayOneChecklistModal({
             </View>
           ))}
         </ScrollView>
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: safeBottom }]}>
           <BrandButton
             label={allDone ? 'Done' : 'Mark complete & dismiss'}
             onPress={() => dismiss(true)}

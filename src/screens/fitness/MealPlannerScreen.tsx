@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding, useSafeBottom } from '../../theme';
 import { AppCard, BrandButton } from '../../components/ui';
 import {
   DAYS, MEAL_OPTIONS, MEAL_SLOTS, type DayKey, type MealSlot,
@@ -20,6 +20,7 @@ const STORAGE_KEY = 'wellnessShift.mealPlanWeek';
 const TARGET_KEY = 'wellnessShift.mealPlanTargetCal';
 
 export default function MealPlannerScreen() {
+  const sheetBottom = useSafeBottom(Spacing.xl);
   const navigation = useNavigation<any>();
   const [plan, setPlan] = useState<WeekPlan>(emptyWeekPlan);
   const [targetCalories, setTargetCalories] = useState('2000');
@@ -183,7 +184,7 @@ export default function MealPlannerScreen() {
 
       <Modal visible={!!picker} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setPicker(null)}>
-            <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
+            <View style={[styles.modalSheet, { paddingBottom: sheetBottom }]} onStartShouldSetResponder={() => true}>
             <View style={styles.modalHandle} />
             <View style={styles.modalHeaderRow}>
               <Text style={styles.modalTitle}>

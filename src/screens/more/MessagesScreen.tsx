@@ -5,7 +5,7 @@ import {
   TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Alert,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { Colors, Typography, Spacing, Radius, Shadow, TabBarMetrics } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Shadow, TabBarMetrics, useTabBarLayout } from '../../theme';
 import { useAppStore } from '../../store';
 import { isMessageThreadOpen, messageService } from '../../services/firebase';
 import { clinicianService } from '../../services/clinicianService';
@@ -20,6 +20,9 @@ interface ClinicianInfo {
 }
 
 export default function MessagesScreen() {
+  // The composer must sit above the floating tab bar, wherever that bar is on this phone.
+  const tabLayout = useTabBarLayout();
+  const composerBottom = { paddingBottom: tabLayout.top + Spacing.sm };
   const navigation = useNavigation<any>();
   const { user, carePlan } = useAppStore();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -178,7 +181,7 @@ export default function MessagesScreen() {
         />
 
         {open ? (
-          <View style={styles.inputBar}>
+          <View style={[styles.inputBar, composerBottom]}>
             <TextInput
               style={styles.input}
               placeholder="Reply to your clinician…"
@@ -202,7 +205,7 @@ export default function MessagesScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.waitingBar}>
+          <View style={[styles.waitingBar, composerBottom]}>
             <Text style={styles.waitingText}>{emptyCopy}</Text>
           </View>
         )}

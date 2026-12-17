@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useNavigationState } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Colors, Radius, Shadow, Spacing, TabBarMetrics, Typography } from '../../theme';
+import { Colors, Radius, Shadow, Spacing, TabBarMetrics, Typography, useTabBarLayout } from '../../theme';
 import { Screen } from '../../navigation/screenNames';
 import { useAppStore } from '../../store';
 import { carePlanService } from '../../services/firebase';
@@ -33,6 +33,7 @@ function useAtNonHomeTabRoot(): boolean {
 export default function CarePlanArrivalNotice() {
   const navigation = useNavigation<any>();
   const atTabRoot = useAtNonHomeTabRoot();
+  const tabLayout = useTabBarLayout();
   const [dismissedPlanId, setDismissedPlanId] = useState<string | null>(null);
   const user = useAppStore((s) => s.user);
   const carePlan = useAppStore((s) => s.carePlan);
@@ -64,7 +65,7 @@ export default function CarePlanArrivalNotice() {
   };
 
   return (
-    <View pointerEvents="box-none" style={styles.host}>
+    <View pointerEvents="box-none" style={[styles.host, { bottom: tabLayout.top + Spacing.sm }]}>
       <AnimatedPressable
         onPress={open}
         accessibilityRole="button"

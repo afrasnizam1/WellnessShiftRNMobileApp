@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { ClinicianTabParamList } from '../types';
-import { Typography, Colors, TabBarMetrics, type IoniconName } from '../theme';
+import { Typography, Colors, TabBarMetrics, useTabBarLayout, type IoniconName } from '../theme';
 import { ClinicianTheme } from '../theme/clinicianTheme';
 
 import ClinicianDashboardScreen from '../screens/clinician/ClinicianDashboardScreen';
@@ -41,12 +41,14 @@ export function ClinicianTabNavigator() {
   // Starlight is Home-only for now, so the clinician tab bar stays light.
   const look = useHomeLook();
   const dark = false && look === 'glass';
+  const tabLayout = useTabBarLayout();
+  const tabBar = [styles.tabBar, { bottom: tabLayout.bottom }];
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        sceneContainerStyle: styles.sceneWithTab,
-        tabBarStyle: dark ? [styles.tabBar, styles.tabBarDark] : styles.tabBar,
+        sceneContainerStyle: [styles.sceneWithTab, { paddingBottom: tabLayout.contentInset }],
+        tabBarStyle: dark ? [...tabBar, styles.tabBarDark] : tabBar,
         tabBarShowLabel: false,
       }}
     >

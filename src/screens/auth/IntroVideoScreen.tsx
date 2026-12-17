@@ -58,7 +58,9 @@ type Stage = 'hold' | 'breath' | 'welcome';
 export default function IntroVideoScreen() {
   // Short phones (iPhone SE/8): shrink the hero art so text + footer still fit.
   const rs = useResponsive();
-  const orbScale = rs.pick(0.74, 1);
+  // ≤700pt tall (iPhone SE/8, small Androids with a nav bar): shrink further and drop the extra line.
+  const veryShort = rs.height < 700;
+  const orbScale = veryShort ? 0.58 : rs.pick(0.74, 1);
   const logoDiameter = rs.pick(140, 188);
   const navigation = useNavigation<any>();
   const { user, setUser, hasSeenIntro } = useAppStore();
@@ -416,13 +418,13 @@ export default function IntroVideoScreen() {
           ) : null}
         </View>
 
-        <View style={[styles.stage, rs.isCompact && { paddingBottom: Spacing.md, gap: Spacing.xs }]}>
+        <View style={[styles.stage, rs.isCompact && { paddingBottom: veryShort ? 0 : Spacing.md, gap: Spacing.xs }]}>
           {stage === 'breath' ? (
             <>
-              <Text style={styles.prompt}>
+              <Text style={[styles.prompt, veryShort && { fontSize: Typography.size['2xl'] }]}>
                 {breathPhase === 'in' ? 'Breathe in' : 'Breathe out'}
               </Text>
-              <Text style={styles.hint}>
+              <Text style={[styles.hint, veryShort && { marginBottom: 0 }]}>
                 {breathPhase === 'in'
                   ? 'Slowly fill your lungs, you’re warming up'
                   : 'Gently release, then we’ll begin'}
@@ -452,10 +454,12 @@ export default function IntroVideoScreen() {
               </View>
               </View>
 
-              <Text style={styles.countdown}>{secondsLeft}</Text>
-              <Text style={styles.sub}>
-                Eleven seconds to arrive, then your welcome begins.
-              </Text>
+              <Text style={[styles.countdown, veryShort && { marginTop: 0 }]}>{secondsLeft}</Text>
+              {veryShort ? null : (
+                <Text style={styles.sub}>
+                  Eleven seconds to arrive, then your welcome begins.
+                </Text>
+              )}
             </>
           ) : showCinematic ? (
             <>

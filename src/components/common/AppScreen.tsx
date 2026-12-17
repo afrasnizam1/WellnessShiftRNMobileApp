@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StatusBar, StyleSheet, type StatusBarStyle, type ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { Colors, Gradients } from '../../theme';
 import { useSurfaceTone } from '../../theme/surfaceTone';
 
@@ -21,7 +22,7 @@ type Props = {
 /** Full-bleed screen shell with optional soft gradient mesh background. */
 export default function AppScreen({
   children,
-  edges = ['top', 'left', 'right'],
+  edges,
   statusBarStyle = 'dark-content',
   backgroundColor = Colors.background,
   mesh = true,
@@ -29,6 +30,11 @@ export default function AppScreen({
 }: Props) {
   // On a dark app-wide design (Starlight) the status bar must be light.
   const tone = useSurfaceTone();
+  // Screens shown with the floating tab bar get their bottom room from the tab scene.
+  // Every other screen (sign-in, onboarding, pushed details, modals) must keep its
+  // bottom buttons clear of the iPhone home indicator / Android navigation bar.
+  const insideTabs = useContext(BottomTabBarHeightContext) !== undefined;
+  const safeEdges: Edge[] = edges ?? (insideTabs ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']);
   return (
     <View style={[styles.root, { backgroundColor: mesh ? Colors.background : backgroundColor }, style]}>
       <StatusBar barStyle={tone === 'dark' ? 'light-content' : statusBarStyle} backgroundColor="transparent" translucent />
@@ -41,7 +47,7 @@ export default function AppScreen({
           pointerEvents="none"
         />
       )}
-      <SafeAreaView style={styles.safe} edges={edges}>
+      <SafeAreaView style={styles.safe} edges={safeEdges}>
         {children}
       </SafeAreaView>
     </View>

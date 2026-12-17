@@ -9,7 +9,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Shadow, useSafeBottom } from '../../theme';
 import { AppTextField, SegmentedControl, BrandButton } from '../../components/ui';
 import AuthLandingScreen from '../../components/auth/AuthLandingScreen';
 import { firebaseAuth, userService } from '../../services/firebase';
@@ -753,7 +753,7 @@ export default function SignUpScreen() {
         </ScrollView>
 
         {/* Always visible: switch to sign in, and patient / clinician. */}
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom + Spacing.xs, 14) }]}>
           <TouchableOpacity
             onPress={() => navigation.navigate(Screen.signIn, { role })}
             style={styles.switchRow}
@@ -797,11 +797,12 @@ function RolePickerModal({
   onClose: () => void;
   onSelect: (role: UserRole) => void;
 }) {
+  const safeBottom = useSafeBottom(Spacing['2xl']);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={modalStyles.overlay}>
         <TouchableOpacity style={modalStyles.backdrop} activeOpacity={1} onPress={onClose} />
-        <View style={modalStyles.sheet}>
+        <View style={[modalStyles.sheet, { paddingBottom: safeBottom }]}>
           <View style={modalStyles.handle} />
           <Text style={modalStyles.title}>Choose account type</Text>
           <Text style={modalStyles.subtitle}>We'll personalise your experience</Text>
