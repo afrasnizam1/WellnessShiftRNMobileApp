@@ -113,7 +113,7 @@ export default function ScreenLayout({
   const shell = keyboardAvoid ? (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       {inner}
     </KeyboardAvoidingView>

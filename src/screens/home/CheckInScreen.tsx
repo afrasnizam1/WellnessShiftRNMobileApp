@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, ActivityIndicator, Animated, Vibration,
+  ScrollView, TextInput, ActivityIndicator, Animated, Vibration, KeyboardAvoidingView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { sphereEvents } from '../../components/home/bodyHud/sphereEvents';
@@ -150,6 +150,8 @@ export default function CheckInScreen() {
         <View style={{ width: 40 }} />
       </View>
 
+      {/* Android 15+ draws edge-to-edge and no longer resizes for the keyboard: lift the form ourselves. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.intro}>How are you feeling today?</Text>
         <Text style={styles.introSub}>Quick check-in to track your wellness</Text>
@@ -232,6 +234,7 @@ export default function CheckInScreen() {
           </Text>
         ) : null}
       </ScrollView>
+      </KeyboardAvoidingView>
     </AppScreen>
   );
 }

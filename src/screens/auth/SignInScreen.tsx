@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, Alert, Platform, ActivityIndicator,
+  ScrollView, TextInput, Alert, Platform, ActivityIndicator, KeyboardAvoidingView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -304,6 +304,8 @@ export default function SignInScreen() {
         </>
       }
     >
+      {/* Android 15+ draws edge-to-edge and no longer resizes for the keyboard: lift the form ourselves. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         ref={scrollRef}
         style={styles.formScrollView}
@@ -444,6 +446,7 @@ export default function SignInScreen() {
           </>
         ) : null}
       </ScrollView>
+      </KeyboardAvoidingView>
     </AuthFormHeader>
   );
 }

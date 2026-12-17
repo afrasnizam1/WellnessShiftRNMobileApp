@@ -93,7 +93,7 @@ export default function MealPlannerScreen() {
         <View style={{ width: 40 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <AppCard style={styles.targetCard}>
             <Text style={styles.targetLabel}>Daily calorie target</Text>

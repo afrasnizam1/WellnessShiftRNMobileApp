@@ -7,7 +7,10 @@ import {
   readRecords,
   requestPermission,
 } from 'react-native-health-connect';
-import type { TimeRangeFilter } from 'react-native-health-connect';
+import type { ReadRecordsOptions } from 'react-native-health-connect';
+
+/** The library doesn't export its time-range type, so take it from the read options. */
+type TimeRangeFilter = ReadRecordsOptions['timeRangeFilter'];
 import type { ActivitySnapshot, DailyActivityPoint } from '../types';
 import {
   buildDemoActivityHistory,

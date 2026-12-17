@@ -37,12 +37,19 @@ export function figtreeFor(style: unknown): TextStyle | null {
   return { fontFamily: face, fontWeight: 'normal', ...size };
 }
 
+/** Largest text scale we honour (1.35 ≈ iOS "Larger Text" step 2 / Android "Huge"). */
+const MAX_FONT_SCALE = 1.35;
+
 function wrap(moduleExports: { default: React.ComponentType<any> }, name: string) {
   const Original = moduleExports.default as React.ComponentType<any> & { __figtree?: boolean };
   if (!Original || Original.__figtree) return;
-  const WithFigtree = (props: { style?: unknown }) => {
+  const WithFigtree = (props: { style?: unknown; maxFontSizeMultiplier?: number | null }) => {
     const face = figtreeFor(props.style);
-    return React.createElement(Original, face ? { ...props, style: [props.style, face] } : props);
+    // Respect the phone's text-size setting, but cap it so fixed-height buttons and pills
+    // don't clip at the largest accessibility sizes. A screen can still pass its own value.
+    const capped = props.maxFontSizeMultiplier === undefined ? { maxFontSizeMultiplier: MAX_FONT_SCALE } : null;
+    if (!face && !capped) return React.createElement(Original, props);
+    return React.createElement(Original, { ...capped, ...props, ...(face ? { style: [props.style, face] } : null) });
   };
   WithFigtree.displayName = name;
   (WithFigtree as unknown as { __figtree: boolean }).__figtree = true;

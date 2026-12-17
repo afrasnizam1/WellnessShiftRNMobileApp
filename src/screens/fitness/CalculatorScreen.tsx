@@ -366,7 +366,7 @@ export default function CalculatorScreen() {
         <View style={{ width: 40 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={[styles.heroCard, { backgroundColor: calc.color + '15' }]}>
             <Text style={styles.heroIcon}>{calc.icon}</Text>

@@ -138,7 +138,7 @@ export default function HealthTrackerScreen() {
         <Text style={styles.headerTitle}>{tracker.title}</Text>
         <View style={{ width: 40 }} />
       </View>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {/* Latest / today */}
           <View style={[styles.heroCard, { backgroundColor: tracker.color + '14' }]}>

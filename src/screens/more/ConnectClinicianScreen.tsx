@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator,
+  View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
@@ -85,6 +85,8 @@ export default function ConnectClinicianScreen() {
   return (
     <AppScreen style={styles.safe}>
       <ScreenHeader title="Connect Clinician" onBack={() => navigation.goBack()} />
+      {/* Android 15+ draws edge-to-edge and no longer resizes for the keyboard: lift the form ourselves. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         contentContainerStyle={styles.content}
         // Keep the code box and Connect button above the keyboard.
@@ -138,6 +140,7 @@ export default function ConnectClinicianScreen() {
         ))}
 
       </ScrollView>
+      </KeyboardAvoidingView>
     </AppScreen>
   );
 }
