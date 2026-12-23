@@ -16,4 +16,5 @@ expoAutolinking.useExpoModules()
 
 rootProject.name = 'WellnessShift'
 include ':app'
+include ':hologram_models'
 includeBuild('../node_modules/@react-native/gradle-plugin')

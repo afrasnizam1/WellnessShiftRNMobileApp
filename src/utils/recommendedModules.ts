@@ -39,12 +39,12 @@ const CATEGORY_MODULE_IDS: Record<string, string[]> = {
 };
 
 const CATEGORY_WHY: Record<string, string> = {
-  physical: 'Improving physical health is one of the fastest ways to lift your overall score and biological age estimate.',
+  physical: 'Improving physical health is one of the fastest ways to lift your overall score and wellness age estimate.',
   nutrition: 'Better nutrition supports energy, recovery, and your wellness score over time.',
   mental: 'Mental fitness modules help focus and mood, both feed your score and age estimate.',
   social: 'Connection and calm practices support social wellness and overall score.',
   environment: 'Light, movement outdoors, and daily rhythm all support this category.',
-  fitness: 'Regular movement is a major driver of wellness score and biological age.',
+  fitness: 'Regular movement is a major driver of wellness score and wellness age.',
   sleep: 'Sleep quality strongly affects recovery, score, and how old your body estimates.',
   mindfulness: 'Short mindfulness sessions reduce load on stress and lift your score.',
   stress: 'Lowering daily stress is one of the highest-leverage ways to improve score and age.',
@@ -79,7 +79,7 @@ export type ScoreImprovementAdvice = {
   modules: FitnessModule[];
 };
 
-/** Lowest quiz categories → Fitness Hub modules that can raise score / biological age. */
+/** Lowest quiz categories → Fitness Hub modules that can raise score / wellness age. */
 export function getScoreImprovementAdvice(
   scores: Record<string, number> | undefined,
   limit = 3,

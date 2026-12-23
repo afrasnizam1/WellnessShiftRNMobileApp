@@ -13,7 +13,7 @@ export default function PrivacyScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Privacy Policy</Text>
@@ -27,7 +27,7 @@ export default function PrivacyScreen() {
             <Text style={styles.sectionBody}>{s.body}</Text>
           </View>
         ))}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.webLink}
           onPress={() => navigation.navigate(Screen.website, {
             url: appConfig.privacyPolicyUrl,

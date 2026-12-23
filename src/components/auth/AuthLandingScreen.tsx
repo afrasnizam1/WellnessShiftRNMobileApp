@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Platform, StatusBar, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Platform, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../theme';
 import { AnimatedPressable } from '../ui';
 import WellnessShiftLogoBadge from './WellnessShiftLogoBadge';
+import DnaLoader from '../ui/DnaLoader';
 
 export type DevSkipAction = { label: string; onPress: () => void };
 
@@ -129,7 +130,7 @@ export default function AuthLandingScreen({
             accessibilityLabel={appleLabel}
           >
             {socialLoading === 'apple' ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <DnaLoader color="#FFFFFF" />
             ) : (
               <>
                 <Ionicons name="logo-apple" size={20} color="#FFFFFF" />
@@ -148,7 +149,7 @@ export default function AuthLandingScreen({
             accessibilityLabel={googleLabel}
           >
             {socialLoading === 'google' ? (
-              <ActivityIndicator color={Colors.text} />
+              <DnaLoader color={Colors.text} />
             ) : (
               <>
                 <Ionicons name="logo-google" size={18} color="#4285F4" />

@@ -6,6 +6,8 @@ import { onboardingStorage } from './onboardingStorage';
 import { userService, wellnessService } from './firebase';
 import { scoreEngine } from './scoreEngine';
 import { checkInService } from './checkInService';
+import { Alert } from 'react-native';
+import { clinicianService } from './clinicianService';
 
 /** Apply pre-auth quiz/goals to the account and return the latest profile. */
 export async function ensurePendingOnboardingApplied(uid: string): Promise<UserProfile | null> {
@@ -27,6 +29,21 @@ export async function applyPendingOnboardingToAccount(uid: string): Promise<bool
   if (!pendingBelongsTo(pending, uid)) {
     await pendingOnboardingStorage.clear();
     return false;
+  }
+
+  // A clinician invite code entered before the account existed: link now (once).
+  if (pending.clinicianInviteCode) {
+    const code = pending.clinicianInviteCode;
+    await pendingOnboardingStorage.saveClinicianInviteCode(null);
+    try {
+      await clinicianService.connectWithCode(uid, code);
+    } catch (error) {
+      console.warn('[applyPendingOnboarding] invite code failed:', error);
+      Alert.alert(
+        "We couldn't link your clinician",
+        `The code ${code} didn't work. You can try again any time in My Care → Connect clinician.`,
+      );
+    }
   }
 
   const hasQuiz = pending.quizComplete && !!pending.wellnessScore;

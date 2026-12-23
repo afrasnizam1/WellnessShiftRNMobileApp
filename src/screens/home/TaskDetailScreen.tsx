@@ -8,6 +8,7 @@ import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import { navigateToLinkedModule } from '../../utils/fitnessNavigation';
 import type { DailyTask } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function TaskDetailScreen() {
   const navigation = useNavigation<any>();
@@ -48,7 +49,7 @@ export default function TaskDetailScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.hero, { backgroundColor: (cat?.color ?? Colors.primary) + '15' }]}>
-          <Text style={styles.heroIcon}>{cat?.icon ?? '📋'}</Text>
+          <EmojiIcon emoji={cat?.icon ?? '📋'} name={cat?.ionIcon} color={cat?.color} size={72} style={styles.heroIcon} />
           <Text style={styles.heroTitle}>{task.title}</Text>
           {task.isFromClinicianPlan && (
             <Text style={styles.clinicianTag}>Recommended by your clinician</Text>
@@ -79,11 +80,11 @@ export default function TaskDetailScreen() {
         </View>
 
         {task.linkedModule && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.moduleCard}
             onPress={() => navigateToLinkedModule(navigation, task.linkedModule)}
           >
-            <Text style={styles.moduleIcon}>🏋️</Text>
+            <EmojiIcon emoji="🏋️" size={36} />
             <View style={styles.moduleInfo}>
               <Text style={styles.moduleTitle}>Open in Fitness Hub</Text>
               <Text style={styles.moduleSub}>{task.linkedModule}</Text>
@@ -93,7 +94,7 @@ export default function TaskDetailScreen() {
         )}
 
         {task.status !== 'complete' ? (
-          <TouchableOpacity style={styles.completeBtn} onPress={handleComplete}>
+          <TouchableOpacity accessibilityRole="button" style={styles.completeBtn} onPress={handleComplete}>
             <Text style={styles.completeBtnText}>✓  Mark as Complete</Text>
           </TouchableOpacity>
         ) : (
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   hero: { borderRadius: Radius.xl, padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
-  heroIcon: { fontSize: 56 },
+  heroIcon: { marginBottom: 4 },
   heroTitle: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.text, textAlign: 'center' },
   clinicianTag: { fontSize: Typography.size.xs, color: Colors.info, fontWeight: '600' },
   heroMeta: { flexDirection: 'row', gap: Spacing.md },

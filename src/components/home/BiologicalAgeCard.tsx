@@ -71,7 +71,7 @@ export default memo(function BiologicalAgeCard({
           <Text style={styles.kicker}>Bio age</Text>
           <Text style={styles.emptyTitle}>Add your date of birth</Text>
           <Text style={styles.subtitle}>
-            We estimate biological age from your age and wellness score.
+            We estimate your wellness age from your age and wellness score. It's a lifestyle estimate, not a medical measurement.
           </Text>
           {onAddDateOfBirth ? (
             <AnimatedPressable style={styles.cta} onPress={onAddDateOfBirth}>
@@ -112,7 +112,7 @@ export default memo(function BiologicalAgeCard({
     <AnimatedPressable
       onPress={onOpenVirtualTwin}
       accessibilityRole="button"
-      accessibilityLabel={`Biological age ${ageLabel}. Open your virtual twin.`}
+      accessibilityLabel={`Wellness age ${ageLabel}. Open your virtual twin.`}
     >
       <View style={styles.card}>
         <CardBackdrop />
@@ -174,7 +174,7 @@ export default memo(function BiologicalAgeCard({
         </View>
         {showAccuracyPrompt ? (
           <Text style={styles.accuracyText}>
-            Based on 10 starter questions. Answer 10 more for a more accurate biological age.
+            Based on 10 starter questions. Answer 10 more for a more accurate wellness age.
           </Text>
         ) : null}
         </View>

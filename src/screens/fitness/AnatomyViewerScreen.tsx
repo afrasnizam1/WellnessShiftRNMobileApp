@@ -82,7 +82,7 @@ export default function AnatomyViewerScreen() {
   return (
     <AppScreen mesh={false} style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{model.title}</Text>
@@ -155,7 +155,7 @@ export default function AnatomyViewerScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.moreRow}>
             {Object.entries(ANATOMY_MODELS).filter(([id]) => id !== modelId).map(([id, m]) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={id}
                 style={[styles.moreCard, { borderColor: m.color + '44' }]}
                 onPress={() => {

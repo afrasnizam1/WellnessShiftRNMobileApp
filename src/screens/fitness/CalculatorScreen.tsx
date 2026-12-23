@@ -10,6 +10,7 @@ import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
 import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import type { ScoreAward } from '../../services/scoreEngine';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 // ─── Calculator logic ────────────────────────────────────────────────────────
 
@@ -359,7 +360,7 @@ export default function CalculatorScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{calc.title}</Text>
@@ -369,7 +370,7 @@ export default function CalculatorScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={[styles.heroCard, { backgroundColor: calc.color + '15' }]}>
-            <Text style={styles.heroIcon}>{calc.icon}</Text>
+            <EmojiIcon emoji={calc.icon} size={72} />
             <Text style={[styles.heroTitle, { color: calc.color }]}>{calc.title}</Text>
             {calc.intro ? <Text style={styles.heroIntro}>{calc.intro}</Text> : null}
           </View>
@@ -395,7 +396,7 @@ export default function CalculatorScreen() {
               </View>
             ))}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.calcBtn, { backgroundColor: calc.color }]}
               onPress={handleCalculate}
             >

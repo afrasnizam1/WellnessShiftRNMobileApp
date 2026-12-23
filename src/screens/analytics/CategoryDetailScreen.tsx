@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LineChart } from 'react-native-gifted-charts';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -21,6 +19,9 @@ import {
 import { useAppStore } from '../../store';
 import type { WellnessCategoryKey, WellnessScore } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import { scoreAxisLabel } from '../../utils/chartFormat';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const CHART_W = chartContentWidth();
 
@@ -91,7 +92,7 @@ export default function CategoryDetailScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppCard style={styles.hero}>
-          <Text style={styles.heroIcon}>{meta.icon}</Text>
+          <EmojiIcon emoji={meta.icon} size={72} />
           <Text style={[styles.heroScore, { color: scoreLabelColor(score) }]}>
             {score.toFixed(1)}
           </Text>
@@ -102,9 +103,11 @@ export default function CategoryDetailScreen() {
         <AppCard>
           <Text style={styles.sectionTitle}>30-day trend</Text>
           {loading ? (
-            <ActivityIndicator color={meta.color} style={{ marginVertical: Spacing.xl }} />
+            <DnaLoader color={meta.color} style={{ marginVertical: Spacing.xl }} />
           ) : history.length > 0 ? (
             <LineChart
+              adjustToWidth
+              formatYLabel={scoreAxisLabel}
               data={history}
               width={CHART_W}
               height={180}

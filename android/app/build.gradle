@@ -83,6 +83,15 @@ if (hasReleaseKeystore) {
 }
 
 android {
+    // 3D models ship as a Play Asset Delivery pack (see android/hologram_models).
+    assetPacks = [":hologram_models"]
+    // APKs installed directly (USB / testing, not from Play) never get asset packs, so
+    // `-PbundleModelsInApk` copies the models into the APK itself for those builds.
+    if (project.hasProperty('bundleModelsInApk')) {
+        sourceSets { main { assets.srcDirs += ['../hologram_models/src/main/assets'] } }
+    }
+    // Debug APKs (run-android) don't get asset packs either, so always include the models there.
+    sourceSets { debug { assets.srcDirs += ['../hologram_models/src/main/assets'] } }
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -148,17 +157,12 @@ gradle.taskGraph.whenReady { graph ->
     }
 }
 
-tasks.register("copyHologramModels", Copy) {
-    from("${rootDir}/../ios/WellnessShift/Models")
-    include("*.usdz")
-    into("${projectDir}/src/main/assets/hologram/models")
-}
-preBuild.dependsOn("copyHologramModels")
-
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("androidx.webkit:webkit:1.14.0")
+    // Play Asset Delivery: locate / fetch the hologram_models pack at runtime.
+    implementation("com.google.android.play:asset-delivery:2.2.2")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

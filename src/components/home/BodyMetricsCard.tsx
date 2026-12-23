@@ -52,7 +52,7 @@ export default memo(function BodyMetricsCard({
         <View style={styles.emptyBox}>
           <Text style={styles.emptyText}>
             Sync Apple Health / Apple Watch to unlock last-night sleep, recovery, and strain —
-            the same signals that move your wellness score and biological age.
+            the same signals that move your wellness score and wellness age.
           </Text>
           {onConnectHealth && !healthConnected ? (
             <AnimatedPressable style={styles.connectBtn} onPress={onConnectHealth}>

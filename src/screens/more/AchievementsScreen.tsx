@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
 import { gamificationService } from '../../services/gamificationService';
 import type { AchievementDefinition, UserAchievement } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type AchievementRow = AchievementDefinition & UserAchievement;
 
@@ -28,7 +30,7 @@ export default function AchievementsScreen() {
   if (loading) {
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
       </AppScreen>
     );
   }
@@ -36,7 +38,7 @@ export default function AchievementsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Achievements</Text>
@@ -50,9 +52,7 @@ export default function AchievementsScreen() {
         <View style={styles.grid}>
           {achievements.map((a) => (
             <View key={a.id} style={[styles.card, !a.unlocked && styles.cardLocked]}>
-              <Text style={[styles.icon, !a.unlocked && styles.iconLocked]}>
-                {a.unlocked ? a.icon : '🔒'}
-              </Text>
+              <EmojiIcon emoji={a.unlocked ? a.icon : '🔒'} size={52} color={a.unlocked ? undefined : Colors.textTertiary} style={styles.icon} />
               <Text style={[styles.title, !a.unlocked && styles.titleLocked]}>{a.title}</Text>
               <Text style={styles.desc}>{a.description}</Text>
               {a.unlocked ? (
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   card: { width: '48%', backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, alignItems: 'center', gap: Spacing.xs, ...Shadow.sm },
   cardLocked: { opacity: 0.55 },
-  icon: { fontSize: 36 },
+  icon: { marginBottom: 6 },
   iconLocked: { opacity: 0.4 },
   title: { fontSize: Typography.size.sm, fontWeight: '700', color: Colors.text, textAlign: 'center' },
   titleLocked: { color: Colors.textSecondary },

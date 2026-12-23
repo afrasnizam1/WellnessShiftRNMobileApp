@@ -56,7 +56,7 @@ export default function ClinicalNotesScreen() {
             onChangeText={setDraft}
             multiline
           />
-          <TouchableOpacity style={styles.saveBtn} onPress={save}>
+          <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={save}>
             <Text style={styles.saveBtnText}>Save note</Text>
           </TouchableOpacity>
         </AppCard>

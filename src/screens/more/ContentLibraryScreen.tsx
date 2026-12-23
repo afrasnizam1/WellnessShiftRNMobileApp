@@ -14,6 +14,7 @@ import {
   type ContentLibraryItem,
 } from '../../data/contentLibraryData';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function ContentLibraryScreen() {
   const navigation = useNavigation<any>();
@@ -74,7 +75,7 @@ export default function ContentLibraryScreen() {
                 key={item.id}
                 title={item.title}
                 subtitle={item.subtitle}
-                icon={<Text style={styles.emoji}>{item.icon}</Text>}
+                icon={<EmojiIcon emoji={item.icon} size={32} />}
                 iconBg={Colors.primaryLight}
                 onPress={() => openItem(item)}
                 showDivider={index < items.length - 1}

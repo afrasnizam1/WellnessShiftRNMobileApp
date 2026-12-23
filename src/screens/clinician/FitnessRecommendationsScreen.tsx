@@ -1,15 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { searchFitnessModules } from '../../data/fitnessSearch';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -25,6 +17,7 @@ import {
 import AppScreen from '../../components/common/AppScreen';
 import { AppCard, AnimatedPressable, ListRow, ScreenHeader, SectionHeader } from '../../components/ui';
 import { resolveDisplayName } from '../../utils/greetingName';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Route = RouteProp<ClinicianStackParamList, typeof Screen.fitnessRecommendations>;
 
@@ -110,7 +103,7 @@ export default function FitnessRecommendationsScreen() {
             autoCapitalize="none"
           />
           {search.length > 0 ? (
-            <AnimatedPressable onPress={() => setSearch('')} hitSlop={8}>
+            <AnimatedPressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearch('')} hitSlop={8}>
               <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
             </AnimatedPressable>
           ) : null}
@@ -170,7 +163,7 @@ export default function FitnessRecommendationsScreen() {
           disabled={saving || selected.length === 0}
         >
           {saving ? (
-            <ActivityIndicator color={Colors.white} />
+            <DnaLoader color={Colors.white} />
           ) : (
             <Text style={styles.saveBtnText}>
               {selected.length ? `Send ${selected.length} recommendation${selected.length === 1 ? '' : 's'}` : 'Select modules to send'}

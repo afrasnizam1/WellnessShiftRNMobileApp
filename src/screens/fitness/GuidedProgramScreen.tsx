@@ -14,6 +14,8 @@ import { getGuidedProgram } from '../../data/guidedProgramContent';
 import AppScreen from '../../components/common/AppScreen';
 import MindfulnessToolkit from '../../components/fitness/MindfulnessToolkit';
 import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import { fitnessModuleIonIcon } from '../../theme/fitnessModuleIcons';
 
 
 /** Seconds for a step from text like "1 min", "30s", "10–15 min", "30s each leg". Null when it is reps. */
@@ -67,7 +69,7 @@ function GuidedSessionPlayer({ steps, color, title, visible, onClose, onComplete
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <View style={[player.wrap, { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom + Spacing.base }]}>
         <View style={player.top}>
-          <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityLabel="Close session">
+          <TouchableOpacity accessibilityRole="button" onPress={onClose} hitSlop={12} accessibilityLabel="Close session">
             <Ionicons name="close" size={28} color={Colors.text} />
           </TouchableOpacity>
           <Text style={player.topTitle} numberOfLines={1}>{title}</Text>
@@ -81,7 +83,7 @@ function GuidedSessionPlayer({ steps, color, title, visible, onClose, onComplete
             <Ionicons name="checkmark-circle" size={88} color={Colors.success} />
             <Text style={player.stepTitle}>Session complete</Text>
             <Text style={player.stepBody}>Nice work. Notice how your body feels now compared with when you started.</Text>
-            <TouchableOpacity onPress={onClose} style={[player.primary, { backgroundColor: color }]}>
+            <TouchableOpacity accessibilityRole="button" onPress={onClose} style={[player.primary, { backgroundColor: color }]}>
               <Text style={player.primaryText}>Finish</Text>
             </TouchableOpacity>
           </View>
@@ -104,19 +106,19 @@ function GuidedSessionPlayer({ steps, color, title, visible, onClose, onComplete
               </ScrollView>
             </View>
             <View style={player.controls}>
-              <TouchableOpacity onPress={() => index > 0 && setIndex(index - 1)} style={player.round} disabled={index === 0} accessibilityLabel="Previous step">
+              <TouchableOpacity accessibilityRole="button" onPress={() => index > 0 && setIndex(index - 1)} style={player.round} disabled={index === 0} accessibilityLabel="Previous step">
                 <Ionicons name="play-back" size={24} color={index === 0 ? Colors.textTertiary : Colors.text} />
               </TouchableOpacity>
               {left != null && left > 0 ? (
-                <TouchableOpacity onPress={() => setPaused((p) => !p)} style={[player.bigRound, { backgroundColor: color }]} accessibilityLabel={paused ? 'Resume' : 'Pause'}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => setPaused((p) => !p)} style={[player.bigRound, { backgroundColor: color }]} accessibilityLabel={paused ? 'Resume' : 'Pause'}>
                   <Ionicons name={paused ? 'play' : 'pause'} size={32} color={Colors.white} />
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity onPress={next} style={[player.bigRound, { backgroundColor: color }]} accessibilityLabel="Next step">
+                <TouchableOpacity accessibilityRole="button" onPress={next} style={[player.bigRound, { backgroundColor: color }]} accessibilityLabel="Next step">
                   <Ionicons name={index === steps.length - 1 ? 'checkmark' : 'arrow-forward'} size={32} color={Colors.white} />
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={next} style={player.round} accessibilityLabel="Skip to next step">
+              <TouchableOpacity accessibilityRole="button" onPress={next} style={player.round} accessibilityLabel="Skip to next step">
                 <Ionicons name="play-forward" size={24} color={Colors.text} />
               </TouchableOpacity>
             </View>
@@ -151,7 +153,7 @@ export default function GuidedProgramScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{module.title}</Text>
@@ -160,7 +162,7 @@ export default function GuidedProgramScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { backgroundColor: module.color + '15' }]}>
-          <Text style={styles.heroIcon}>{module.icon}</Text>
+          <EmojiIcon emoji={module.icon} name={fitnessModuleIonIcon(module)} color={module.color} size={76} style={styles.heroIcon} />
           <Text style={[styles.heroTitle, { color: module.color }]}>{module.title}</Text>
           <Text style={styles.heroSub}>{program.intro}</Text>
           <TouchableOpacity onPress={() => setPlaying(true)} style={[styles.startBtn, { backgroundColor: module.color }]} accessibilityRole="button">
@@ -247,7 +249,7 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, textAlign: 'center', fontSize: Typography.size.md, fontWeight: '700', color: Colors.text },
   content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: tabBarScrollPadding },
   hero: { borderRadius: Radius.xl, padding: Spacing.xl, alignItems: 'center', gap: Spacing.sm },
-  heroIcon: { fontSize: 56 },
+  heroIcon: { marginBottom: 4 },
   heroTitle: { fontSize: Typography.size.xl, fontWeight: '700', textAlign: 'center' },
   heroSub: { fontSize: Typography.size.sm, color: Colors.textSecondary, textAlign: 'center', lineHeight: 20 },
   card: { backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.base, ...Shadow.sm, gap: Spacing.sm },

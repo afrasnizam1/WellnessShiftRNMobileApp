@@ -29,7 +29,7 @@ export default function BlogScreen() {
           ))}
         </ScrollView>
         {posts.map((post) => (
-          <TouchableOpacity key={post.id} activeOpacity={0.85} onPress={() => setSelected(post)}>
+          <TouchableOpacity accessibilityRole="button" key={post.id} activeOpacity={0.85} onPress={() => setSelected(post)}>
             <AppCard style={styles.card} padded={false}>
               <Image source={{ uri: post.imageUrl }} style={styles.image} />
               <View style={styles.body}>
@@ -50,7 +50,7 @@ export default function BlogScreen() {
             <Text style={styles.modalTitle}>{selected.title}</Text>
             <Text style={styles.modalMeta}>{selected.author} · {selected.date}</Text>
             <Text style={styles.modalBody}>{selected.body}</Text>
-            <TouchableOpacity style={styles.closeBtn} onPress={() => setSelected(null)}>
+            <TouchableOpacity accessibilityRole="button" style={styles.closeBtn} onPress={() => setSelected(null)}>
               <Text style={styles.closeBtnText}>Close</Text>
             </TouchableOpacity>
           </ScrollView>

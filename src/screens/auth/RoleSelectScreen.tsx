@@ -3,9 +3,7 @@
 // In normal flow, role selection is embedded inside SignUpScreen (step 2).
 import React, { useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
@@ -15,6 +13,7 @@ import type { UserRole } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { IoniconName } from '../../theme/icons';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const ROLES: { role: UserRole; icon: IoniconName; title: string; desc: string; features: string[]; color: string }[] = [
   {
@@ -24,7 +23,7 @@ const ROLES: { role: UserRole; icon: IoniconName; title: string; desc: string; f
     color: Colors.primary,
     desc: 'I want to track and improve my own wellness',
     features: [
-      'Personalised wellness score across 10 categories',
+      'One wellness score from 8 areas of your life',
       'Daily plans tailored to your weak areas',
       'Wellness Coach for practical lifestyle guidance',
       'Apple Health integration',
@@ -36,7 +35,7 @@ const ROLES: { role: UserRole; icon: IoniconName; title: string; desc: string; f
     icon: 'medkit-outline',
     title: 'Professional',
     color: Colors.accent,
-    desc: 'I am a doctor, clinician, neurosurgeon, physiotherapist, or physical therapist',
+    desc: 'I’m a healthcare professional caring for patients',
     features: [
       'Patient management portal',
       'Custom care plan creation',
@@ -79,7 +78,7 @@ export default function RoleSelectScreen() {
         </View>
 
         {ROLES.map((r) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={r.role}
             style={[styles.roleCard, selected === r.role && { borderColor: r.color, backgroundColor: r.color + '08' }]}
             onPress={() => setSelected(r.role)}
@@ -121,13 +120,13 @@ export default function RoleSelectScreen() {
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.confirmBtn, { backgroundColor: selected === 'clinician' ? Colors.accent : Colors.primary }, saving && { opacity: 0.6 }]}
           onPress={handleConfirm}
           disabled={saving}
         >
           {saving
-            ? <ActivityIndicator color={Colors.white} />
+            ? <DnaLoader color={Colors.white} />
             : <Text style={styles.confirmBtnText}>Continue as {selected === 'clinician' ? 'Clinician' : 'Patient'} →</Text>
           }
         </TouchableOpacity>

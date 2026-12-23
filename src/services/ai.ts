@@ -211,7 +211,7 @@ export function buildAnalyticsAiSummary(input: AnalyticsSummaryInput): Analytics
     `Needs improvement: ${improveLines.join(' ')}`,
     activitySentence(activity),
     engagementBits.length ? `Habits: ${engagementBits.join('; ')}.` : '',
-    `Focus this week on ${weakest.label.toLowerCase()} with one concrete action: ${tipForCategory(weakest.key)} That single lever usually moves both wellness score and biological age faster than spreading effort thin.`,
+    `Focus this week on ${weakest.label.toLowerCase()} with one concrete action: ${tipForCategory(weakest.key)} That single lever usually moves both wellness score and wellness age faster than spreading effort thin.`,
   ].filter(Boolean);
 
   return {

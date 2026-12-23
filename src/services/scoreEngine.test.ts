@@ -49,9 +49,9 @@ jest.mock('./firebase', () => ({
   },
 }));
 
-// eslint-disable-next-line import/first
+// imported after jest.mock above (jest hoists mocks)
 import { scoreEngine } from './scoreEngine';
-// eslint-disable-next-line import/first
+// imported after jest.mock above (jest hoists mocks)
 import { SCORE_RULES } from './scoreRules';
 
 const startScore = (): WellnessScore => ({

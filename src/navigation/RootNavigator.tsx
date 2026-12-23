@@ -44,6 +44,7 @@ import IntroVideoScreen from '../screens/auth/IntroVideoScreen';
 import QuizScreen from '../screens/auth/QuizScreen';
 import BuildingWellnessPlanScreen from '../screens/auth/BuildingWellnessPlanScreen';
 import GoalSelectionScreen from '../screens/auth/GoalSelectionScreen';
+import ClinicianCodeEntryScreen from '../screens/auth/ClinicianCodeEntryScreen';
 import PurposeSelectionScreen from '../screens/auth/PurposeSelectionScreen';
 import AssessmentPathScreen from '../screens/auth/AssessmentPathScreen';
 import EnhancedWellnessResultsScreen from '../screens/auth/EnhancedWellnessResultsScreen';
@@ -804,6 +805,7 @@ export default function RootNavigator() {
             <Stack.Screen name={Screen.breathWelcome} component={BreathWelcomeScreen} />
             <Stack.Screen name={Screen.authentication} component={AuthNavigator} />
             <Stack.Screen name={Screen.purposeSelection} component={PurposeSelectionScreen} />
+            <Stack.Screen name={Screen.clinicianCodeEntry} component={ClinicianCodeEntryScreen} />
             <Stack.Screen name={Screen.goalSelection} component={GoalSelectionScreen} />
             <Stack.Screen name={Screen.experienceLevel} component={ExperienceLevelScreen} />
             <Stack.Screen name={Screen.onboardingHabits} component={OnboardingHabitsScreen} />

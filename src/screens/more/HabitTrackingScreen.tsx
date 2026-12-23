@@ -11,6 +11,7 @@ import { AppCard, ScreenHeader } from '../../components/ui';
 import { useAppStore } from '../../store';
 import { habitService, type Habit, type HabitFrequency } from '../../services/habitService';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 const FREQUENCIES: HabitFrequency[] = ['daily', 'weekly'];
 
@@ -86,20 +87,20 @@ export default function HabitTrackingScreen() {
               return (
                 <AppCard key={habit.id} style={styles.habitCard}>
                   <View style={styles.habitRow}>
-                    <Text style={styles.habitEmoji}>{habit.emoji}</Text>
+                    <EmojiIcon emoji={habit.emoji} size={40} />
                     <View style={styles.habitInfo}>
                       <Text style={styles.habitTitle}>{habit.title}</Text>
                       <Text style={styles.habitMeta}>
                         {habit.frequency} · streak {habit.streak} · best {habit.longestStreak}
                       </Text>
                     </View>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
                       style={[styles.checkBtn, done && styles.checkBtnDone]}
                       onPress={() => toggle(habit)}
                     >
                       <Ionicons name={done ? 'checkmark' : 'add'} size={22} color={done ? Colors.white : Colors.primary} />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleDelete(habit)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => handleDelete(habit)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                       <Ionicons name="trash-outline" size={20} color={Colors.error} />
                     </TouchableOpacity>
                   </View>
@@ -132,7 +133,7 @@ export default function HabitTrackingScreen() {
             <Text style={styles.label}>Frequency</Text>
             <View style={styles.chipRow}>
               {FREQUENCIES.map((f) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={f}
                   style={[styles.chip, frequency === f && styles.chipActive]}
                   onPress={() => setFrequency(f)}
@@ -141,13 +142,13 @@ export default function HabitTrackingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.saveBtn} onPress={handleCreate}>
+            <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={handleCreate}>
               <Text style={styles.saveBtnText}>Save Habit</Text>
             </TouchableOpacity>
           </AppCard>
         )}
 
-        <TouchableOpacity style={styles.addBtn} onPress={() => setAdding((v) => !v)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.addBtn} onPress={() => setAdding((v) => !v)}>
           <Ionicons name={adding ? 'close-outline' : 'add-outline'} size={22} color={Colors.white} />
           <Text style={styles.addBtnText}>{adding ? 'Cancel' : 'Add Habit'}</Text>
         </TouchableOpacity>

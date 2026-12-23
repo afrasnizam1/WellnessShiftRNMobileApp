@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  StatusBar,
-  Animated,
-  Easing,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, StatusBar, Animated, Easing } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -15,7 +7,7 @@ import Video from 'react-native-video';
 import { Colors, Typography, Spacing, Shadow, useResponsive } from '../../theme';
 import { BrandButton, AnimatedPressable } from '../../components/ui';
 import WellnessShiftLogoBadge from '../../components/auth/WellnessShiftLogoBadge';
-import OnboardingFilm from '../../components/onboarding/OnboardingFilm';
+import OnboardingFilm, { hasSeenWelcomeFilm } from '../../components/onboarding/OnboardingFilm';
 import { appConfig } from '../../config/appConfig';
 import { isFirstRunAccount, onboardingStorage } from '../../services/onboardingStorage';
 import {
@@ -27,6 +19,7 @@ import { refreshPreAuthRouteFromPending, resetOnboardingStack, notifyWelcomeVide
 import { userService, wellnessService } from '../../services/firebase';
 import { useAppStore } from '../../store';
 import { Screen } from '../../navigation/screenNames';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 /** Full in+out cycle — a short warmup before the welcome message. */
 const BREATH_CYCLE_MS = 11000;
@@ -67,7 +60,7 @@ export default function IntroVideoScreen() {
   const [finishing, setFinishing] = useState(false);
   // Signed-in users wait until we know this is a first-run account.
   // Otherwise "Breathe in" flashes for a second after login.
-  const [stage, setStage] = useState<Stage>(user ? 'hold' : 'breath');
+  const [stage, setStage] = useState<Stage>(user ? 'hold' : 'welcome');
   const [breathPhase, setBreathPhase] = useState<'in' | 'out'>('in');
   const [secondsLeft, setSecondsLeft] = useState(Math.ceil(BREATH_HALF_MS / 1000));
   const [sceneIndex, setSceneIndex] = useState(0);
@@ -150,11 +143,12 @@ export default function IntroVideoScreen() {
       const showBreath =
         !seen && !user.onboardingComplete && isFirstRunAccount(user.createdAt);
       if (cancelled) return;
-      if (!showBreath) {
+      // The film plays once per device: if it already played before sign-up, move on.
+      if (!showBreath || (await hasSeenWelcomeFilm())) {
         finish();
         return;
       }
-      setStage('breath');
+      setStage('welcome');
     })();
     return () => {
       cancelled = true;
@@ -480,7 +474,7 @@ export default function IntroVideoScreen() {
           )}
 
           {useVideo && stage === 'welcome' && !videoReady ? (
-            <ActivityIndicator color={Colors.brandLight} style={styles.loader} />
+            <DnaLoader color={Colors.brandLight} style={styles.loader} />
           ) : null}
         </View>
 
@@ -519,6 +513,15 @@ export default function IntroVideoScreen() {
                     accessibilityLabel="Clinician sign in"
                   >
                     <Text style={styles.clinicianSignIn}>I'm a clinician. Sign in</Text>
+                  </AnimatedPressable>
+                  <AnimatedPressable
+                    onPress={() => navigation.navigate(Screen.clinicianCodeEntry)}
+                    disabled={finishing}
+                    accessibilityRole="button"
+                    accessibilityLabel="I have a code from my clinician"
+                    testID="welcome_have_code"
+                  >
+                    <Text style={styles.clinicianSignIn}>Have a code from your clinician?</Text>
                   </AnimatedPressable>
                   <AnimatedPressable
                     onPress={() =>

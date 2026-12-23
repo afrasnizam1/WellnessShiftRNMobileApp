@@ -14,7 +14,7 @@ export default function ClinicianPracticeModeScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Practice Mode</Text>
@@ -38,7 +38,7 @@ export default function ClinicianPracticeModeScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Practice details</Text>
           <Text style={styles.body}>Add clinic name, specialty, and contact info in Profile so patients recognise your care team.</Text>
-          <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate(Screen.editClinicianProfile)}>
+          <TouchableOpacity accessibilityRole="button" style={styles.btn} onPress={() => navigation.navigate(Screen.editClinicianProfile)}>
             <Text style={styles.btnText}>Edit profile →</Text>
           </TouchableOpacity>
         </View>

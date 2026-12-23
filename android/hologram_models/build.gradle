@@ -1,0 +1,12 @@
+// 3D anatomy models (~68 MB) as a Play Asset Delivery pack, so they are not part of the
+// main Play download. "fast-follow": Google Play downloads it automatically straight
+// after install. HologramSceneUIView finds it with the AssetPackManager.
+// (iOS does the same with On-Demand Resources.)
+apply plugin: 'com.android.asset-pack'
+
+assetPack {
+    packName = "hologram_models"
+    dynamicDelivery {
+        deliveryType = "fast-follow"
+    }
+}

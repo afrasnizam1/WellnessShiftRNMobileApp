@@ -43,7 +43,7 @@ export default memo(function VirtualTwinCard({ onPress, dateOfBirth, wellnessSco
         ? 'Right in line with your actual age. See what moves it.'
         : `${delta} years ${result.deltaYears < 0 ? 'younger' : 'older'} than you. See what moves it.`;
   } else if (wellnessScore && !dateOfBirth) {
-    detail = 'Add your date of birth to see your twin’s biological age.';
+    detail = 'Add your date of birth to see your twin’s wellness age.';
   }
 
   return (

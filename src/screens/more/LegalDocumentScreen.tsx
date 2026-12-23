@@ -7,13 +7,14 @@ import { appConfig } from '../../config/appConfig';
 import { Screen } from '../../navigation/screenNames';
 import {
   AI_DISCLOSURE_SECTIONS,
+  CREDITS_SECTIONS,
   HEALTH_DATA_DISCLOSURE_SECTIONS,
   PRIVACY_SECTIONS,
   TERMS_SECTIONS,
   type LegalSection,
 } from '../../data/legalContent';
 
-type DocKey = 'privacy' | 'terms' | 'ai' | 'health';
+type DocKey = 'privacy' | 'terms' | 'ai' | 'health' | 'credits';
 
 const DOCS: Record<DocKey, { title: string; sections: LegalSection[]; web?: { url: string; label: string } }> = {
   privacy: {
@@ -35,6 +36,10 @@ const DOCS: Record<DocKey, { title: string; sections: LegalSection[]; web?: { ur
     title: 'Health Data Disclosure',
     sections: HEALTH_DATA_DISCLOSURE_SECTIONS,
   },
+  credits: {
+    title: 'Credits',
+    sections: CREDITS_SECTIONS,
+  },
 };
 
 export default function LegalDocumentScreen() {
@@ -46,7 +51,7 @@ export default function LegalDocumentScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{doc.title}</Text>
@@ -61,7 +66,7 @@ export default function LegalDocumentScreen() {
           </View>
         ))}
         {doc.web ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.webLink}
             onPress={() => navigation.navigate(Screen.website, {
               url: doc.web!.url,

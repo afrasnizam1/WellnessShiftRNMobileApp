@@ -76,6 +76,16 @@ jest.mock('./firebaseReady', () => ({
   isFirebaseReady: () => true,
 }));
 
+const mockDeleteAccountData = jest.fn<Promise<{ ok: boolean } | null>, []>(async () => {
+  const err = new Error('not deployed') as Error & { code: string };
+  err.code = 'functions/not-found';
+  throw err;
+});
+
+jest.mock('./cloudFunctions', () => ({
+  cloudFunctions: { deleteAccountData: () => mockDeleteAccountData() },
+}));
+
 jest.mock('./authSession', () => ({
   signOutCurrentUser: jest.fn(async () => undefined),
 }));
@@ -91,6 +101,40 @@ describe('deleteCurrentUserAccount', () => {
     mockAuthDelete.mockImplementation(async () => {
       callOrder.push('auth');
     });
+    mockFirestoreDelete.mockImplementation(async () => {
+      callOrder.push('firestore');
+    });
+    mockDeleteAccountData.mockClear();
+  });
+
+  it('uses the server wipe when it is deployed, then deletes Auth', async () => {
+    mockDeleteAccountData.mockImplementationOnce(async () => {
+      callOrder.push('server');
+      return { ok: true };
+    });
+    await deleteCurrentUserAccount();
+    expect(mockFirestoreDelete).not.toHaveBeenCalled();
+    expect(callOrder).toEqual(['server', 'auth']);
+  });
+
+  it('keeps the account when the server wipe fails', async () => {
+    mockDeleteAccountData.mockImplementationOnce(async () => {
+      const err = new Error('boom') as Error & { code: string };
+      err.code = 'functions/internal';
+      throw err;
+    });
+    await expect(deleteCurrentUserAccount()).rejects.toThrow('your account has been kept');
+    expect(mockAuthDelete).not.toHaveBeenCalled();
+  });
+
+  it('keeps the account when any client-side delete fails', async () => {
+    mockFirestoreDelete.mockImplementation(async () => {
+      const err = new Error('denied') as Error & { code: string };
+      err.code = 'firestore/permission-denied';
+      throw err;
+    });
+    await expect(deleteCurrentUserAccount()).rejects.toThrow('your account has been kept');
+    expect(mockAuthDelete).not.toHaveBeenCalled();
   });
 
   it('deletes Firestore data before Auth deletion', async () => {

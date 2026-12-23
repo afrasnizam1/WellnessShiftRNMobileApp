@@ -121,10 +121,10 @@ export default function MenstrualCycleScreen() {
 
         <Text style={styles.section}>Log period start</Text>
         <View style={styles.row}>
-          <Pressable style={styles.pill} onPress={() => logStart(new Date(), 'today')}>
+          <Pressable accessibilityRole="button" style={styles.pill} onPress={() => logStart(new Date(), 'today')}>
             <Text style={styles.pillText}>Today</Text>
           </Pressable>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={styles.pill}
             onPress={() => logStart(cycleTrackingService.yesterday(), 'yesterday')}
           >

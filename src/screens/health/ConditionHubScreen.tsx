@@ -45,7 +45,7 @@ export default function ConditionHubScreen() {
   };
 
   const renderConditionCard = (condition: HealthCondition) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={condition.id}
       style={styles.conditionCard}
       onPress={() => handleConditionPress(condition)}
@@ -119,7 +119,7 @@ export default function ConditionHubScreen() {
         <View style={styles.categorySection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.categoryTabs}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.categoryTab,
                   selectedCategory === 'all' && styles.categoryTabActive,
@@ -134,7 +134,7 @@ export default function ConditionHubScreen() {
                 </Text>
               </TouchableOpacity>
               {CONDITION_CATEGORIES.map((category) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={category.id}
                   style={[
                     styles.categoryTab,

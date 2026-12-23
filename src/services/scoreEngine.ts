@@ -22,6 +22,7 @@ import {
   overallFromCategories,
   roundScore,
 } from './scoreRules';
+import { lastDateKeys, summariseWeek, type LedgerDay, type WeekSummary } from '../utils/weekSummary';
 
 export type WellnessAction = {
   source: ScoreActionSource;
@@ -213,6 +214,20 @@ export const scoreEngine = {
         inFlight.delete(flightKey);
       }
     });
+  },
+
+  /** The last 7 days of ledger docs, summarised for the weekly summary card. */
+  async getWeekSummary(uid: string): Promise<WeekSummary | null> {
+    if (!isFirebaseReady()) return null;
+    try {
+      await ensureAuthReadyForUid(uid);
+      const dates = lastDateKeys(7);
+      const snaps = await Promise.all(dates.map((d) => ledgerRef(uid, d).get().catch(() => null)));
+      return summariseWeek(dates, snaps.map((snap) => (snap?.data() as LedgerDay | undefined) ?? null));
+    } catch (error) {
+      console.warn('[scoreEngine] getWeekSummary failed:', error);
+      return null;
+    }
   },
 
   /** Action keys already counted today, e.g. to tick off recommended modules. */

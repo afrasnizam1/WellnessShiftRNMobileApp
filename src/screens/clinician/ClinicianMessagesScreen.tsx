@@ -1,9 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity,
-  KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -13,6 +10,7 @@ import type { ClinicianStackParamList, Message, MessageThread } from '../../type
 import { useAppStore } from '../../store';
 import { isMessageThreadOpen, messageService } from '../../services/firebase';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Route = RouteProp<ClinicianStackParamList, typeof Screen.clinicianMessages>;
 
@@ -56,7 +54,6 @@ export default function ClinicianMessagesScreen() {
       setThread((current) => ({
         patientId: patient.uid,
         clinicianId: user.uid,
-        status: 'open',
         startedAt: current?.startedAt ?? new Date().toISOString(),
         startedBy: current?.startedBy ?? user.uid,
         patientUnread: 0,
@@ -129,7 +126,7 @@ export default function ClinicianMessagesScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <View style={styles.headerInfo}>
@@ -192,13 +189,13 @@ export default function ClinicianMessagesScreen() {
               onSubmitEditing={send}
               editable={!sending}
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.sendBtn, (!input.trim() || sending) && styles.sendBtnDisabled]}
               onPress={send}
               disabled={!input.trim() || sending}
             >
               {sending ? (
-                <ActivityIndicator color={Colors.white} size="small" />
+                <DnaLoader color={Colors.white} size="small" />
               ) : (
                 <Text style={styles.sendBtnText}>Send</Text>
               )}
@@ -214,7 +211,7 @@ export default function ClinicianMessagesScreen() {
               accessibilityLabel={thread?.status === 'closed' ? 'Restart conversation' : 'Start conversation'}
             >
               {busy ? (
-                <ActivityIndicator color={Colors.white} />
+                <DnaLoader color={Colors.white} />
               ) : (
                 <Text style={styles.startBtnText}>
                   {thread?.status === 'closed' ? 'Restart conversation' : 'Start conversation'}

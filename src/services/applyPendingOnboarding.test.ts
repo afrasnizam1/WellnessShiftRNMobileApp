@@ -5,11 +5,15 @@ const mockClear = jest.fn(async () => {
 const mockUpdateProfile = jest.fn(async (_uid: string, _data: Record<string, unknown>) => undefined);
 const mockSaveScore = jest.fn(async () => undefined);
 const mockSetBaseline = jest.fn(async (_uid: string, _score: unknown) => undefined);
+const mockConnectWithCode = jest.fn(async (_uid: string, _code: string) => 'clinician-1');
+const mockSaveCode = jest.fn(async (code: string | null) => { mockPending.clinicianInviteCode = code; });
+const mockAlert = jest.fn();
 
 jest.mock('./pendingOnboardingStorage', () => ({
   pendingOnboardingStorage: {
     get: async () => ({ healthGoals: [], appPurposes: [], goals: [], ...mockPending }),
     clear: () => mockClear(),
+    saveClinicianInviteCode: (code: string | null) => mockSaveCode(code),
   },
   pendingBelongsTo: (p: { ownerUid?: string | null }, uid: string) => !p.ownerUid || p.ownerUid === uid,
 }));
@@ -20,6 +24,10 @@ jest.mock('./firebase', () => ({
 jest.mock('./scoreEngine', () => ({
   scoreEngine: { setBaseline: (uid: string, score: unknown) => mockSetBaseline(uid, score) },
 }));
+jest.mock('./clinicianService', () => ({
+  clinicianService: { connectWithCode: (uid: string, code: string) => mockConnectWithCode(uid, code) },
+}));
+jest.mock('react-native', () => ({ Alert: { alert: (...args: unknown[]) => mockAlert(...args) } }));
 jest.mock('./checkInService', () => ({
   checkInService: new Proxy({}, { get: () => jest.fn(async () => undefined) }),
 }));
@@ -38,6 +46,9 @@ describe('applyPendingOnboardingToAccount', () => {
     mockUpdateProfile.mockClear();
     mockSaveScore.mockClear();
     mockSetBaseline.mockClear();
+    mockConnectWithCode.mockClear();
+    mockSaveCode.mockClear();
+    mockAlert.mockClear();
   });
 
   it("never copies another account's quiz into this account", async () => {
@@ -74,5 +85,21 @@ describe('applyPendingOnboardingToAccount', () => {
     await applyPendingOnboardingToAccount('user-b');
     const writes = mockUpdateProfile.mock.calls.map((c: unknown[]) => c[1] as Record<string, unknown>);
     for (const w of writes) expect(w.onboardingComplete).not.toBe(false);
+  });
+
+  it('links the clinician from an invite code typed before sign-up, once', async () => {
+    Object.assign(mockPending, { ownerUid: null, clinicianInviteCode: 'ABC123' });
+    await applyPendingOnboardingToAccount('user-b');
+    expect(mockConnectWithCode).toHaveBeenCalledWith('user-b', 'ABC123');
+    expect(mockSaveCode).toHaveBeenCalledWith(null);
+    expect(mockAlert).not.toHaveBeenCalled();
+  });
+
+  it('tells the person when the invite code fails, and still finishes sign-up', async () => {
+    mockConnectWithCode.mockRejectedValueOnce(new Error('Invalid invite code'));
+    Object.assign(mockPending, { ownerUid: null, clinicianInviteCode: 'BAD999', appPurpose: 'clinician' });
+    await applyPendingOnboardingToAccount('user-b');
+    expect(mockAlert).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).toHaveBeenCalled();
   });
 });

@@ -20,7 +20,7 @@ import { onboardingStorage } from '../../services/onboardingStorage';
 import { appConfig } from '../../config/appConfig';
 import OnboardingFilm from '../../components/onboarding/OnboardingFilm';
 
-const PLAN_NAMES = { free: 'Free', growth: 'Plus', pro: 'Premium' } as const;
+const PLAN_NAMES = { free: 'Free', growth: 'Premium', pro: 'Premium' } as const;
 
 type IconName = IoniconName;
 
@@ -134,7 +134,7 @@ export default function MoreMenuScreen() {
   const openWebsite = () => {
     navigation.navigate(Screen.website, {
       url: appConfig.websiteUrl,
-      title: 'WellnessShift',
+      title: 'Wellness Shift',
     });
   };
 
@@ -417,6 +417,7 @@ export default function MoreMenuScreen() {
         { icon: 'hardware-chip-outline', iconGradient: ['#F56389', '#F78AA6'], label: 'Wellness Coach disclosure', screen: Screen.aiDisclosure },
         { icon: 'shield-checkmark-outline', iconGradient: ['#8B42A3', '#8B42A3'], label: 'Your Data Rights (GDPR)', screen: Screen.dataRights },
         { icon: 'heart-outline', iconGradient: ['#FF6961', '#F56389'], label: Platform.OS === 'android' ? 'Health Connect Disclosure' : 'HealthKit Disclosure', screen: Screen.healthDataDisclosure },
+        { icon: 'ribbon-outline', iconGradient: ['#8B42A3', '#6E2F85'], label: 'Credits', screen: Screen.credits },
       ],
     },
     {

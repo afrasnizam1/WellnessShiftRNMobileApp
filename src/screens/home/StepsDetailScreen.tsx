@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { format } from 'date-fns';
@@ -14,6 +12,7 @@ import { healthKitService } from '../../services/healthkit';
 import { useAppStore } from '../../store';
 import type { DailyActivityPoint } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const ORANGE = '#E8833A';
 const MOVE_GOAL = 600;
@@ -124,7 +123,7 @@ export default function StepsDetailScreen() {
           />
 
           {loading && history.length === 0 ? (
-            <ActivityIndicator color={Colors.primary} style={styles.loader} />
+            <DnaLoader color={Colors.primary} style={styles.loader} />
           ) : history.length === 0 ? (
             <Text style={styles.emptyText}>
               No step data available. Connect Apple Health to see your daily steps.

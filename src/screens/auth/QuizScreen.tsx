@@ -1,8 +1,6 @@
 // src/screens/auth/QuizScreen.tsx
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, Alert, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES } from '../../theme';
@@ -32,6 +30,7 @@ import {
   resumePreAuthOnboardingFromPending,
 } from '../../services/onboardingNavigation';
 import type { RootStackParamList, WellnessScore } from '../../types';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const ADVANCE_DELAY_MS = 280;
 
@@ -97,9 +96,9 @@ function deeperResultAlert(
     const ageFrom = formatAge(prevBio.biologicalAge);
     const ageTo = formatAge(nextBio.biologicalAge);
     if (nextBio.biologicalAge < prevBio.biologicalAge) {
-      message += `\n\nBiological age improved from ${ageFrom} to ${ageTo}. That's a win.`;
+      message += `\n\nWellness age improved from ${ageFrom} to ${ageTo}. That's a win.`;
     } else if (nextBio.biologicalAge > prevBio.biologicalAge) {
-      message += `\n\nBiological age went from ${ageFrom} to ${ageTo}.`;
+      message += `\n\nWellness age went from ${ageFrom} to ${ageTo}.`;
     }
   }
 
@@ -349,7 +348,7 @@ export default function QuizScreen() {
   if (!questionsReady || !q) {
     return (
       <AppScreen style={styles.loading}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
       </AppScreen>
     );
   }
@@ -357,7 +356,7 @@ export default function QuizScreen() {
   if (saving) {
     return (
       <AppScreen style={styles.loading}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
         <Text style={styles.loadingText}>
           {isDeeper ? 'Updating your score…' : 'Saving your results…'}
         </Text>
@@ -404,10 +403,10 @@ export default function QuizScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {isDeeper && safeIndex === 0 ? (
           <View style={styles.deeperBanner}>
-            <Text style={styles.deeperBannerTitle}>More accurate score & biological age</Text>
+            <Text style={styles.deeperBannerTitle}>More accurate score & wellness age</Text>
             <Text style={styles.deeperBannerBody}>
               These 10 extra questions are added to your first 10, they don’t replace them.
-              Finish this set if you want a more accurate wellness score and biological age.
+              Finish this set if you want a more accurate wellness score and wellness age.
             </Text>
           </View>
         ) : null}

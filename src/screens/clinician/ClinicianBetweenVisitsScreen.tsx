@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
 import AppScreen from '../../components/common/AppScreen';
 import { appConfig } from '../../config/appConfig';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 const RESOURCES = [
   { icon: '📋', title: 'Between-visit checklists', body: 'Send patients daily task reminders via care plans so they stay on track between appointments.' },
@@ -20,7 +21,7 @@ export default function ClinicianBetweenVisitsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Between-Visits Support</Text>
@@ -29,17 +30,17 @@ export default function ClinicianBetweenVisitsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {RESOURCES.map((r) => (
           <View key={r.title} style={styles.card}>
-            <Text style={styles.icon}>{r.icon}</Text>
+            <EmojiIcon emoji={r.icon} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>{r.title}</Text>
               <Text style={styles.body}>{r.body}</Text>
             </View>
           </View>
         ))}
-        <TouchableOpacity style={styles.linkBtn} onPress={() => Linking.openURL(`mailto:${appConfig.supportEmail}`)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.linkBtn} onPress={() => Linking.openURL(`mailto:${appConfig.supportEmail}`)}>
           <Text style={styles.linkText}>Contact Wellness Shift support</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.linkBtn} onPress={() => navigation.navigate(Screen.clinicianHelp)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.linkBtn} onPress={() => navigation.navigate(Screen.clinicianHelp)}>
           <Text style={styles.linkText}>Clinician help & FAQ</Text>
         </TouchableOpacity>
       </ScrollView>

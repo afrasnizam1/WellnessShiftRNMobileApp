@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, Alert, ActivityIndicator, Pressable,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -17,6 +15,8 @@ import AppScreen from '../../components/common/AppScreen';
 import { CLINICIAN_CONNECT_SHORT } from '../../types/onboardingPrefs';
 import CareValueCard from '../../components/care/CareValueCard';
 import { appConfig } from '../../config/appConfig';
+import { canUseCarePathway, isCareAdmin } from '../../services/careAccess';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type LinkedClinicianDetails = {
   clinicianId: string;
@@ -174,7 +174,7 @@ export default function MyCareHubScreen() {
     if (loading) {
       return (
         <View style={[styles.card, styles.loadingCard]}>
-          <ActivityIndicator color={Colors.primary} />
+          <DnaLoader color={Colors.primary} />
         </View>
       );
     }
@@ -192,7 +192,7 @@ export default function MyCareHubScreen() {
           <View style={styles.heroTop}>
             <View style={styles.heroAvatar}>
               {loadingClinician ? (
-                <ActivityIndicator color={Colors.white} size="small" />
+                <DnaLoader color={Colors.white} size="small" />
               ) : (
                 <Text style={styles.heroInitial}>{clinicianName.trim()[0]?.toUpperCase() ?? 'C'}</Text>
               )}
@@ -406,6 +406,57 @@ export default function MyCareHubScreen() {
             </View>
           ))}
         </View>
+
+        {canUseCarePathway(user?.email) ? (
+          <>
+            <Text style={styles.sectionTitle}>Get assessed</Text>
+            <AnimatedPressable
+              onPress={() => navigation.navigate(Screen.careAssessment)}
+              style={styles.wideRow}
+              accessibilityRole="button"
+              accessibilityLabel="Get assessed. Answer a few questions, then book a video assessment"
+            >
+              <View style={[styles.tileIcon, { backgroundColor: `${Colors.primary}1F` }]}>
+                <Ionicons name="medkit-outline" size={20} color={Colors.primary} />
+              </View>
+              <View style={styles.wideText}>
+                <Text style={styles.tileTitle}>Get assessed</Text>
+                <Text style={styles.tileSub}>Answer a few questions, then see a clinician by video</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
+            </AnimatedPressable>
+            <AnimatedPressable
+              onPress={() => navigation.navigate(Screen.careAppointments)}
+              style={[styles.wideRow, { marginTop: 10 }]}
+              accessibilityRole="button"
+            >
+              <View style={[styles.tileIcon, { backgroundColor: `${Colors.primary}1F` }]}>
+                <Ionicons name="videocam-outline" size={20} color={Colors.primary} />
+              </View>
+              <View style={styles.wideText}>
+                <Text style={styles.tileTitle}>My video assessments</Text>
+                <Text style={styles.tileSub}>Upcoming calls, outcomes and referral letters</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
+            </AnimatedPressable>
+            {isCareAdmin(user?.email) ? (
+              <AnimatedPressable
+                onPress={() => navigation.navigate(Screen.adminClinicianVerification)}
+                style={[styles.wideRow, { marginTop: 10 }]}
+                accessibilityRole="button"
+              >
+                <View style={[styles.tileIcon, { backgroundColor: `${Colors.textSecondary}1F` }]}>
+                  <Ionicons name="shield-checkmark-outline" size={20} color={Colors.textSecondary} />
+                </View>
+                <View style={styles.wideText}>
+                  <Text style={styles.tileTitle}>Verify clinicians</Text>
+                  <Text style={styles.tileSub}>Admin · check registration numbers</Text>
+                </View>
+              </AnimatedPressable>
+            ) : null}
+            <View style={{ height: 14 }} />
+          </>
+        ) : null}
 
         <AnimatedPressable
           onPress={() => navigation.navigate(Screen.programs)}

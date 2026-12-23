@@ -112,7 +112,7 @@ export default function ClinicianOnboardingScreen() {
               <Text style={styles.label}>Specialty</Text>
               <View style={styles.chipRow}>
                 {SPECIALTIES.map((s) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={s}
                     style={[styles.chip, specialty === s && styles.chipOn]}
                     onPress={() => setSpecialty(s)}
@@ -125,7 +125,7 @@ export default function ClinicianOnboardingScreen() {
               <Text style={styles.label}>Scope of practice</Text>
               <View style={styles.chipRow}>
                 {SCOPE_OPTIONS.map((scope) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={scope}
                     style={[styles.chip, scopeOfPractice === scope && styles.chipOn]}
                     onPress={() => setScopeOfPractice(scope)}
@@ -138,7 +138,7 @@ export default function ClinicianOnboardingScreen() {
               <Text style={styles.label}>Practice region</Text>
               <View style={styles.chipRow}>
                 {UK_REGIONS.map((region) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={region}
                     style={[styles.chip, practiceRegion === region && styles.chipOn]}
                     onPress={() => setPracticeRegion(region)}
@@ -174,7 +174,7 @@ export default function ClinicianOnboardingScreen() {
               <Text style={styles.label}>Registration body</Text>
               <View style={styles.chipRow}>
                 {REGISTRATION_BODIES.map((body) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={body.id}
                     style={[styles.chip, registrationBody === body.id && styles.chipOn]}
                     onPress={() => setRegistrationBody(body.id)}
@@ -213,7 +213,7 @@ export default function ClinicianOnboardingScreen() {
 
         <View style={styles.footer}>
           {step > 0 ? (
-            <TouchableOpacity style={styles.backBtn} onPress={() => setStep(0)}>
+            <TouchableOpacity accessibilityRole="button" style={styles.backBtn} onPress={() => setStep(0)}>
               <Text style={styles.backBtnText}>Back</Text>
             </TouchableOpacity>
           ) : null}

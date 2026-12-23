@@ -80,7 +80,7 @@ export default function ModuleDetailScreen() {
           ))}
         </View>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.startBtn, { backgroundColor: module.color }]}
           onPress={locked ? () => navigation.navigate(Screen.subscriptionPaywall, { feature: paywallFeatureForModule(module) }) : handleStart}
         >

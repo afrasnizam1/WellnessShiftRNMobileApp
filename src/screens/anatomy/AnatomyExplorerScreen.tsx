@@ -153,7 +153,7 @@ export default function AnatomyExplorerScreen() {
           <View style={styles.viewerHeader}>
             <Text style={styles.viewerTitle}>{selectedModel.name}</Text>
             <View style={styles.viewerControls}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh"
                 style={[
                   styles.controlButton,
                   autoRotate && styles.controlButtonActive,
@@ -166,7 +166,7 @@ export default function AnatomyExplorerScreen() {
                   color={autoRotate ? Colors.white : Colors.textSecondary}
                 />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Rotate view"
                 style={[
                   styles.controlButton,
                   enableGyroscope && styles.controlButtonActive,
@@ -198,7 +198,7 @@ export default function AnatomyExplorerScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.modelSelector}>
               {Object.values(ANATOMY_MODELS).map((model) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={model.id}
                   style={[
                     styles.modelOption,
@@ -227,7 +227,7 @@ export default function AnatomyExplorerScreen() {
           <Text style={styles.sectionTitle}>Body Systems</Text>
           <View style={styles.categoryGrid}>
             {ANATOMY_CATEGORIES.map((category) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={category.id}
                 style={styles.categoryCard}
                 onPress={() => {
@@ -254,13 +254,13 @@ export default function AnatomyExplorerScreen() {
         <AppCard style={styles.learningCard}>
           <View style={styles.learningHeader}>
             <Text style={styles.sectionTitle}>Learning Modules</Text>
-            <TouchableOpacity onPress={() => navigation.navigate(Screen.anatomyLearning)}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(Screen.anatomyLearning)}>
               <Text style={styles.seeAllText}>See All</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.moduleList}>
             {LEARNING_MODULES.slice(0, 3).map((module) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={module.id}
                 style={styles.moduleCard}
                 onPress={() => navigation.navigate(Screen.anatomyModule, { moduleId: module.id })}
@@ -338,10 +338,10 @@ export default function AnatomyExplorerScreen() {
             </Text>
             
             <View style={styles.hotspotActions}>
-              <TouchableOpacity style={styles.learnMoreButton}>
+              <TouchableOpacity accessibilityRole="button" style={styles.learnMoreButton}>
                 <Text style={styles.learnMoreText}>Learn More</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.relatedButton}>
+              <TouchableOpacity accessibilityRole="button" style={styles.relatedButton}>
                 <Text style={styles.relatedText}>View Related</Text>
               </TouchableOpacity>
             </View>

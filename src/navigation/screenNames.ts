@@ -10,6 +10,7 @@ export const Screen = {
   emailVerification: 'Email Verification',
   introVideo: 'Welcome Video',
   purposeSelection: 'Why Are You Here',
+  clinicianCodeEntry: 'Clinician Code',
   goalSelection: 'Goal Selection',
   experienceLevel: 'Experience Level',
   onboardingHabits: 'Onboarding Habits',
@@ -54,6 +55,8 @@ export const Screen = {
 
   // Fitness stack
   fitnessHub: 'Fitness Hub',
+  formCoach: 'Form Coach',
+  formCoachLive: 'Form Coach Session',
   moduleDetail: 'Fitness Module',
   breathingExercise: 'Breathing Exercise',
   meditationTimer: 'Meditation Timer',
@@ -89,6 +92,16 @@ export const Screen = {
   progressTracking: 'Progress Tracking',
   wellnessExport: 'Export Wellness Data',
   analyticsCustomization: 'Customize Analytics',
+  wellnessLabs: 'Wellness Labs',
+
+  // Get assessed (care pathway)
+  careAssessment: 'Get Assessed',
+  careFindClinician: 'Book Video Assessment',
+  careAppointments: 'Video Assessments',
+  careAppointment: 'Video Assessment',
+  careVideoCall: 'Video Call',
+  clinicianCareSetup: 'Clinician Booking Profile',
+  adminClinicianVerification: 'Verify Clinicians',
 
   // More stack
   moreMenu: 'More Menu',
@@ -109,6 +122,7 @@ export const Screen = {
   termsOfService: 'Terms of Service',
   aiDisclosure: 'AI Disclosure',
   healthDataDisclosure: 'Health Data Disclosure',
+  credits: 'Credits',
   dataRights: 'Data Rights',
   menstrualCycle: 'Menstrual Cycle',
   womensHealth: 'For Women',

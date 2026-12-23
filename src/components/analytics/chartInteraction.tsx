@@ -5,6 +5,7 @@ import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES } from '../../
 import type { WellnessCategoryKey } from '../../types';
 import { AnimatedPressable, IconBadge } from '../ui';
 import type { IoniconName } from '../../theme/icons';
+import { formatScore } from '../../utils/formatScore';
 
 export function scoreLabel(score: number) {
   if (score >= 8) return 'Excellent';
@@ -66,7 +67,7 @@ export function BarChartTooltip({
   return (
     <View style={[pointerStyles.barTooltip, { backgroundColor: color }]}>
       <Text style={pointerStyles.barTooltipLabel}>{label}</Text>
-      <Text style={pointerStyles.barTooltipValue}>{value.toFixed(1)}/10</Text>
+      <Text style={pointerStyles.barTooltipValue}>{formatScore(value)}/10</Text>
     </View>
   );
 }
@@ -129,7 +130,7 @@ export function ChartSelectionBanner({
         {hint ? <Text style={bannerStyles.hint}>{hint}</Text> : null}
       </View>
       {onClear ? (
-        <AnimatedPressable style={bannerStyles.clearBtn} onPress={onClear}>
+        <AnimatedPressable accessibilityRole="button" accessibilityLabel="Clear search" style={bannerStyles.clearBtn} onPress={onClear}>
           <Ionicons name="close-circle" size={22} color={Colors.textTertiary} />
         </AnimatedPressable>
       ) : null}

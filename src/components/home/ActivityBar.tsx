@@ -36,7 +36,7 @@ export default function ActivityBar({ activity, onRefresh, onPress }: Props) {
         );
       })}
       {onRefresh ? (
-        <AnimatedPressable style={styles.refresh} onPress={onRefresh} hitSlop={8}>
+        <AnimatedPressable accessibilityRole="button" accessibilityLabel="Refresh" style={styles.refresh} onPress={onRefresh} hitSlop={8}>
           <Ionicons name="refresh-outline" size={18} color={Colors.primary} />
         </AnimatedPressable>
       ) : null}

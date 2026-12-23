@@ -56,7 +56,7 @@ export default function ScanCustomPlanScreen() {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.btn, loading && styles.btnDisabled]}
             onPress={redeem}
             disabled={loading}

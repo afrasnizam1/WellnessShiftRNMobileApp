@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, Alert, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
@@ -32,6 +30,8 @@ import { getProgramDayLesson, getRecommendedProgramId } from '../../data/program
 import type { WellnessCategoryKey } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import { IconBadge } from '../../components/ui';
+import { formatScore } from '../../utils/formatScore';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function EnhancedWellnessResultsScreen() {
   const navigation = useNavigation<any>();
@@ -203,7 +203,7 @@ export default function EnhancedWellnessResultsScreen() {
     return (
       <AppScreen style={styles.safe}>
         <View style={styles.loading}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <DnaLoader size="large" color={Colors.primary} />
         </View>
       </AppScreen>
     );
@@ -261,7 +261,7 @@ export default function EnhancedWellnessResultsScreen() {
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.splitLabel}>{cat.label.split(' ')[0]}</Text>
-                  <Text style={[styles.splitScore, { color: cat.color }]}>{cat.score.toFixed(1)}/10</Text>
+                  <Text style={[styles.splitScore, { color: cat.color }]}>{formatScore(cat.score)}/10</Text>
                 </View>
               </View>
             ))}
@@ -277,7 +277,7 @@ export default function EnhancedWellnessResultsScreen() {
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.splitLabel}>{cat.label.split(' ')[0]}</Text>
-                  <Text style={[styles.splitScore, { color: cat.color }]}>{cat.score.toFixed(1)}/10</Text>
+                  <Text style={[styles.splitScore, { color: cat.color }]}>{formatScore(cat.score)}/10</Text>
                 </View>
               </View>
             ))}

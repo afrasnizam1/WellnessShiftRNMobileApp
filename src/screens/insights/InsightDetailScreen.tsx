@@ -12,6 +12,7 @@ import type { AIInsight } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import { CategoryIcon } from '../../components/ui';
 import type { WellnessCategoryKey } from '../../types';
+import { formatScore } from '../../utils/formatScore';
 
 export default function InsightDetailScreen() {
   const navigation = useNavigation<any>();
@@ -28,7 +29,7 @@ export default function InsightDetailScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={Colors.primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Insight</Text>
@@ -106,18 +107,18 @@ export default function InsightDetailScreen() {
         {cat && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Wellness category</Text>
-            <TouchableOpacity style={styles.catRow}>
+            <TouchableOpacity accessibilityRole="button" style={styles.catRow}>
               <CategoryIcon categoryKey={cat.key as WellnessCategoryKey} color={cat.color} size="md" />
               <Text style={styles.catLabel}>{cat.label}</Text>
               {insight.categoryScore != null && (
-                <Text style={styles.catScore}>{insight.categoryScore.toFixed(1)}/10</Text>
+                <Text style={styles.catScore}>{formatScore(insight.categoryScore)}/10</Text>
               )}
               <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
             </TouchableOpacity>
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.completeBtn, insight.isComplete && styles.completeBtnDone]}
           onPress={() => { markInsightComplete(insight.id); navigation.goBack(); }}
           disabled={insight.isComplete}

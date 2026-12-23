@@ -125,9 +125,22 @@ export default function PurposeSelectionScreen() {
         <Text style={styles.subtitle}>
           Pick all that apply. Workouts, nutrition, sleep, and mood all feed one wellness score.
         </Text>
-        <Text style={styles.clinicianHint}>
-          You can link a doctor or therapist later in My Care with their invite code.
-        </Text>
+        {user ? (
+          <Text style={styles.clinicianHint}>
+            You can link a doctor or therapist later in My Care with their invite code.
+          </Text>
+        ) : (
+          <AnimatedPressable
+            onPress={() => navigation.navigate(Screen.clinicianCodeEntry)}
+            style={styles.codeLink}
+            accessibilityRole="button"
+            accessibilityLabel="I have a code from my clinician"
+            testID="purpose_have_code"
+          >
+            <Ionicons name="key-outline" size={16} color={Colors.brand} />
+            <Text style={styles.codeLinkText}>Have a code from your clinician? Enter it here</Text>
+          </AnimatedPressable>
+        )}
 
         <View style={styles.list}>
           {APP_PURPOSE_OPTIONS.map((option) => {
@@ -246,6 +259,18 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     paddingHorizontal: Spacing.sm,
   },
+  codeLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    alignSelf: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: Colors.brandSubtle,
+  },
+  codeLinkText: { color: Colors.brand, fontSize: Typography.size.sm, fontWeight: '700' },
   clinicianHint: {
     fontSize: Typography.size.xs,
     color: Colors.textTertiary,

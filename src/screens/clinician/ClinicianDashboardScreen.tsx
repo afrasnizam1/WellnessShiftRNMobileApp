@@ -1,16 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import CareValueCard from '../../components/care/CareValueCard';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-  Share,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Share, Alert } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -18,12 +9,14 @@ import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { ClinicianLayout, ClinicianTheme } from '../../theme/clinicianTheme';
 import { useAppStore } from '../../store';
 import { clinicianService } from '../../services/clinicianService';
+import { canUseCarePathway } from '../../services/careAccess';
 import type { ClinicianStackParamList } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 import { AnimatedPressable } from '../../components/ui';
 import type { PatientSummary } from '../../types';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Nav = NativeStackNavigationProp<ClinicianStackParamList>;
 
@@ -225,6 +218,7 @@ export default function ClinicianDashboardScreen() {
     },
   ];
 
+  const showSchedule = canUseCarePathway(user?.email);
   const PRACTICE_TOOLS = [
     { icon: 'layers-outline' as const, title: 'Bulk actions', subtitle: 'Batch tools', screen: Screen.bulkActions },
     { icon: 'calendar-outline' as const, title: 'Schedule', subtitle: 'Visit planning', screen: Screen.clinicianSchedule },
@@ -248,7 +242,10 @@ export default function ClinicianDashboardScreen() {
   const TILES = [
     { icon: 'chatbubbles-outline', label: 'Inbox', color: Colors.physical, bg: '#FDEBF2', dot: unread > 0, onPress: () => navigation.navigate(Screen.clinicianInbox) },
     { icon: 'library-outline', label: 'Modules', color: '#1E9E5A', bg: '#E6F6EE', dot: false, onPress: () => navigation.navigate(Screen.clinicianModuleLibrary) },
-    { icon: 'calendar-outline', label: 'Schedule', color: '#3478F6', bg: '#E8F0FE', dot: false, onPress: () => navigation.navigate(Screen.clinicianSchedule) },
+    // Schedule = video assessments (Get assessed), still admin-only until the care pathway is public.
+    showSchedule
+      ? { icon: 'calendar-outline', label: 'Schedule', color: '#3478F6', bg: '#E8F0FE', dot: false, onPress: () => navigation.navigate(Screen.clinicianSchedule) }
+      : { icon: 'document-text-outline', label: 'Templates', color: '#3478F6', bg: '#E8F0FE', dot: false, onPress: () => navigation.navigate(Screen.messageTemplates) },
     { icon: 'notifications-outline', label: 'Nudges', color: '#D9822B', bg: '#FFF3E3', dot: false, onPress: () => navigation.navigate(Screen.betweenVisits) },
   ];
   const MORE_TOOLS = PRACTICE_TOOLS.filter((t) => t.screen !== Screen.clinicianSchedule && t.screen !== Screen.betweenVisits);
@@ -256,7 +253,7 @@ export default function ClinicianDashboardScreen() {
   if (loading) {
     return (
       <AppScreen mesh={false} backgroundColor={ClinicianTheme.canvas} style={styles.loading}>
-        <ActivityIndicator size="large" color={ClinicianTheme.accent} />
+        <DnaLoader size="large" color={ClinicianTheme.accent} />
       </AppScreen>
     );
   }

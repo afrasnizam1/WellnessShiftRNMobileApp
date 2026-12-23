@@ -58,6 +58,8 @@ export interface PendingOnboardingData {
   moodStepComplete: boolean;
   notificationPromptSeen: boolean;
   healthPromptSeen: boolean;
+  /** Invite code typed before an account existed; applied right after sign-up. */
+  clinicianInviteCode: string | null;
   paywallSeen: boolean;
   firstWinComplete: boolean;
   triedFirstActivity: boolean;
@@ -93,6 +95,7 @@ const EMPTY: PendingOnboardingData = {
   paywallSeen: false,
   firstWinComplete: false,
   triedFirstActivity: false,
+  clinicianInviteCode: null,
 };
 
 const QUIZ_RESET = {
@@ -140,6 +143,9 @@ export const pendingOnboardingStorage = {
   },
 
   clearQuizProgress: async () => pendingOnboardingStorage.save({ ...QUIZ_RESET }),
+
+  saveClinicianInviteCode: async (code: string | null) =>
+    pendingOnboardingStorage.save({ clinicianInviteCode: code }),
 
   markBreathWelcomeComplete: async () =>
     pendingOnboardingStorage.save({ breathWelcomeComplete: true }),

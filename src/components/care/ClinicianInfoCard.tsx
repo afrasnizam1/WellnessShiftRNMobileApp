@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { AnimatedPressable } from '../ui';
+import DnaLoader from '../ui/DnaLoader';
 
 type Props = {
   clinicianName: string;
@@ -44,7 +45,7 @@ export default function ClinicianInfoCard({
         <View style={styles.headerCopy}>
           <Text style={styles.eyebrow}>Your clinician</Text>
           {loading ? (
-            <ActivityIndicator size="small" color={Colors.primary} style={styles.loader} />
+            <DnaLoader size="small" color={Colors.primary} style={styles.loader} />
           ) : (
             <Text style={[styles.name, prominent && styles.nameProminent]} numberOfLines={1}>
               {clinicianName}

@@ -504,6 +504,7 @@ export type RootStackParamList = {
   [Screen.emailVerification]: undefined;
   [Screen.introVideo]: undefined;
   [Screen.purposeSelection]: undefined;
+  [Screen.clinicianCodeEntry]: undefined;
   [Screen.goalSelection]: undefined;
   [Screen.experienceLevel]: undefined;
   [Screen.onboardingHabits]: undefined;
@@ -545,6 +546,12 @@ export type MyCareStackParamList = {
   [Screen.scanCustomPlan]: undefined;
   [Screen.healthRecords]: undefined;
   [Screen.subscriptionPaywall]: { feature?: string; fromOnboarding?: boolean };
+  [Screen.careAssessment]: undefined;
+  [Screen.careFindClinician]: { assessmentId?: string; areas?: string[] } | undefined;
+  [Screen.careAppointments]: undefined;
+  [Screen.careAppointment]: { appointmentId: string };
+  [Screen.careVideoCall]: { appointmentId: string };
+  [Screen.adminClinicianVerification]: undefined;
 };
 
 export type ClinicianTabParamList = {
@@ -556,6 +563,8 @@ export type ClinicianTabParamList = {
 
 export type FitnessStackParamList = {
   [Screen.fitnessHub]: undefined;
+  [Screen.formCoach]: undefined;
+  [Screen.formCoachLive]: { exercise: import('../formCoach/types').ExerciseId };
   [Screen.moduleDetail]: { module: FitnessModule };
   [Screen.breathingExercise]: undefined;
   [Screen.meditationTimer]: undefined;
@@ -592,6 +601,9 @@ export type ClinicianStackParamList = {
   [Screen.clinicianInbox]: undefined;
   [Screen.editClinicianProfile]: undefined;
   [Screen.clinicianHelp]: undefined;
+  [Screen.clinicianCareSetup]: undefined;
+  [Screen.careAppointment]: { appointmentId: string };
+  [Screen.careVideoCall]: { appointmentId: string };
   [Screen.messageTemplates]: undefined;
   [Screen.clinicianSchedule]: undefined;
   [Screen.conversationStarters]: undefined;
@@ -641,6 +653,7 @@ export type AnalyticsStackParamList = {
   [Screen.categoryDetail]: { category: WellnessCategoryKey };
   [Screen.progressTracking]: undefined;
   [Screen.wellnessExport]: undefined;
+  [Screen.wellnessLabs]: undefined;
 };
 
 export type MoreStackParamList = {
@@ -662,6 +675,7 @@ export type MoreStackParamList = {
   [Screen.termsOfService]: { document?: 'terms' } | undefined;
   [Screen.aiDisclosure]: { document?: 'ai' } | undefined;
   [Screen.healthDataDisclosure]: { document?: 'health' } | undefined;
+  [Screen.credits]: { document?: 'credits' } | undefined;
   [Screen.dataRights]: undefined;
   [Screen.womensHealth]: undefined;
   [Screen.menstrualCycle]: undefined;

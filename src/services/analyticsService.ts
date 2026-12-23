@@ -3,6 +3,7 @@ import { wellnessService, planService } from './firebase';
 import { healthKitService } from './healthkit';
 import { checkInService } from './checkInService';
 import { mockWellnessHistory } from '../utils/mockWellnessHistory';
+import { latestPerDay } from '../utils/latestPerDay';
 import { WELLNESS_CATEGORIES } from '../theme';
 import type { ActivitySnapshot, WellnessCategoryKey, WellnessScore } from '../types';
 
@@ -49,8 +50,9 @@ export async function getProgressHistory(
 export async function getDashboardTrend(uid: string | undefined, days: number) {
   if (!uid) return [];
   const history = await wellnessService.getScoreHistory(uid, days);
-  return [...history].reverse();
+  return latestPerDay([...history].reverse());
 }
+
 
 export function buildCategoryTrendSeries(
   history: WellnessScore[],

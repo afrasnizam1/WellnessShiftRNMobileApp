@@ -1,9 +1,7 @@
 // src/screens/analytics/AnalyticsDashboardScreen.tsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LineChart, BarChart, PieChart } from 'react-native-gifted-charts';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -51,6 +49,9 @@ import { DEFAULT_ACTIVITY_GOALS, weekOverWeekChange } from '../../utils/activity
 import type { DailyActivityPoint, WellnessCategoryKey, WellnessScore } from '../../types';
 import { format } from 'date-fns';
 import AppScreen from '../../components/common/AppScreen';
+import { formatScore } from '../../utils/formatScore';
+import { scoreAxisLabel } from '../../utils/chartFormat';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type AnalyticsTab = 'Overview' | 'Health' | 'Trends' | 'Insights';
 const TABS: AnalyticsTab[] = ['Overview', 'Health', 'Trends', 'Insights'];
@@ -163,7 +164,7 @@ export default function AnalyticsDashboardScreen() {
       }
 
       setTrendData(ordered.map((s) => ({ value: s.overall })));
-      setDayLabels(ordered.map((s) => format(new Date(s.date), 'EEE')));
+      setDayLabels(ordered.map((s) => format(new Date(s.date), 'd MMM')));
 
       const series = buildCategoryTrendSeries(ordered, PRIMARY_TREND_KEYS);
       setCategoryTrends(
@@ -181,7 +182,13 @@ export default function AnalyticsDashboardScreen() {
       setWellnessHistory(history);
       if (history.length === 0) return;
       setMonthTrendData(history.map((s) => ({ value: s.overall })));
-      setMonthLabels(history.map((s) => format(new Date(s.date), history.length <= 7 ? 'EEE' : 'd')));
+      setMonthLabels(
+        history.map((s, i) => {
+          // Few points: show each date. Many points: label about 5 of them so they don't overlap.
+          const every = Math.max(1, Math.ceil(history.length / 5));
+          return i % every === 0 || i === history.length - 1 ? format(new Date(s.date), 'd MMM') : '';
+        }),
+      );
     });
     getEngagementStats(user.uid).then(setEngagement);
   }, [user?.uid]);
@@ -284,7 +291,7 @@ export default function AnalyticsDashboardScreen() {
 
   const explorerLabels = useMemo(() => {
     const history = wellnessHistory.length > 0 ? wellnessHistory : [];
-    return history.map((s) => format(new Date(s.date), history.length <= 7 ? 'EEE' : 'd'));
+    return history.map((s) => format(new Date(s.date), 'd MMM'));
   }, [wellnessHistory]);
 
   const selectionBanner = useMemo(() => {
@@ -354,7 +361,7 @@ export default function AnalyticsDashboardScreen() {
       return (
         <ChartSelectionBanner
           title={meta?.label ?? selectedCategory}
-          value={`${score.toFixed(1)}/10`}
+          value={`${formatScore(score)}/10`}
           subtitle={scoreLabel(score)}
           hint={
             score < 5
@@ -514,7 +521,7 @@ export default function AnalyticsDashboardScreen() {
             accessibilityRole="button"
           >
             {summarising ? (
-              <ActivityIndicator size="small" color={Colors.white} />
+              <DnaLoader size="small" color={Colors.white} />
             ) : (
               <Ionicons name="sparkles" size={15} color={Colors.white} />
             )}
@@ -564,6 +571,8 @@ export default function AnalyticsDashboardScreen() {
                 />
                 {!collapsed.month && (
                   <LineChart
+                    adjustToWidth
+                    formatYLabel={scoreAxisLabel}
                     data={monthTrendData}
                     width={CHART_W}
                     height={160}
@@ -578,8 +587,10 @@ export default function AnalyticsDashboardScreen() {
                     rulesColor={Colors.borderLight}
                     curved
                     areaChart
-                    startFillColor={Colors.primary + '22'}
-                    endFillColor={Colors.primary + '00'}
+                    startFillColor={Colors.primary}
+                    endFillColor={Colors.primary}
+                    startOpacity={0.22}
+                    endOpacity={0.02}
                     hideDataPoints={monthTrendData.length > 14}
                   />
                 )}
@@ -688,6 +699,8 @@ export default function AnalyticsDashboardScreen() {
                 <>
                   <Text style={styles.chartHint}>Drag or tap the chart · Toggle series below</Text>
                   <LineChart
+                    adjustToWidth
+                    formatYLabel={scoreAxisLabel}
                     data={trendData}
                     data2={physicalTrend}
                     data3={nutritionTrend}
@@ -755,7 +768,7 @@ export default function AnalyticsDashboardScreen() {
               )}
             </View>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.progressLink}
               onPress={() => navigation.navigate(Screen.progressTracking)}
             >
@@ -776,7 +789,7 @@ export default function AnalyticsDashboardScreen() {
                     {WELLNESS_CATEGORIES.map((cat) => {
                       const active = explorerCategory === cat.key;
                       return (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={cat.key}
                           style={[styles.chip, active && { backgroundColor: cat.color + '22', borderColor: cat.color }]}
                           onPress={() => setExplorerCategory(cat.key as WellnessCategoryKey)}
@@ -790,6 +803,8 @@ export default function AnalyticsDashboardScreen() {
                   </ScrollView>
                   {explorerTrend.length > 0 ? (
                     <LineChart
+                      adjustToWidth
+                      formatYLabel={scoreAxisLabel}
                       data={explorerTrend}
                       width={CHART_W}
                       height={150}
@@ -807,7 +822,7 @@ export default function AnalyticsDashboardScreen() {
                   ) : (
                     <Text style={styles.chartHint}>Not enough history yet for this category.</Text>
                   )}
-                  <TouchableOpacity onPress={() => openCategoryDetail(explorerCategory)}>
+                  <TouchableOpacity accessibilityRole="button" onPress={() => openCategoryDetail(explorerCategory)}>
                     <Text style={styles.detailLink}>Open full category report →</Text>
                   </TouchableOpacity>
                 </>
@@ -994,7 +1009,7 @@ export default function AnalyticsDashboardScreen() {
               </View>
             )}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.progressLink}
               onPress={() => navigation.navigate(Screen.tabHome, { screen: Screen.activityDashboard })}
             >
@@ -1082,7 +1097,7 @@ export default function AnalyticsDashboardScreen() {
                 );
               })}
               {selectedCategory ? (
-                <TouchableOpacity onPress={() => openCategoryDetail(selectedCategory)}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => openCategoryDetail(selectedCategory)}>
                   <Text style={styles.detailLink}>View full {getCategoryMeta(selectedCategory)?.label} report →</Text>
                 </TouchableOpacity>
               ) : null}
@@ -1122,6 +1137,17 @@ export default function AnalyticsDashboardScreen() {
             iconName="document-text-outline"
             iconColor={Colors.primary}
             onPress={() => navigation.navigate(Screen.wellnessExport)}
+            showDivider={false}
+          />
+        </AppCard>
+
+        <AppCard style={styles.labsCard}>
+          <ListRow
+            title="Wellness Labs · Experimental"
+            subtitle="Your plan solved two ways: classical vs simulated quantum"
+            iconName="flask-outline"
+            iconColor="#F56389"
+            onPress={() => navigation.navigate(Screen.wellnessLabs)}
             showDivider={false}
           />
         </AppCard>
@@ -1330,6 +1356,7 @@ const styles = StyleSheet.create({
   wowDown: { color: Colors.error },
 
   exportCard: { padding: 0 },
+  labsCard: { padding: 0, marginTop: Spacing.sm },
   detailLink: {
     fontSize: Typography.size.sm,
     color: Colors.primary,

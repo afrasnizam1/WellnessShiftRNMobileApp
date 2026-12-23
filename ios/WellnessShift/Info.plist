@@ -110,7 +110,9 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Wellness Shift does not write data to Apple Health.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Wellness Shift uses the camera so you can photograph meals for calorie and macro estimates.</string>
+	<string>Wellness Shift uses the camera to photograph meals for calorie estimates, for video assessments with a clinician, and for Form Coach, which checks your exercise technique on your phone without recording video.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Wellness Shift uses the microphone so you can talk to your clinician during a video assessment.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Wellness Shift accesses your photos so you can upload meals and health records for your care vault.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
@@ -142,8 +144,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

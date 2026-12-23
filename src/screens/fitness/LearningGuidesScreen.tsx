@@ -85,7 +85,7 @@ export default function LearningGuidesScreen() {
           clearButtonMode="never"
         />
         {searchQuery.length > 0 ? (
-          <Pressable onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
           </Pressable>
         ) : null}

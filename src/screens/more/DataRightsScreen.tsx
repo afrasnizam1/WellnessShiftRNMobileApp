@@ -1,9 +1,7 @@
 // src/screens/more/DataRightsScreen.tsx
 import React, { useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Share,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Share } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
@@ -11,6 +9,8 @@ import { deleteCurrentUserAccount } from '../../services/accountDeletion';
 import { userService } from '../../services/firebase';
 import AppScreen from '../../components/common/AppScreen';
 import { appConfig } from '../../config/appConfig';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function DataRightsScreen() {
   const navigation = useNavigation<any>();
@@ -130,7 +130,7 @@ export default function DataRightsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Your Data Rights</Text>
@@ -145,7 +145,7 @@ export default function DataRightsScreen() {
           </Text>
         </View>
         {RIGHTS.map((r) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={r.id}
             style={[styles.card, r.destructive && styles.cardDestructive]}
             onPress={() => {
@@ -153,13 +153,13 @@ export default function DataRightsScreen() {
             }}
             disabled={loading === r.id}
           >
-            <Text style={styles.cardIcon}>{r.icon}</Text>
+            <EmojiIcon emoji={r.icon} size={36} />
             <View style={styles.cardInfo}>
               <Text style={[styles.cardTitle, r.destructive && { color: Colors.error }]}>{r.title}</Text>
               <Text style={styles.cardDesc}>{r.desc}</Text>
             </View>
             {loading === r.id
-              ? <ActivityIndicator size="small" color={Colors.primary} />
+              ? <DnaLoader size="small" color={Colors.primary} />
               : <Text style={styles.chevron}>›</Text>
             }
           </TouchableOpacity>

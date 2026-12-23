@@ -10,7 +10,7 @@ import { isFirebaseReady } from './firebaseReady';
 import { goalToWellnessCategory } from '../data/onboardingGoals';
 import { format, startOfDay } from 'date-fns';
 
-interface PlanQuickAction {
+export interface PlanQuickAction {
   title: string;
   subtitle: string;
   description: string;
@@ -35,7 +35,7 @@ function whyThisMatters(category: WellnessCategoryKey): string {
   return map[category];
 }
 
-function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
+export function getQuickAction(category: WellnessCategoryKey): PlanQuickAction {
   switch (category) {
     case 'stress':
       return {
@@ -194,25 +194,17 @@ export function generateDailyPlan(
       index += 1;
       if (index - startIndex >= sortedCategories.length) break;
     }
-
-    const lowest = sortedCategories[0];
-    if (lowest && !selectedCategories.includes(lowest)) {
-      if (selectedCategories.length >= 3) {
-        selectedCategories[2] = lowest;
-      } else {
-        selectedCategories.push(lowest);
-      }
-    }
   }
 
-  // Ensure the user's primary goal is represented in today's plan
-  if (goalCategory && !selectedCategories.includes(goalCategory)) {
-    if (selectedCategories.length >= 3) {
-      selectedCategories[2] = goalCategory;
-    } else {
-      selectedCategories.push(goalCategory);
-    }
-  }
+  // Priority order, so the task limit below (2 for beginners / ≤3 training days) cuts from the
+  // end and never drops what matters most: 1) the primary goal, 2) the lowest-scoring area,
+  // 3) today's rotation for variety. (Before, both were put in the 3rd slot, where the goal
+  // overwrote the lowest area and the 2-task limit cut either one.)
+  const lowest = sortedCategories[0];
+  const priority = [goalCategory, lowest].filter(
+    (c, i, a): c is WellnessCategoryKey => !!c && a.indexOf(c) === i,
+  );
+  selectedCategories = [...priority, ...selectedCategories.filter((c) => !priority.includes(c))].slice(0, 3);
 
   const dailyTasks: DailyTask[] = selectedCategories.map((category, index) => {
     const action = getQuickAction(category);

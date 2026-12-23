@@ -1,8 +1,6 @@
 // src/screens/more/SocialChallengesScreen.tsx
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppScreen from '../../components/common/AppScreen';
@@ -11,6 +9,7 @@ import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../
 import { useAppStore } from '../../store';
 import { Screen } from '../../navigation/screenNames';
 import { socialService, type SocialChallenge } from '../../services/socialService';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 interface RouteParams {
   challengeId?: string;
@@ -112,7 +111,7 @@ export default function SocialChallengesScreen() {
     return (
       <AppScreen style={styles.safe}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <DnaLoader size="large" color={Colors.primary} />
           <Text style={styles.loadingText}>Loading challenges...</Text>
         </View>
       </AppScreen>
@@ -124,7 +123,7 @@ export default function SocialChallengesScreen() {
       <AppScreen style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.detailHeader}>
-            <TouchableOpacity 
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" 
               style={styles.backButton}
               onPress={() => setSelectedChallenge(null)}
             >
@@ -179,7 +178,7 @@ export default function SocialChallengesScreen() {
               </View>
             )}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.actionButton,
                 isUserJoined(selectedChallenge) ? styles.leaveButton : styles.joinButton,
@@ -233,7 +232,7 @@ export default function SocialChallengesScreen() {
 
         <View style={styles.tabs}>
           {(['active', 'joined', 'created'] as const).map((tab) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={tab}
               style={[
                 styles.tab,
@@ -264,7 +263,7 @@ export default function SocialChallengesScreen() {
               }
             </Text>
             {activeTab !== 'created' && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.emptyButton}
                 onPress={() => navigation.navigate(Screen.createChallenge)}
               >
@@ -274,7 +273,7 @@ export default function SocialChallengesScreen() {
           </AppCard>
         ) : (
           filteredChallenges.map((challenge) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={challenge.id}
               style={styles.challengeCard}
               onPress={() => setSelectedChallenge(challenge)}

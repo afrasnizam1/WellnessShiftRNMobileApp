@@ -41,7 +41,7 @@ export default function OrganHealthNutritionScreen() {
             {organ.tips.map((t) => (
               <Text key={t} style={styles.bullet}>• {t}</Text>
             ))}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.linkBtn, { borderColor: organ.color + '44' }]}
               onPress={() => navigation.navigate(Screen.healthTopic, { topicId: organ.topicId })}
             >

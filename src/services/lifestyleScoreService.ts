@@ -22,7 +22,7 @@ function clampScore(n: number) {
 
 /**
  * Pull Apple Health sleep/recovery/strain + food logs into wellness categories
- * so biological age (driven by wellness score) moves with lifestyle data.
+ * so wellness age (driven by wellness score) moves with lifestyle data.
  */
 export async function applyLifestyleMetricsToWellnessScore(
   uid: string,

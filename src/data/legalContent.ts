@@ -174,6 +174,18 @@ export const AI_DISCLOSURE_SECTIONS: LegalSection[] = [
   },
 ];
 
+/** Third-party content credits (licences that require attribution). */
+export const CREDITS_SECTIONS: LegalSection[] = [
+  {
+    title: 'Anatomy models in the welcome film',
+    body: 'Organ and blood-vessel models are based on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan (creativecommons.org/licenses/by-sa/2.1/jp). The models were simplified and restyled for the film.',
+  },
+  {
+    title: 'Fonts and icons',
+    body: 'Figtree typeface, licensed under the SIL Open Font License. Ionicons, licensed under the MIT License.',
+  },
+];
+
 export const HEALTH_DATA_DISCLOSURE_SECTIONS: LegalSection[] = [
   {
     title: 'Optional device health data',

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { AUTH_BACKGROUND } from '../../theme/authTheme';
 import { Colors, Typography } from '../../theme';
+import DnaLoader from '../ui/DnaLoader';
 
 type Props = {
   message?: string;
@@ -11,7 +12,7 @@ type Props = {
 export default function AppLoadingScreen({ message = 'Loading your profile...' }: Props) {
   return (
     <View style={styles.container}>
-      <ActivityIndicator color={Colors.white} size="large" />
+      <DnaLoader size="large" />
       <Text style={styles.message}>{message}</Text>
     </View>
   );

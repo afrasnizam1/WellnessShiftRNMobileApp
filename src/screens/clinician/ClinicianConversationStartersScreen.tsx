@@ -36,7 +36,7 @@ export default function ClinicianConversationStartersScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Conversation Starters</Text>
@@ -48,14 +48,14 @@ export default function ClinicianConversationStartersScreen() {
           <View key={group.category} style={styles.section}>
             <Text style={styles.sectionTitle}>{group.category}</Text>
             {group.prompts.map((p) => (
-              <TouchableOpacity key={p} style={styles.promptCard} onPress={() => sharePrompt(p)}>
+              <TouchableOpacity accessibilityRole="button" key={p} style={styles.promptCard} onPress={() => sharePrompt(p)}>
                 <Text style={styles.promptText}>{p}</Text>
                 {copied === p && <Text style={styles.copied}>Shared</Text>}
               </TouchableOpacity>
             ))}
           </View>
         ))}
-        <TouchableOpacity style={styles.inboxBtn} onPress={() => navigation.navigate(Screen.clinicianInbox)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.inboxBtn} onPress={() => navigation.navigate(Screen.clinicianInbox)}>
           <Text style={styles.inboxBtnText}>Open message inbox →</Text>
         </TouchableOpacity>
       </ScrollView>

@@ -64,7 +64,7 @@ export default function DayOneChecklistModal({
       <View style={styles.safe}>
         <View style={styles.header}>
           <Text style={styles.navTitle}>Quick start</Text>
-          <TouchableOpacity onPress={() => dismiss(false)}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => dismiss(false)}>
             <Text style={styles.close}>Close</Text>
           </TouchableOpacity>
         </View>
@@ -80,7 +80,7 @@ export default function DayOneChecklistModal({
                 <Text style={styles.rowTitle}>{item.title}</Text>
                 <Text style={styles.rowSub}>{item.sub}</Text>
                 {item.action && !item.done && (
-                  <TouchableOpacity onPress={item.action} style={styles.miniBtn}>
+                  <TouchableOpacity accessibilityRole="button" onPress={item.action} style={styles.miniBtn}>
                     <Text style={styles.miniBtnText}>{item.actionLabel}</Text>
                   </TouchableOpacity>
                 )}
@@ -93,7 +93,7 @@ export default function DayOneChecklistModal({
             label={allDone ? 'Done' : 'Mark complete & dismiss'}
             onPress={() => dismiss(true)}
           />
-          <TouchableOpacity onPress={() => dismiss(false)} style={styles.remindBtn}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => dismiss(false)} style={styles.remindBtn}>
             <Text style={styles.remindText}>Remind me later</Text>
           </TouchableOpacity>
         </View>

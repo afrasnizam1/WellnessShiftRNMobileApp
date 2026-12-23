@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AUTH_BACKGROUND } from '../../theme/authTheme';
 import { Colors, Typography } from '../../theme';
+import DnaLoader from '../ui/DnaLoader';
 
 type Props = {
   onRetry: () => Promise<void>;
@@ -38,7 +39,7 @@ export default function ProfileLoadErrorScreen({ onRetry, onSignOut }: Props) {
         testID="profile_load_retry"
       >
         {busy === 'retry' ? (
-          <ActivityIndicator color={Colors.white} />
+          <DnaLoader color={Colors.white} />
         ) : (
           <Text style={styles.primaryText}>Try again</Text>
         )}

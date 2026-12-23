@@ -9,6 +9,7 @@ import { AppCard } from '../../components/ui';
 import { getLearningGuide } from '../../data/learningGuides';
 import { getRichLearningGuide } from '../../data/learningGuideContent';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function LearningGuideDetailScreen() {
   const navigation = useNavigation<any>();
@@ -31,7 +32,7 @@ export default function LearningGuideDetailScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
@@ -62,7 +63,7 @@ export default function LearningGuideDetailScreen() {
             <Text style={styles.sectionLabel}>{section.title}</Text>
             {section.items.map((item) => (
               <AppCard key={item.title} style={styles.itemCard}>
-                <Text style={styles.itemIcon}>{item.icon}</Text>
+                <EmojiIcon emoji={item.icon} size={40} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.itemTitle}>{item.title}</Text>
                   <Text style={styles.itemBody}>{item.body}</Text>
@@ -74,7 +75,7 @@ export default function LearningGuideDetailScreen() {
 
         {rich?.tips?.map((tip) => (
           <AppCard key={tip.title} style={styles.tipCard}>
-            <Text style={styles.tipTitle}>💡 {tip.title}</Text>
+            <Text style={styles.tipTitle}>{tip.title}</Text>
             <Text style={styles.tipBody}>{tip.body}</Text>
           </AppCard>
         ))}

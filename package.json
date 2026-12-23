@@ -18,7 +18,12 @@
     "deploy:hosting": "bash scripts/deploy-hosting.sh wellnessshift-rn-ios",
     "generate:icons": "python3 scripts/generate-app-icons.py",
     "bundle:sphere": "node scripts/build-wellness-sphere.mjs",
-    "bundle:hologram": "npx esbuild src/hologram/androidHologramViewer.ts --bundle --format=iife --platform=browser --outfile=android/app/src/main/assets/hologram/viewer.js --minify"
+    "bundle:hologram": "npx esbuild src/hologram/androidHologramViewer.ts --bundle --format=iife --platform=browser --outfile=android/app/src/main/assets/hologram/viewer.js --minify",
+    "quantum:test": "jest src/quantum",
+    "quantum:cases": "node scripts/quantum/run.mjs scripts/quantum/exportValidationCases.ts",
+    "quantum:benchmark": "node scripts/quantum/run.mjs scripts/quantum/benchmarkDailyPlan.ts",
+    "quantum:qiskit": "python3 research/quantum/validate_qiskit.py",
+    "test:rules": "cd tests/rules && npm ci --no-audit --no-fund && npm test"
   },
   "dependencies": {
     "@contentsquare/react-native-bridge": "^6.4.0",

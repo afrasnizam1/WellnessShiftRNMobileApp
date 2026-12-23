@@ -32,7 +32,7 @@ step "pod install"
 
 step "Android release (.aab + .apk)"
 rm -rf android/app/.cxx
-if (cd android && ./gradlew bundleRelease assembleRelease --console=plain) > "$LOGS/android-release.log" 2>&1; then
+if (cd android && ./gradlew bundleRelease --console=plain && ./gradlew assembleRelease -PbundleModelsInApk --console=plain) > "$LOGS/android-release.log" 2>&1; then
   cp android/app/build/outputs/bundle/release/*.aab builds/android/ 2>/dev/null
   cp android/app/build/outputs/apk/release/*.apk builds/android/ 2>/dev/null
   ok "Android release -> builds/android/"

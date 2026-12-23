@@ -88,7 +88,7 @@ export default function MeditationTimerScreen() {
             <Text style={styles.sectionLabel}>Duration (minutes)</Text>
             <View style={styles.durationRow}>
               {DURATIONS.map((d) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={d}
                   style={[styles.durationChip, duration === d && styles.durationChipActive]}
                   onPress={() => setDuration(d)}
@@ -101,7 +101,7 @@ export default function MeditationTimerScreen() {
             <Text style={styles.sectionLabel}>Technique</Text>
             <View style={styles.techGrid}>
               {MEDITATION_TECHNIQUES.map((t) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={t.id}
                   style={[styles.techCard, technique.id === t.id && styles.techCardActive]}
                   onPress={() => setTechnique(t)}
@@ -150,20 +150,20 @@ export default function MeditationTimerScreen() {
         <View style={styles.controls}>
           {!complete ? (
             <>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.primaryBtn, { backgroundColor: running ? Colors.warning : Colors.mindfulness }]}
                 onPress={() => setRunning((r) => !r)}
               >
                 <Text style={styles.primaryBtnText}>{running ? 'Pause' : elapsed > 0 ? 'Resume' : 'Begin session'}</Text>
               </TouchableOpacity>
               {elapsed > 0 && (
-                <TouchableOpacity style={styles.secondaryBtn} onPress={reset}>
+                <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={reset}>
                   <Text style={styles.secondaryBtnText}>Reset</Text>
                 </TouchableOpacity>
               )}
             </>
           ) : (
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: Colors.success }]} onPress={reset}>
+            <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { backgroundColor: Colors.success }]} onPress={reset}>
               <Text style={styles.primaryBtnText}>New session</Text>
             </TouchableOpacity>
           )}

@@ -101,7 +101,7 @@ export default function WorkoutTrackerScreen() {
         : '';
 
     Alert.alert(
-      'Workout Complete! 🎉',
+      'Workout complete',
       `Great job! You completed ${workout.name} in ${workoutDuration} minutes.\n\nCalories burned: ~${workout.calories}${scoreLine}`,
       [
         { text: 'View Summary', onPress: () => navigation.goBack() },
@@ -164,7 +164,7 @@ export default function WorkoutTrackerScreen() {
             </View>
           </AppCard>
 
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" 
             style={styles.doneButton}
             onPress={() => navigation.navigate(Screen.workoutHub)}
           >
@@ -199,7 +199,7 @@ export default function WorkoutTrackerScreen() {
             />
           </View>
 
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" 
             style={styles.skipRestButton}
             onPress={() => {
               setIsResting(false);
@@ -217,14 +217,14 @@ export default function WorkoutTrackerScreen() {
     <AppScreen style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Pause" 
             style={styles.headerButton}
             onPress={pauseWorkout}
           >
             <Ionicons name="pause-outline" size={24} color={Colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{workout.name}</Text>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Skip" 
             style={styles.headerButton}
             onPress={skipExercise}
           >
@@ -290,7 +290,7 @@ export default function WorkoutTrackerScreen() {
         </AppCard>
 
         <View style={styles.actionSection}>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" 
             style={styles.completeSetButton}
             onPress={startRest}
           >

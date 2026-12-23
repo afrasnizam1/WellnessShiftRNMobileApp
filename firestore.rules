@@ -10,6 +10,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    /** App admins (must match appConfig.maxPlanEmails / isCareAdmin in the app). */
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email_verified == true &&
+        request.auth.token.email.lower() in ['afrasnizam@gmail.com', 'afras.nizam@contentsquare.com'];
+    }
+
     /** Signed-in user has a clinicians/{uid} profile (connection / care workflows). */
     function isClinicianAccount() {
       return isSignedIn() &&
@@ -59,13 +65,31 @@ service cloud.firestore {
         after.difference(before).union(before.difference(after)).hasOnly([request.auth.uid]);
     }
 
+    /** clinicianId on a user doc must point at a real clinician account that isn't the user.
+        (Linked patients get Premium, so a made-up clinicianId must not be accepted.) */
+    function isValidClinicianRef(cid) {
+      return cid is string && cid != request.auth.uid &&
+        exists(/databases/$(database)/documents/clinicians/$(cid));
+    }
+
+    function clinicianIdCreateOk() {
+      return !('clinicianId' in request.resource.data) ||
+        isValidClinicianRef(request.resource.data.clinicianId);
+    }
+
+    function clinicianIdUpdateOk() {
+      return !('clinicianId' in request.resource.data) ||
+        request.resource.data.clinicianId == resource.data.get('clinicianId', null) ||
+        isValidClinicianRef(request.resource.data.clinicianId);
+    }
+
     // RN legacy user profiles — owner or linked clinician only.
     // Clinician email lookup goes through the sendClinicianConnectionRequest Cloud Function
     // (Admin SDK); clinicians can no longer read or query profiles they are not linked to.
     match /users/{userId} {
       allow read: if isOwner(userId) || isClinicianForPatient(userId) || isLinkedClinicianOf(userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) || isPatientLinkedPatientsPatch(userId);
+      allow create: if isOwner(userId) && clinicianIdCreateOk();
+      allow update: if (isOwner(userId) && clinicianIdUpdateOk()) || isPatientLinkedPatientsPatch(userId);
       allow delete: if isOwner(userId);
 
       match /carePlans/{planId} {
@@ -125,6 +149,53 @@ service cloud.firestore {
       match /accountabilityBoard/{entryId} {
         allow read, write: if isOwner(userId);
       }
+
+      // Get assessed: the patient's own questionnaire answers. Shared with a clinician only as a
+      // snapshot copied onto the appointment by the booking Cloud Function.
+      // Form Coach: reps, angles and cues only (never video).
+      match /formSessions/{sessionId} {
+        allow read, create, delete: if isOwner(userId);
+        allow update: if false;
+      }
+
+      match /assessments/{assessmentId} {
+        allow read, create: if isOwner(userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // ─── Get assessed: clinician directory, open times, video appointments ─────────────
+    match /clinicianDirectory/{clinicianId} {
+      // Patients only see verified, listed clinicians; owners and admins see everything.
+      allow read: if isOwner(clinicianId) || isAdmin() ||
+        (isSignedIn() && resource.data.listed == true && resource.data.verified == true);
+      allow create: if isOwner(clinicianId) && request.resource.data.verified == false;
+      // Clinicians edit their listing but never `verified`; admins change only the verification fields.
+      allow update: if (isOwner(clinicianId) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'verifiedAt', 'verifiedBy'])) ||
+        (isAdmin() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'verifiedAt', 'verifiedBy']));
+      allow delete: if isOwner(clinicianId);
+
+      match /slots/{slotId} {
+        allow read: if isSignedIn();
+        // Booking and cancelling go through Cloud Functions; clinicians only add or remove open times.
+        allow create: if isOwner(clinicianId) && request.resource.data.status == 'open' &&
+          request.resource.data.keys().hasOnly(['start', 'end', 'status']);
+        allow update: if false;
+        allow delete: if isOwner(clinicianId) && resource.data.status == 'open';
+      }
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isSignedIn() &&
+        (resource.data.patientId == request.auth.uid || resource.data.clinicianId == request.auth.uid);
+      allow create, delete: if false;
+      // The clinician writes the outcome; everything else is set by Cloud Functions.
+      allow update: if isSignedIn() && resource.data.clinicianId == request.auth.uid &&
+        resource.data.status != 'cancelled' &&
+        request.resource.data.status == 'completed' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['outcome', 'status', 'completedAt']);
     }
 
     match /patients/{patientId} {
@@ -133,10 +204,12 @@ service cloud.firestore {
         isLinkedClinicianOf(patientId);
       allow create: if isOwner(patientId);
       allow update: if isOwner(patientId) || isClinicianForPatient(patientId);
+      allow delete: if isOwner(patientId); // account deletion
 
       match /fitnessHubRecommendations/{recId} {
         allow read: if isOwner(patientId);
         allow write: if isClinicianForPatient(patientId);
+        allow delete: if isOwner(patientId); // account deletion
       }
 
       match /pendingClinicianRequests/{requestId} {
@@ -153,6 +226,7 @@ service cloud.firestore {
       match /clinicalNotes/{noteId} {
         allow read: if isOwner(patientId) || isClinicianForPatient(patientId);
         allow write: if isClinicianForPatient(patientId);
+        allow delete: if isOwner(patientId); // account deletion
       }
     }
 
@@ -171,7 +245,7 @@ service cloud.firestore {
     // Clinician docs include work email, licence, phone, invite codes — not a public directory.
     match /clinicians/{clinicianId} {
       allow read: if isOwner(clinicianId) || isLinkedToClinician(clinicianId);
-      allow create, update: if isOwner(clinicianId);
+      allow create, update, delete: if isOwner(clinicianId);
 
       match /linkedPatients/{patientId} {
         allow read: if isOwner(clinicianId) || isOwner(patientId);
@@ -205,6 +279,11 @@ service cloud.firestore {
           )
         ) ||
         request.resource.data.patientId == request.auth.uid
+      );
+      // Either party may remove a plan addressed to them (account deletion).
+      allow delete: if isSignedIn() && (
+        resource.data.clinicianId == request.auth.uid ||
+        resource.data.get('patientId', null) == request.auth.uid
       );
       allow update: if isSignedIn() && resource.data.clinicianId == request.auth.uid && (
         !('patientId' in request.resource.data) ||
@@ -249,6 +328,12 @@ service cloud.firestore {
         )
       );
 
+      // A participant deleting their account removes the thread.
+      allow delete: if isSignedIn() && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.clinicianId == request.auth.uid
+      );
+
       match /messages/{messageId} {
         allow read: if isSignedIn() && (
           get(/databases/$(database)/documents/messageThreads/$(threadId)).data.patientId == request.auth.uid ||
@@ -266,11 +351,20 @@ service cloud.firestore {
             get(/databases/$(database)/documents/messageThreads/$(threadId)).data.patientId == request.auth.uid ||
             get(/databases/$(database)/documents/messageThreads/$(threadId)).data.clinicianId == request.auth.uid
           );
+        // Participants may only mark a message as read. Message text, sender and
+        // timestamps can never be rewritten by either side.
         allow update: if isSignedIn() &&
           (
             get(/databases/$(database)/documents/messageThreads/$(threadId)).data.patientId == request.auth.uid ||
             get(/databases/$(database)/documents/messageThreads/$(threadId)).data.clinicianId == request.auth.uid
-          );
+          )
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+          && request.resource.data.isRead == true;
+        // Removed only when a participant deletes their account (thread goes with it).
+        allow delete: if isSignedIn() && (
+          get(/databases/$(database)/documents/messageThreads/$(threadId)).data.patientId == request.auth.uid ||
+          get(/databases/$(database)/documents/messageThreads/$(threadId)).data.clinicianId == request.auth.uid
+        );
       }
     }
 
@@ -287,7 +381,7 @@ service cloud.firestore {
 
     match /userProfiles/{userId} {
       allow read: if isOwner(userId) || isClinicianForPatient(userId);
-      allow create, update: if isOwner(userId);
+      allow create, update, delete: if isOwner(userId);
     }
 
     // The trial start is written once; it cannot be moved or extended from the client.
@@ -309,7 +403,7 @@ service cloud.firestore {
         request.resource.data.patientId == request.auth.uid ||
         isClinicianForPatient(request.resource.data.patientId)
       );
-      allow update: if isSignedIn() && resource.data.patientId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.patientId == request.auth.uid;
     }
 
     match /notificationQueue/{queueId} {

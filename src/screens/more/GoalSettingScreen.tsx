@@ -98,7 +98,7 @@ export default function GoalSettingScreen() {
                     <Text style={styles.goalTitle}>{goal.title}</Text>
                     <Text style={styles.goalMeta}>{goal.type} · {goal.target} {goal.unit}</Text>
                   </View>
-                  <TouchableOpacity onPress={() => handleDelete(goal)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => handleDelete(goal)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="trash-outline" size={20} color={Colors.error} />
                   </TouchableOpacity>
                 </View>
@@ -144,7 +144,7 @@ export default function GoalSettingScreen() {
             <Text style={styles.label}>Type</Text>
             <View style={styles.chipRow}>
               {GOAL_TYPES.map((t) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={t}
                   style={[styles.chip, type === t && styles.chipActive]}
                   onPress={() => setType(t)}
@@ -156,7 +156,7 @@ export default function GoalSettingScreen() {
             <Text style={styles.label}>Category</Text>
             <View style={styles.chipRow}>
               {GOAL_CATEGORIES.map((c) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={c}
                   style={[styles.chip, category === c && styles.chipActive]}
                   onPress={() => setCategory(c)}
@@ -165,13 +165,13 @@ export default function GoalSettingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.saveBtn} onPress={handleCreate}>
+            <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={handleCreate}>
               <Text style={styles.saveBtnText}>Save Goal</Text>
             </TouchableOpacity>
           </AppCard>
         )}
 
-        <TouchableOpacity style={styles.addBtn} onPress={() => setAdding((v) => !v)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.addBtn} onPress={() => setAdding((v) => !v)}>
           <Ionicons name={adding ? 'close-outline' : 'add-outline'} size={22} color={Colors.white} />
           <Text style={styles.addBtnText}>{adding ? 'Cancel' : 'Add Goal'}</Text>
         </TouchableOpacity>

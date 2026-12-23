@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
+import EmojiIcon from '../ui/EmojiIcon';
 
 interface Props {
   gymVisitToday: boolean | null | undefined;
@@ -11,11 +12,11 @@ export default function GymVisitSection({ gymVisitToday, onSelect }: Props) {
   return (
     <View style={[styles.container, gymVisitToday === true && styles.containerDone]}>
       <View style={styles.header}>
-        <Text style={styles.icon}>{gymVisitToday === true ? '✅' : '🏋️'}</Text>
+        <EmojiIcon emoji={gymVisitToday === true ? '✅' : '🏋️'} size={36} />
         <Text style={styles.title}>Have you been to the gym today?</Text>
       </View>
       <View style={styles.buttons}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.button, gymVisitToday === true && styles.buttonActive]}
           onPress={() => onSelect(true)}
         >
@@ -23,7 +24,7 @@ export default function GymVisitSection({ gymVisitToday, onSelect }: Props) {
             Yes
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.button, gymVisitToday === false && styles.buttonActive]}
           onPress={() => onSelect(false)}
         >

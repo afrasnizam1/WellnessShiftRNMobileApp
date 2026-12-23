@@ -54,6 +54,9 @@ export const cloudFunctions = {
       platform: Platform.OS === 'ios' ? 'ios' : 'android',
     }),
 
+  /** Server-side wipe of every Firestore record owned by the caller (Admin SDK). */
+  deleteAccountData: () => callFn<{ ok: boolean }>('deleteAccountData'),
+
   sendBrandedVerificationEmail: (continueUrl?: string) =>
     callFn<{
       sent?: boolean;

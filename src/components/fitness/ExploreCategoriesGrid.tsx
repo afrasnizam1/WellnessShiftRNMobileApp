@@ -25,7 +25,7 @@ export default function ExploreCategoriesGrid({ modules, selectedCategory, onSel
           if (count === 0) return null;
           const selected = selectedCategory === cat.name;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={cat.id}
               style={[styles.card, selected && styles.cardSelected]}
               onPress={() => onSelectCategory(cat.name)}

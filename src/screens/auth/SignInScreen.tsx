@@ -1,10 +1,7 @@
 // src/screens/auth/SignInScreen.tsx
 import React, { useRef, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, Alert, Platform, ActivityIndicator, KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -33,6 +30,7 @@ import {
 } from '../../utils/authErrorMessage';
 import type { UserProfile } from '../../types';
 import { logger } from '../../utils/logger';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const PROFILE_FETCH_RETRY_MS = 250;
 const PROFILE_FETCH_RETRY_ATTEMPTS = 5;
@@ -378,7 +376,7 @@ export default function SignInScreen() {
             />
           </View>
 
-          <TouchableOpacity style={styles.forgotRow} onPress={handleForgotPassword} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" style={styles.forgotRow} onPress={handleForgotPassword} hitSlop={8}>
             <Text style={styles.forgotText}>Forgot password?</Text>
           </TouchableOpacity>
 
@@ -415,7 +413,7 @@ export default function SignInScreen() {
                   accessibilityLabel="Sign in with Apple"
                 >
                   {socialLoading === 'apple' ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <DnaLoader color="#FFFFFF" />
                   ) : (
                     <>
                       <Ionicons name="logo-apple" size={19} color="#FFFFFF" />
@@ -433,7 +431,7 @@ export default function SignInScreen() {
                   accessibilityLabel="Sign in with Google"
                 >
                   {socialLoading === 'google' ? (
-                    <ActivityIndicator color={Colors.text} />
+                    <DnaLoader color={Colors.text} />
                   ) : (
                     <>
                       <Ionicons name="logo-google" size={17} color="#4285F4" />

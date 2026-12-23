@@ -6,9 +6,10 @@ import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from
 import AppScreen from '../../components/common/AppScreen';
 import { appConfig } from '../../config/appConfig';
 import { Screen } from '../../navigation/screenNames';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 const FAQS = [
-  { q: 'What is my wellness score?', a: 'Your wellness score (0–10) is calculated from your assessment answers, daily task completion, Apple Health data, and Wellness Coach activity across 10 health categories.' },
+  { q: 'What is my wellness score?', a: 'Your wellness score (0–10) is calculated from your assessment answers, daily task completion, Apple Health data, and Wellness Coach activity across 8 areas of your life: physical health, nutrition, mental health, social, environment, fitness, sleep and mindfulness.' },
   { q: 'How do I improve my score?', a: 'Complete daily plan tasks, use Wellness Coach, use Fitness Hub modules, and connect Apple Health for automatic activity tracking.' },
   { q: 'How do I connect with a professional?', a: 'You can connect with a doctor, clinician, neurosurgeon, physiotherapist, physical therapist, or another registered practitioner who uses Wellness Shift. Ask them for their invite code, then go to My Care → Connect and enter it. You can also use the rest of the app without linking anyone.' },
   { q: 'Who can use clinician features?', a: 'Anyone with an invite code from a registered practitioner on Wellness Shift can link for care plans and messaging. This is not a directory or a drop-in booking service. You can use the rest of the app without linking anyone.' },
@@ -25,7 +26,7 @@ export default function HelpScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Help & FAQ</Text>
@@ -33,7 +34,7 @@ export default function HelpScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         {FAQS.map((faq, i) => (
-          <TouchableOpacity key={i} style={styles.faqCard} onPress={() => setExpanded(expanded === i ? null : i)}>
+          <TouchableOpacity accessibilityRole="button" key={i} style={styles.faqCard} onPress={() => setExpanded(expanded === i ? null : i)}>
             <View style={styles.faqHeader}>
               <Text style={styles.faqQ}>{faq.q}</Text>
               <Text style={styles.faqIcon}>{expanded === i ? '∧' : '∨'}</Text>
@@ -41,22 +42,22 @@ export default function HelpScreen() {
             {expanded === i && <Text style={styles.faqA}>{faq.a}</Text>}
           </TouchableOpacity>
         ))}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.contactCard}
           onPress={() => navigation.navigate(Screen.website, {
             url: appConfig.supportUrl,
             title: 'Support',
           })}
         >
-          <Text style={styles.contactIcon}>🌐</Text>
+          <EmojiIcon emoji="🌐" size={40} />
           <View>
             <Text style={styles.contactTitle}>Support centre</Text>
             <Text style={styles.contactSub}>wellnesshift.co.uk/support</Text>
           </View>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL(`mailto:${appConfig.supportEmail}`)}>
-          <Text style={styles.contactIcon}>📧</Text>
+        <TouchableOpacity accessibilityRole="button" style={styles.contactCard} onPress={() => Linking.openURL(`mailto:${appConfig.supportEmail}`)}>
+          <EmojiIcon emoji="📧" size={40} />
           <View>
             <Text style={styles.contactTitle}>Still need help?</Text>
             <Text style={styles.contactSub}>{appConfig.supportEmail}</Text>

@@ -24,14 +24,14 @@ function Stepper({
     <View style={styles.stepperRow}>
       <Text style={styles.stepperLabel}>{label}</Text>
       <View style={styles.stepperControls}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.stepperBtn}
           onPress={() => onChange(Math.max(min, value - step))}
         >
           <Text style={styles.stepperBtnText}>−</Text>
         </TouchableOpacity>
         <Text style={styles.stepperValue}>{value}{suffix}</Text>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.stepperBtn}
           onPress={() => onChange(Math.min(max, value + step))}
         >
@@ -62,9 +62,9 @@ export default function AnalyticsCustomizationModal({ visible, onClose }: Props)
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={styles.safe}>
         <View style={styles.toolbar}>
-          <TouchableOpacity onPress={onClose}><Text style={styles.link}>Cancel</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={onClose}><Text style={styles.link}>Cancel</Text></TouchableOpacity>
           <Text style={styles.title}>Customize Analytics</Text>
-          <TouchableOpacity onPress={save}><Text style={styles.link}>Done</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={save}><Text style={styles.link}>Done</Text></TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.section}>Sections</Text>

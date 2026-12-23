@@ -1,8 +1,6 @@
 // src/screens/more/SocialHubScreen.tsx
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppScreen from '../../components/common/AppScreen';
@@ -11,6 +9,7 @@ import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../
 import { useAppStore } from '../../store';
 import { Screen } from '../../navigation/screenNames';
 import { socialService, type Friend, type AccountabilityBoardEntry, type SocialChallenge } from '../../services/socialService';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function SocialHubScreen() {
   const navigation = useNavigation<any>();
@@ -72,13 +71,13 @@ export default function SocialHubScreen() {
           onBack={() => navigation.goBack()}
         />
 
-        <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate(Screen.addFriend)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.fab} onPress={() => navigation.navigate(Screen.addFriend)}>
           <Ionicons name="person-add-outline" size={20} color={Colors.white} />
           <Text style={styles.fabText}>Add friend</Text>
         </TouchableOpacity>
 
         {loading ? (
-          <ActivityIndicator style={{ marginTop: Spacing.xl }} color={Colors.primary} />
+          <DnaLoader style={{ marginTop: Spacing.xl }} color={Colors.primary} />
         ) : (
           <>
             <AppCard style={styles.section}>
@@ -92,7 +91,7 @@ export default function SocialHubScreen() {
                     <Text style={styles.rowName}>{req.displayName}</Text>
                     <Text style={styles.rowMeta}>Pending request</Text>
                   </View>
-                  <TouchableOpacity style={styles.smallButton} onPress={() => accept(req.friendId)}>
+                  <TouchableOpacity accessibilityRole="button" style={styles.smallButton} onPress={() => accept(req.friendId)}>
                     <Text style={styles.smallButtonText}>Accept</Text>
                   </TouchableOpacity>
                 </View>
@@ -121,7 +120,7 @@ export default function SocialHubScreen() {
                   </View>
                 ))
               )}
-              <TouchableOpacity style={styles.outlineButton} onPress={() => recordWin('Completed a wellness task')}>
+              <TouchableOpacity accessibilityRole="button" style={styles.outlineButton} onPress={() => recordWin('Completed a wellness task')}>
                 <Text style={styles.outlineButtonText}>Share a win</Text>
               </TouchableOpacity>
             </AppCard>
@@ -129,7 +128,7 @@ export default function SocialHubScreen() {
             <AppCard style={styles.section}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Challenges</Text>
-                <TouchableOpacity onPress={() => navigation.navigate(Screen.createChallenge)}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(Screen.createChallenge)}>
                   <Text style={styles.linkText}>Create</Text>
                 </TouchableOpacity>
               </View>
@@ -137,7 +136,7 @@ export default function SocialHubScreen() {
                 <Text style={styles.empty}>No active challenges. Start one with your friends.</Text>
               ) : (
                 challenges.map((challenge) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={challenge.id}
                     style={styles.challengeRow}
                     onPress={() => navigation.navigate(Screen.socialChallenges, { challengeId: challenge.id })}
@@ -163,7 +162,7 @@ export default function SocialHubScreen() {
                 autoCorrect={false}
                 placeholderTextColor={Colors.textTertiary}
               />
-              <TouchableOpacity style={styles.button} onPress={sendRequest}>
+              <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={sendRequest}>
                 <Text style={styles.buttonText}>Send invite</Text>
               </TouchableOpacity>
             </AppCard>

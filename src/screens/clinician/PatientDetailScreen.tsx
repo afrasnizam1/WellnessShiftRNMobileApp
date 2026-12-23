@@ -1,13 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -22,6 +15,7 @@ import { patientDashboardService, type PatientDashboardData } from '../../servic
 import AppScreen from '../../components/common/AppScreen';
 import { initialsFromName, resolveDisplayName } from '../../utils/greetingName';
 import { APP_PURPOSE_OPTIONS } from '../../types/onboardingPrefs';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Route = RouteProp<ClinicianStackParamList, typeof Screen.patientDetail>;
 type Nav = NativeStackNavigationProp<ClinicianStackParamList, typeof Screen.patientDetail>;
@@ -311,7 +305,7 @@ export default function PatientDetailScreen() {
 
         <Text style={styles.sectionTitle}>Profile</Text>
         {loading && !profile ? (
-          <ActivityIndicator color={ClinicianTheme.accent} style={{ marginVertical: Spacing.md }} />
+          <DnaLoader color={ClinicianTheme.accent} style={{ marginVertical: Spacing.md }} />
         ) : (
           <AppCard padded={false}>
             {profileRows.map((row, i) => (

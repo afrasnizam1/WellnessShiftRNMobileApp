@@ -13,6 +13,7 @@ import {
   type NutritionBasicItem,
 } from '../../data/nutritionBasicsLearningData';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function NutritionBasicsLearningScreen() {
   const navigation = useNavigation<any>();
@@ -23,7 +24,7 @@ export default function NutritionBasicsLearningScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Nutrition Basics</Text>
@@ -82,8 +83,8 @@ function FoundationCard({
 
   return (
     <AppCard style={styles.foundationCard}>
-      <TouchableOpacity style={styles.foundationHeader} onPress={onToggle} activeOpacity={0.8}>
-        <Text style={styles.foundationIcon}>{item.icon}</Text>
+      <TouchableOpacity accessibilityRole="button" style={styles.foundationHeader} onPress={onToggle} activeOpacity={0.8}>
+        <EmojiIcon emoji={item.icon} size={40} />
         <Text style={styles.foundationTitle}>{item.title}</Text>
         <Text style={styles.chevron}>{expanded ? '▾' : '›'}</Text>
       </TouchableOpacity>
@@ -101,7 +102,7 @@ function FoundationCard({
               colors={['#E8F4FD', '#D4E8F7']}
               style={styles.thumbFallback}
             >
-              <Text style={styles.thumbFallbackIcon}>{item.icon}</Text>
+              <EmojiIcon emoji={item.icon} size={56} />
             </LinearGradient>
           )}
           <Text style={styles.foundationDetail}>{item.detail}</Text>

@@ -1,0 +1,5 @@
+# Wellness Labs research tools: free, open source, run locally on a Mac. Not part of the app.
+qiskit>=2.0        # Apache-2.0
+qiskit-aer>=0.17   # Apache-2.0
+numpy>=1.26        # BSD
+scipy>=1.11        # BSD

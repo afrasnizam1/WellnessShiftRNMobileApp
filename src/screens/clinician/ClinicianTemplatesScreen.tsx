@@ -61,7 +61,7 @@ export default function ClinicianTemplatesScreen() {
     return ids.length > 0 && ids.every((id) => selectedSet.has(id));
   };
 
-  const useWithPatient = async (ids: string[]) => {
+  const applyWithPatient = async (ids: string[]) => {
     if (!user || ids.length === 0) return;
     try {
       const patients = await clinicianService.fetchLinkedPatients(user.uid);
@@ -82,7 +82,7 @@ export default function ClinicianTemplatesScreen() {
   };
 
   const continueWithSelected = () => {
-    void useWithPatient(selectedTemplateIds);
+    void applyWithPatient(selectedTemplateIds);
   };
 
   const onBack = () => {
@@ -96,7 +96,7 @@ export default function ClinicianTemplatesScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
@@ -130,7 +130,7 @@ export default function ClinicianTemplatesScreen() {
                   autoCorrect={false}
                 />
                 {searchText ? (
-                  <TouchableOpacity onPress={() => setSearchText('')} hitSlop={8}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearchText('')} hitSlop={8}>
                     <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
                   </TouchableOpacity>
                 ) : null}
@@ -195,7 +195,7 @@ export default function ClinicianTemplatesScreen() {
                 const color = TEMPLATE_COLOR[t.colorKey];
                 const selected = selectedSet.has(t.id);
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={t.id}
                     style={[
                       styles.listRow,
@@ -234,7 +234,7 @@ export default function ClinicianTemplatesScreen() {
                 const color = TEMPLATE_COLOR[t.colorKey];
                 const selected = selectedSet.has(t.id);
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={t.id}
                     style={[
                       styles.listRow,
@@ -278,7 +278,7 @@ export default function ClinicianTemplatesScreen() {
             >
               <Text style={styles.clearSelection}>Clear</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.continueBtn}
               onPress={continueWithSelected}
               activeOpacity={0.88}
@@ -302,7 +302,7 @@ export default function ClinicianTemplatesScreen() {
         {previewTemplate ? (
           <AppScreen style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
             <View style={styles.header}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => setPreviewTemplate(null)}
                 style={styles.backBtn}
               >
@@ -313,7 +313,7 @@ export default function ClinicianTemplatesScreen() {
             </View>
             <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
               <PreviewBody template={previewTemplate} />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.useBtn,
                   { backgroundColor: TEMPLATE_COLOR[previewTemplate.colorKey] },
@@ -329,19 +329,19 @@ export default function ClinicianTemplatesScreen() {
                     : 'Add to selection'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.cancelBtn}
                 onPress={() => {
                   const id = previewTemplate.id;
                   setPreviewTemplate(null);
-                  void useWithPatient([id]);
+                  void applyWithPatient([id]);
                 }}
               >
                 <Text style={[styles.cancelText, { color: ClinicianTheme.accent }]}>
                   Use this template only
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.cancelBtn}
                 onPress={() => setPreviewTemplate(null)}
               >

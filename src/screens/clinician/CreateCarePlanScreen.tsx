@@ -1,17 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-  Modal,
-  FlatList,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Modal, FlatList } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -33,6 +22,7 @@ import {
   type CarePlanTemplate,
   type CarePlanTemplateCategory,
 } from '../../data/carePlanTemplates';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Route = RouteProp<ClinicianStackParamList, typeof Screen.createCarePlan>;
 type Step = 'hub' | 'templates' | 'edit';
@@ -327,7 +317,7 @@ export default function CreateCarePlanScreen() {
               >
                 <Text style={styles.clearSelection}>Clear</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.continueBtn}
                 onPress={continueWithSelected}
                 activeOpacity={0.88}
@@ -390,7 +380,7 @@ export default function CreateCarePlanScreen() {
       >
         <AppScreen style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
           <View style={styles.header}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => setPatientPickerOpen(false)}
               style={styles.backBtn}
             >
@@ -413,7 +403,7 @@ export default function CreateCarePlanScreen() {
             />
           </View>
           {patientsLoading ? (
-            <ActivityIndicator style={{ marginTop: Spacing.xl }} color={ClinicianTheme.accent} />
+            <DnaLoader style={{ marginTop: Spacing.xl }} color={ClinicianTheme.accent} />
           ) : (
             <FlatList
               data={filteredPatients}
@@ -433,7 +423,7 @@ export default function CreateCarePlanScreen() {
               renderItem={({ item }) => {
                 const selected = selectedPatient?.uid === item.uid;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.patientRow, selected && styles.patientRowSelected]}
                     onPress={() => {
                       setSelectedPatient(item);
@@ -568,7 +558,7 @@ function OptionCard({
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={styles.optionCard} onPress={onPress} activeOpacity={0.88}>
+    <TouchableOpacity accessibilityRole="button" style={styles.optionCard} onPress={onPress} activeOpacity={0.88}>
       <View style={styles.optionHeader}>
         <View style={[styles.optionIcon, { backgroundColor: color + '22' }]}>
           <Ionicons name={icon as any} size={24} color={color} />
@@ -647,7 +637,7 @@ function TemplatesStep({
               autoCorrect={false}
             />
             {searchText ? (
-              <TouchableOpacity onPress={() => onSearchChange('')} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onSearchChange('')} hitSlop={8}>
                 <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
               </TouchableOpacity>
             ) : null}
@@ -832,7 +822,7 @@ function EditStep({
         <View key={`${t}-${i}`} style={styles.taskRow}>
           <Ionicons name="checkmark-circle" size={18} color={ClinicianTheme.accent} />
           <Text style={styles.taskText}>{t}</Text>
-          <TouchableOpacity onPress={() => setTasks((all) => all.filter((_, j) => j !== i))}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setTasks((all) => all.filter((_, j) => j !== i))}>
             <Text style={styles.remove}>✕</Text>
           </TouchableOpacity>
         </View>
@@ -845,18 +835,18 @@ function EditStep({
           placeholder="Add a task…"
           placeholderTextColor={Colors.textTertiary}
         />
-        <TouchableOpacity style={styles.addBtn} onPress={onAddTask}>
+        <TouchableOpacity accessibilityRole="button" style={styles.addBtn} onPress={onAddTask}>
           <Text style={styles.addBtnText}>Add</Text>
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[styles.saveBtn, saving && { opacity: 0.6 }]}
         onPress={onSave}
         disabled={saving}
       >
         {saving ? (
-          <ActivityIndicator color={Colors.white} />
+          <DnaLoader color={Colors.white} />
         ) : (
           <Text style={styles.saveBtnText}>Send care plan</Text>
         )}
@@ -882,11 +872,11 @@ function TemplatePreview({
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={onClose} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={onClose} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Template Preview</Text>
-        <TouchableOpacity onPress={onClose} style={{ width: 56 }}>
+        <TouchableOpacity accessibilityRole="button" onPress={onClose} style={{ width: 56 }}>
           <Text style={styles.closeLink}>Close</Text>
         </TouchableOpacity>
       </View>
@@ -932,7 +922,7 @@ function TemplatePreview({
           </>
         ) : null}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.saveBtn, { backgroundColor: color, marginTop: Spacing.lg }]}
           onPress={onToggleSelect}
         >
@@ -940,12 +930,12 @@ function TemplatePreview({
             {isSelected ? 'Remove from selection' : 'Add to selection'}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.cancelBtn} onPress={onUseAlone}>
+        <TouchableOpacity accessibilityRole="button" style={styles.cancelBtn} onPress={onUseAlone}>
           <Text style={[styles.cancelText, { color: ClinicianTheme.accent }]}>
             Use this template only
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+        <TouchableOpacity accessibilityRole="button" style={styles.cancelBtn} onPress={onClose}>
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
       </ScrollView>

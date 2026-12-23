@@ -12,3 +12,5 @@ export { default as FilterChip } from './FilterChip';
 export { default as IconBadge } from './IconBadge';
 export { default as CategoryIcon } from './CategoryIcon';
 export { default as BackButton } from './BackButton';
+export { default as EmojiIcon } from './EmojiIcon';
+export { default as DnaLoader } from './DnaLoader';

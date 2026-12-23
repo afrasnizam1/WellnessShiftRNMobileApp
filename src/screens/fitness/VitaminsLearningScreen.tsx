@@ -8,6 +8,7 @@ import { Colors, Typography, Spacing, Radius, tabBarScrollPadding } from '../../
 import { AppCard } from '../../components/ui';
 import { VITAMIN_SCENARIOS, VITAMINS_A_TO_Z, type VitaminDetail, type VitaminScenario } from '../../data/vitaminsLearningData';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function VitaminsLearningScreen() {
   const navigation = useNavigation<any>();
@@ -18,7 +19,7 @@ export default function VitaminsLearningScreen() {
     return (
       <DetailShell title={vitamin.name} onBack={() => setVitamin(null)}>
         <View style={[styles.vitaminHero, { backgroundColor: vitamin.color + '22' }]}>
-          <Text style={styles.vitaminHeroIcon}>{vitamin.icon}</Text>
+          <EmojiIcon emoji={vitamin.icon} size={72} />
           <Text style={styles.vitaminBestTime}>Best time: {vitamin.bestTime}</Text>
           <Text style={styles.vitaminSub}>{vitamin.bestTimeDetails}</Text>
         </View>
@@ -45,7 +46,7 @@ export default function VitaminsLearningScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Vitamins & Supplements</Text>
@@ -66,8 +67,8 @@ export default function VitaminsLearningScreen() {
         <Text style={styles.sectionLabel}>Support by scenario</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scenarioRow}>
           {VITAMIN_SCENARIOS.map((s) => (
-            <TouchableOpacity key={s.id} style={styles.scenarioCard} onPress={() => setScenario(s)} activeOpacity={0.85}>
-              <Text style={styles.scenarioIcon}>{s.icon}</Text>
+            <TouchableOpacity accessibilityRole="button" key={s.id} style={styles.scenarioCard} onPress={() => setScenario(s)} activeOpacity={0.85}>
+              <EmojiIcon emoji={s.icon} size={44} />
               <Text style={styles.scenarioTitle}>{s.title}</Text>
             </TouchableOpacity>
           ))}
@@ -77,7 +78,7 @@ export default function VitaminsLearningScreen() {
         {VITAMINS_A_TO_Z.map((v) => (
           <AppCard key={v.id} style={styles.vitaminRow} onPress={() => setVitamin(v)}>
             <View style={[styles.vitaminIcon, { backgroundColor: v.color + '22' }]}>
-              <Text>{v.icon}</Text>
+              <EmojiIcon emoji={v.icon} size={36} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.vitaminName}>{v.name}</Text>
@@ -101,7 +102,7 @@ function DetailShell({
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>

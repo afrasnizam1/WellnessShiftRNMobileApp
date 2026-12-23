@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Platform, requireNativeComponent, type ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, Platform, requireNativeComponent, type ViewStyle } from 'react-native';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import type { HologramPreset } from '../../data/anatomyModels';
+import EmojiIcon from '../ui/EmojiIcon';
+import DnaLoader from '../ui/DnaLoader';
 
 type NativeProps = {
   modelFile: string;
@@ -24,10 +26,10 @@ export default function HologramViewer({ modelFile, preset, height = 300, autoRo
   if (!NativeHologramSceneView) {
     return (
       <View style={[styles.fallback, { height }]}>
-        <Text style={styles.fallbackIcon}>🧬</Text>
+        <EmojiIcon emoji="🧬" size={64} style={styles.fallbackIcon} />
         <Text style={styles.fallbackTitle}>3D hologram</Text>
         <Text style={styles.fallbackText}>This anatomy model could not be loaded on this device.</Text>
-        <ActivityIndicator color={Colors.primary} style={{ marginTop: Spacing.sm }} />
+        <DnaLoader color={Colors.primary} style={{ marginTop: Spacing.sm }} />
       </View>
     );
   }
@@ -81,7 +83,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
   },
-  fallbackIcon: { fontSize: 36 },
+  fallbackIcon: { marginBottom: 8 },
   fallbackTitle: {
     color: Colors.white,
     fontSize: Typography.size.base,

@@ -15,6 +15,8 @@ export default function WorkoutHubScreen() {
   const navigation = useNavigation<any>();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeTab, setActiveTab] = useState<'workouts' | 'programs'>('workouts');
+  // Programme cards open in place to list their workouts (there is no separate programme screen).
+  const [openProgramId, setOpenProgramId] = useState<string | null>(null);
 
   const filteredWorkouts = WORKOUTS.filter(workout => 
     selectedCategory === 'all' || workout.category === selectedCategory
@@ -48,7 +50,7 @@ export default function WorkoutHubScreen() {
   };
 
   const renderWorkoutCard = (workout: Workout) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={workout.id}
       style={styles.workoutCard}
       onPress={() => navigation.navigate(Screen.workoutDetail, { workoutId: workout.id })}
@@ -99,10 +101,10 @@ export default function WorkoutHubScreen() {
   );
 
   const renderProgramCard = (program: WorkoutProgram) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={program.id}
       style={styles.programCard}
-      onPress={() => navigation.navigate(Screen.workoutProgram, { programId: program.id })}
+      onPress={() => setOpenProgramId((id) => (id === program.id ? null : program.id))}
       activeOpacity={0.8}
     >
       <View style={styles.programHeader}>
@@ -130,9 +132,29 @@ export default function WorkoutHubScreen() {
         </View>
       </View>
 
+      {openProgramId === program.id ? (
+        <View style={styles.programWorkouts}>
+          {program.workouts.map((workoutId, i) => {
+            const w = WORKOUTS.find((x) => x.id === workoutId);
+            if (!w) return null;
+            return (
+              <TouchableOpacity
+                key={`${workoutId}-${i}`}
+                accessibilityRole="button"
+                style={styles.programWorkoutRow}
+                onPress={() => navigation.navigate(Screen.workoutDetail, { workoutId: w.id })}
+              >
+                <Text style={styles.programWorkoutName} numberOfLines={1}>{w.name}</Text>
+                <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : null}
+
       <View style={styles.programFooter}>
-        <Text style={styles.programReviews}>View programme</Text>
-        <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
+        <Text style={styles.programReviews}>{openProgramId === program.id ? 'Hide workouts' : 'View programme'}</Text>
+        <Ionicons name={openProgramId === program.id ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textTertiary} />
       </View>
     </TouchableOpacity>
   );
@@ -147,7 +169,7 @@ export default function WorkoutHubScreen() {
         />
 
         <View style={styles.tabsContainer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tab, activeTab === 'workouts' && styles.tabActive]}
             onPress={() => setActiveTab('workouts')}
           >
@@ -155,7 +177,7 @@ export default function WorkoutHubScreen() {
               Quick Workouts
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tab, activeTab === 'programs' && styles.tabActive]}
             onPress={() => setActiveTab('programs')}
           >
@@ -168,7 +190,7 @@ export default function WorkoutHubScreen() {
         <View style={styles.categorySection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.categoryTabs}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.categoryTab, selectedCategory === 'all' && styles.categoryTabActive]}
                 onPress={() => setSelectedCategory('all')}
               >
@@ -177,7 +199,7 @@ export default function WorkoutHubScreen() {
                 </Text>
               </TouchableOpacity>
               {WORKOUT_CATEGORIES.map((category) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={category.id}
                   style={[styles.categoryTab, selectedCategory === category.id && styles.categoryTabActive]}
                   onPress={() => setSelectedCategory(category.id)}
@@ -242,7 +264,7 @@ export default function WorkoutHubScreen() {
           )}
         </View>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.startWorkoutButton}
           onPress={() => navigation.navigate(Screen.workoutTracker)}
         >
@@ -495,6 +517,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.borderLight,
   },
+  programWorkouts: { marginTop: Spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  programWorkoutRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
+  programWorkoutName: { flex: 1, fontSize: Typography.size.sm, color: Colors.text, fontWeight: '600' },
   programReviews: {
     fontSize: Typography.size.xs,
     color: Colors.textTertiary,

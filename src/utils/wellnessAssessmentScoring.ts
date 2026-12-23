@@ -18,9 +18,15 @@ export function isDeeperCheckInComplete(answers: AssessmentAnswerMap | null | un
   return DEEPER_CHECKIN_QUESTIONS.every((question) => answers[question.id] != null);
 }
 
-/** Quiz answers are 1–5; wellness scores across the app remain on a 0–10 scale. */
+/**
+ * The highest score the quiz can give an area. A self-rated quiz shouldn't start anyone
+ * at a perfect 10: there is always room to grow, and the last point is earned in the app.
+ */
+export const QUIZ_BASELINE_MAX = 9;
+
+/** Quiz answers are 1–5; wellness scores across the app remain on a 0–10 scale (quiz max 9). */
 export function quizAnswerToWellnessScore(answer: number): number {
-  return answer * 2;
+  return Math.min(answer * 2, QUIZ_BASELINE_MAX);
 }
 
 /** Average scores per category from answered questions (1+ per category is enough). */

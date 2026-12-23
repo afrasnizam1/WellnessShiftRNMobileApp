@@ -33,8 +33,10 @@ export default function AnimatedPressable({
 
   return (
     <AnimatedPressableBase
+      accessibilityRole="button"
       {...rest}
       disabled={disabled}
+      accessibilityState={{ disabled: !!disabled, ...rest.accessibilityState }}
       style={[animatedStyle, style]}
       onPressIn={(e) => {
         if (!disabled) scale.value = withSpring(scaleTo, Animation.spring);

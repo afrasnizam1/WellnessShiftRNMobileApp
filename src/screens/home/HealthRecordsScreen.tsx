@@ -115,7 +115,7 @@ export default function HealthRecordsScreen() {
           />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {KINDS.map((k) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={k}
                 style={[styles.chip, kind === k && styles.chipActive]}
                 onPress={() => setKind(k)}
@@ -137,7 +137,7 @@ export default function HealthRecordsScreen() {
           {fileUri ? (
             <Image source={{ uri: fileUri }} style={styles.preview} />
           ) : (
-            <TouchableOpacity style={styles.upload} onPress={pickFile}>
+            <TouchableOpacity accessibilityRole="button" style={styles.upload} onPress={pickFile}>
               <Ionicons name="document-attach-outline" size={22} color={Colors.primary} />
               <Text style={styles.uploadText}>Upload photo of record</Text>
             </TouchableOpacity>
@@ -186,7 +186,7 @@ export default function HealthRecordsScreen() {
                     );
                   }}
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                   onPress={async () => {
                     if (!user) return;
                     await healthRecordsService.remove(user.uid, r.id);

@@ -419,7 +419,7 @@ export default function AnatomyViewer({
       {showControls && (
         <View style={styles.controls}>
           <View style={styles.systemSelector}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.systemButton,
                 selectedSystem === 'all' && styles.systemButtonActive,
@@ -435,7 +435,7 @@ export default function AnatomyViewer({
             </TouchableOpacity>
             
             {model.systems.map((system) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={system}
                 style={[
                   styles.systemButton,

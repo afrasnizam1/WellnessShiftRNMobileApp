@@ -243,7 +243,7 @@ export default function AnatomyModuleScreen() {
   };
 
   const renderLessonCard = (lesson: Lesson, index: number) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={lesson.id}
       style={[
         styles.lessonCard,
@@ -301,7 +301,7 @@ export default function AnatomyModuleScreen() {
     <AppScreen style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" 
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
@@ -339,7 +339,7 @@ export default function AnatomyModuleScreen() {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.startButton} onPress={startModule}>
+          <TouchableOpacity accessibilityRole="button" style={styles.startButton} onPress={startModule}>
             <Text style={styles.startButtonText}>
               {module.progress === 0 ? 'Start Module' : 'Continue Learning'}
             </Text>

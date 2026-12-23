@@ -1,0 +1,70 @@
+{
+  "generatedBy": "scripts/quantum/benchmarkDailyPlan.ts",
+  "users": 200,
+  "days": 7,
+  "seed": 4242,
+  "node": "v22.23.5",
+  "current": {
+    "plans": 1400,
+    "modelScore": 1.0616803571428566,
+    "needCovered": 0.9485571428571405,
+    "includesLowestArea": 0.845,
+    "includesGoalArea": 0.96,
+    "overlappingPairs": 0.4278571428571429,
+    "minutes": 16.325,
+    "distinctTasksPerWeek": 5.72,
+    "daysRepeatingAnArea": 0.93
+  },
+  "exact": {
+    "plans": 1400,
+    "modelScore": 1.506352023809524,
+    "needCovered": 1.1708857142857103,
+    "includesLowestArea": 0.6335714285714286,
+    "includesGoalArea": 0.7107142857142857,
+    "overlappingPairs": 0.007857142857142858,
+    "minutes": 14.565,
+    "distinctTasksPerWeek": 4.095,
+    "daysRepeatingAnArea": 0.43166666666666664,
+    "meanMs": 0.4372093135714489
+  },
+  "qaoa": {
+    "p1": {
+      "runs": 280,
+      "meanApproxRatio": 0.8843275012923298,
+      "minApproxRatio": 0.8378021728726845,
+      "meanProbOptimal": 0.0012937553705725685,
+      "meanProbFeasible": 0.14217883587648558,
+      "mostLikelyIsOptimal": 0.25,
+      "meanMs": 13.117709639285652,
+      "maxMs": 51.039653000000044,
+      "meanEvaluations": 201.2642857142857,
+      "qubits": [
+        10,
+        11,
+        12
+      ],
+      "meanGates": 80.60357142857143,
+      "meanTwoQubitGates": 49.35,
+      "meanDepth": 21.32857142857143
+    },
+    "p2": {
+      "runs": 280,
+      "meanApproxRatio": 0.9299189804224722,
+      "minApproxRatio": 0.8977065480909735,
+      "meanProbOptimal": 0.005249097290641921,
+      "meanProbFeasible": 0.37563363250025467,
+      "mostLikelyIsOptimal": 0.2785714285714286,
+      "meanMs": 33.45815644642861,
+      "maxMs": 131.94043099999908,
+      "meanEvaluations": 367.0964285714286,
+      "qubits": [
+        10,
+        11,
+        12
+      ],
+      "meanGates": 150.7892857142857,
+      "meanTwoQubitGates": 98.7,
+      "meanDepth": 41.239285714285714
+    }
+  }
+}

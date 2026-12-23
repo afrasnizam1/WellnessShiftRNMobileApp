@@ -96,7 +96,7 @@ export default function StartHereOnboardingModal({ visible, onClose, onComplete 
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <LinearGradient colors={['#F8FAFF', '#FFFFFF']} style={styles.safe}>
         <View style={styles.toolbar}>
-          <TouchableOpacity onPress={complete}>
+          <TouchableOpacity accessibilityRole="button" onPress={complete}>
             <Text style={styles.skip}>Skip</Text>
           </TouchableOpacity>
           <View style={styles.progressRow}>
@@ -137,7 +137,7 @@ export default function StartHereOnboardingModal({ visible, onClose, onComplete 
                 {LEGACY_GOALS.map((g) => {
                   const selected = goals.includes(g.id);
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={g.id}
                       style={[styles.goalCard, selected && { borderColor: g.color, backgroundColor: g.color + '12' }]}
                       onPress={() => toggleGoal(g.id)}
@@ -156,7 +156,7 @@ export default function StartHereOnboardingModal({ visible, onClose, onComplete 
               <Text style={styles.title}>Which describes you best?</Text>
               <Text style={styles.sub}>Pick one</Text>
               {PERSONAS.map((p) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={p.id}
                   style={[styles.personaCard, persona === p.id && styles.personaSelected]}
                   onPress={() => setPersona(p.id)}
@@ -192,7 +192,7 @@ export default function StartHereOnboardingModal({ visible, onClose, onComplete 
 
         <View style={[styles.footer, { paddingBottom: safeBottom }]}>
           {step > 0 && (
-            <TouchableOpacity onPress={() => setStep((s) => s - 1)} style={styles.backBtn}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setStep((s) => s - 1)} style={styles.backBtn}>
               <Text style={styles.backText}>Back</Text>
             </TouchableOpacity>
           )}

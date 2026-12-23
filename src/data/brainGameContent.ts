@@ -50,7 +50,7 @@ export const MEMORY_DECKS: MemoryDeck[] = [
   { id: 'wellness', name: 'Wellness', pairs: ['🧘‍♀️', '🫧', '🥑', '🛌', '🫀', '🧬', '🪴', '🩺', '🧴', '🌙'] },
   { id: 'nature', name: 'Nature', pairs: ['🌋', '🏝️', '🪸', '🦚', '🪷', '🍄', '🌵', '🪐', '☄️', '🌈'] },
   { id: 'fitness', name: 'Fitness', pairs: ['🏃‍♀️', '🏋️‍♀️', '🚴‍♀️', '🏊‍♀️', '🤸‍♀️', '🥋', '⛸️', '🤿', '🏆', '⏱️'] },
-  { id: 'mind', name: 'Mind & Mood', pairs: ['🧠', '🪞', '🧿', '🪄', '🧩', '🔭', '🎨', '💡', '🎧', '📚'] },
+  { id: 'mind', name: 'Mind & Mood', pairs: ['🧠', '🪞', '🧿', '🪄', '🧩', '🔭', '🎨', '🎵', '🎧', '📚'] },
 ];
 
 export function pickMemoryDeck(): MemoryDeck {

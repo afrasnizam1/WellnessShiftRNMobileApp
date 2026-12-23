@@ -1,8 +1,6 @@
 // src/screens/analytics/ProgressTrackingScreen.tsx
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LineChart, BarChart } from 'react-native-gifted-charts';
 import { Colors, Typography, Spacing, Radius, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
@@ -23,6 +21,9 @@ import { useAppStore } from '../../store';
 import { getProgressHistory } from '../../services/analyticsService';
 import type { WellnessCategoryKey, WellnessScore } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import { formatScore } from '../../utils/formatScore';
+import { scoreAxisLabel } from '../../utils/chartFormat';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Period = '7D' | '30D' | '90D';
 type SummaryFocus = 'current' | 'change' | 'peak' | null;
@@ -170,7 +171,7 @@ export default function ProgressTrackingScreen() {
       return (
         <ChartSelectionBanner
           title={meta?.label ?? selectedCategory}
-          value={`${score.toFixed(1)}/10`}
+          value={`${formatScore(score)}/10`}
           subtitle={scoreLabel(score)}
           hint={
             worst.some((w) => w.key === selectedCategory)
@@ -255,12 +256,14 @@ export default function ProgressTrackingScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>📈 Overall Wellness Trend</Text>
+          <Text style={styles.cardTitle}>Overall Wellness Trend</Text>
           <Text style={styles.chartHint}>Drag along the chart or tap a data point</Text>
           {loading ? (
-            <ActivityIndicator color={Colors.primary} style={{ paddingVertical: Spacing.xl }} />
+            <DnaLoader color={Colors.primary} style={{ paddingVertical: Spacing.xl }} />
           ) : (
             <LineChart
+              adjustToWidth
+              formatYLabel={scoreAxisLabel}
               data={trendData}
               width={CHART_W}
               height={180}
@@ -295,7 +298,7 @@ export default function ProgressTrackingScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>📊 Category Scores</Text>
+          <Text style={styles.cardTitle}>Category Scores</Text>
           <Text style={styles.chartHint}>Tap a bar to inspect a category</Text>
           <BarChart
             data={catBarData}
@@ -407,13 +410,13 @@ export default function ProgressTrackingScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>💡 Insights</Text>
+          <Text style={styles.cardTitle}>Insights</Text>
           {[
             change > 0 ? `Your wellness score improved by ${change.toFixed(1)} points over the past ${PERIOD_LABELS[period].toLowerCase()}.` : `Keep completing daily tasks to improve your score.`,
             worst[0] ? `${worst[0].label} is your biggest opportunity, focus here for the fastest gains.` : '',
             best[0] ? `${best[0].label} is your strongest category, keep it up!` : '',
           ].filter(Boolean).map((insight, i) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={i}
               style={styles.insightRow}
               onPress={() => {

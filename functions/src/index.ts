@@ -8,6 +8,8 @@ export {
   sendBrandedVerificationEmail,
 } from './launchHardening';
 export { onCarePlanTaskCompleted, weeklyClinicianDigest } from './clinicianUpdates';
+export { deleteAccountData } from './accountDeletion';
+export { bookCareAppointment, cancelCareAppointment, joinCareVideoCall, onCareOutcomeAdded } from './careAccess';
 
 initializeApp();
 

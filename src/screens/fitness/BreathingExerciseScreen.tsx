@@ -150,7 +150,7 @@ export default function BreathingExerciseScreen() {
       style={styles.safe}
     >
       <View style={styles.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             stop();
             navigation.goBack();
@@ -184,7 +184,7 @@ export default function BreathingExerciseScreen() {
             {liveCue ? <Text style={styles.coachingCue}>{liveCue}</Text> : null}
           </View>
           <View style={styles.controls}>
-            <TouchableOpacity style={[styles.controlBtn, { backgroundColor: Colors.error }]} onPress={stop}>
+            <TouchableOpacity accessibilityRole="button" style={[styles.controlBtn, { backgroundColor: Colors.error }]} onPress={stop}>
               <Text style={styles.controlBtnText}>Stop</Text>
             </TouchableOpacity>
           </View>
@@ -224,7 +224,7 @@ export default function BreathingExerciseScreen() {
             {BREATHING_TECHNIQUES.map((t) => {
               const active = selectedTech.id === t.id;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={t.id}
                   style={[
                     styles.techChip,
@@ -303,7 +303,7 @@ export default function BreathingExerciseScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.controlBtn, { backgroundColor: selectedTech.color }]}
             onPress={() => {
               void start();

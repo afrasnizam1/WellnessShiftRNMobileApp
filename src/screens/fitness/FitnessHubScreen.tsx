@@ -81,7 +81,7 @@ function SectionTitle({
         {caption ? <Text style={styles.sectionCaption}>{caption}</Text> : null}
       </View>
       {actionLabel && onAction ? (
-        <Pressable onPress={onAction} hitSlop={8} style={styles.sectionAction}>
+        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={styles.sectionAction}>
           <Text style={styles.sectionActionText}>{actionLabel}</Text>
           <Ionicons name="chevron-forward" size={14} color={Colors.primary} />
         </Pressable>
@@ -425,7 +425,7 @@ export default function FitnessHubScreen() {
             returnKeyType="search"
           />
           {searchQuery.length > 0 && (
-            <Pressable onPress={clearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={clearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
             </Pressable>
           )}
@@ -492,6 +492,23 @@ export default function FitnessHubScreen() {
                 onPress={openProgressTracking}
               />
             </View>
+
+            <AnimatedPressable
+              onPress={() => navigation.navigate(Screen.formCoach)}
+              style={styles.banner}
+              accessibilityRole="button"
+              accessibilityLabel="Form Coach. Your camera counts reps and checks your technique"
+              testID="fitness_form_coach"
+            >
+              <View style={[styles.quickIcon, { backgroundColor: Colors.primaryBg }]}>
+                <Ionicons name="scan-outline" size={20} color={Colors.primary} />
+              </View>
+              <View style={styles.bannerText}>
+                <Text style={styles.bannerTitle}>Form Coach</Text>
+                <Text style={styles.bannerSub}>Your camera counts reps and checks your technique</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
+            </AnimatedPressable>
 
             {showWomensHealth && (
               <AnimatedPressable onPress={openWomensHealth} style={styles.banner} accessibilityRole="button">

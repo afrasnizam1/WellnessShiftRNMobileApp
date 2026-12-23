@@ -1,8 +1,6 @@
 // src/screens/more/CarePlanScreen.tsx
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius, Shadow, fitnessModuleIonIcon, tabBarScrollPadding } from '../../theme';
@@ -17,6 +15,8 @@ import { openCarePlanTask, resolveCarePlanModuleId } from '../../utils/carePlanA
 import type { CarePlanTask, ConnectionRequest } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import { AppCard, BrandButton, IconBadge, ScreenHeader } from '../../components/ui';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function CarePlanScreen() {
   const navigation = useNavigation<any>();
@@ -151,7 +151,7 @@ export default function CarePlanScreen() {
         <ScreenHeader title="My Care Plan" onBack={backFromCarePlan} />
         <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🩺</Text>
+            <EmojiIcon emoji="🩺" size={72} style={styles.emptyEmoji} />
             <Text style={styles.emptyTitle}>No clinician connected</Text>
             <Text style={styles.emptySub}>
               Connect with a doctor, clinician, neurosurgeon, physiotherapist, or physical therapist.
@@ -165,20 +165,20 @@ export default function CarePlanScreen() {
               <Text style={styles.requestName}>{req.clinicianName}</Text>
               <Text style={styles.requestSub}>wants to connect as your clinician</Text>
               <View style={styles.requestActions}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.declineBtn}
                   onPress={() => handleDecline(req)}
                   disabled={responding === req.id}
                 >
                   <Text style={styles.declineBtnText}>Decline</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.approveBtn}
                   onPress={() => handleApprove(req)}
                   disabled={responding === req.id}
                 >
                   {responding === req.id ? (
-                    <ActivityIndicator color={Colors.white} size="small" />
+                    <DnaLoader color={Colors.white} size="small" />
                   ) : (
                     <Text style={styles.approveBtnText}>Approve</Text>
                   )}
@@ -200,13 +200,13 @@ export default function CarePlanScreen() {
                 autoCorrect={false}
                 maxLength={12}
               />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.connectBtn, connecting && styles.btnDisabled]}
                 onPress={handleConnect}
                 disabled={connecting}
               >
                 {connecting
-                  ? <ActivityIndicator color={Colors.white} size="small" />
+                  ? <DnaLoader color={Colors.white} size="small" />
                   : <Text style={styles.connectBtnText}>Connect</Text>
                 }
               </TouchableOpacity>
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   },
   checkIconDone: { backgroundColor: Colors.success },
   emptyState: { alignItems: 'center', paddingVertical: Spacing['3xl'], gap: Spacing.md },
-  emptyEmoji: { fontSize: 56 },
+  emptyEmoji: { marginBottom: 8 },
   emptyTitle: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.text },
   emptySub: { fontSize: Typography.size.sm, color: Colors.textSecondary, textAlign: 'center', paddingHorizontal: Spacing.xl },
   connectCard: {

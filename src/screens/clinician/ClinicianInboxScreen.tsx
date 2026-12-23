@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { formatDistanceToNow } from 'date-fns';
@@ -12,6 +10,8 @@ import { clinicianService } from '../../services/clinicianService';
 import { isMessageThreadOpen, messageService } from '../../services/firebase';
 import type { ClinicianStackParamList, InboxThread, PatientSummary } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Nav = NativeStackNavigationProp<ClinicianStackParamList>;
 
@@ -79,7 +79,7 @@ export default function ClinicianInboxScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Messages</Text>
@@ -88,16 +88,16 @@ export default function ClinicianInboxScreen() {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <DnaLoader size="large" color={Colors.primary} />
         </View>
       ) : (
         <FlatList
           data={rows}
-          keyExtractor={(item) => ('threadId' in item && item.threadId) ? item.threadId : item.uid}
+          keyExtractor={(item, index) => (item.threadId ? item.threadId : 'uid' in item && item.uid ? item.uid : `row-${index}`)}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>💬</Text>
+              <EmojiIcon emoji="💬" size={64} style={styles.emptyEmoji} />
               <Text style={styles.emptyTitle}>No patients linked</Text>
               <Text style={styles.emptySub}>Link patients to start secure messaging.</Text>
             </View>
@@ -119,7 +119,7 @@ export default function ClinicianInboxScreen() {
             const time = 'lastMessageAt' in item ? item.lastMessageAt : undefined;
 
             return (
-              <TouchableOpacity style={styles.row} onPress={() => openThread(patient)}>
+              <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => openThread(patient)}>
                 <View style={styles.avatar}>
                   <Text style={styles.avatarText}>{patient.displayName.charAt(0)}</Text>
                 </View>
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { color: Colors.white, fontSize: 11, fontWeight: '700' },
   empty: { alignItems: 'center', paddingTop: Spacing['3xl'], gap: Spacing.sm },
-  emptyEmoji: { fontSize: 48 },
+  emptyEmoji: { marginBottom: 8 },
   emptyTitle: { fontSize: Typography.size.lg, fontWeight: '700', color: Colors.text },
   emptySub: { fontSize: Typography.size.sm, color: Colors.textSecondary, textAlign: 'center' },
 });

@@ -23,6 +23,7 @@ import {
 } from './wellnessHelixPaths';
 import type { ChartTapContext } from '../analytics/chartTapAnalytics';
 import { chartTapAccessibilityLabel, trackChartCategoryTap } from '../analytics/chartTapAnalytics';
+import { formatScore } from '../../utils/formatScore';
 
 interface Props {
   score: number;
@@ -471,7 +472,7 @@ export default memo(function WellnessOrbitRing({
                         scoreFeedback?.direction === 'down' && styles.scoreNumberDown,
                     ]}
                   >
-                    {selectedScore.toFixed(1)}
+                    {formatScore(selectedScore)}
                   </Text>
                   <Text
                     allowFontScaling={false}
@@ -488,6 +489,8 @@ export default memo(function WellnessOrbitRing({
                   <Text
                     allowFontScaling={false}
                     numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
                     style={[styles.scoreSubLabel, { fontSize: subLabelFontSize, lineHeight: subLabelFontSize * 1.1 }]}
                   >
                     out of 10
@@ -509,11 +512,13 @@ export default memo(function WellnessOrbitRing({
                         scoreFeedback?.direction === 'down' && styles.scoreNumberDown,
                     ]}
                   >
-                    {score.toFixed(1)}
+                    {formatScore(score)}
                   </Text>
                   <Text
                     allowFontScaling={false}
                     numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.55}
                     style={[styles.scoreLabel, { fontSize: labelFontSize, lineHeight: labelFontSize * 1.1 }]}
                   >
                     Wellness
@@ -581,7 +586,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.95)',
   },
   centerDisc: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(255,255,255,0.95)',
   },
   centerText: {

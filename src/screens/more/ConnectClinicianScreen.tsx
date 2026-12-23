@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { ScreenHeader } from '../../components/ui';
@@ -13,6 +11,7 @@ import type { ConnectionRequest } from '../../types';
 import { Screen } from '../../navigation/screenNames';
 import AppScreen from '../../components/common/AppScreen';
 import CareValueCard from '../../components/care/CareValueCard';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 /** Focused connect flow — opened from My Care hub */
 export default function ConnectClinicianScreen() {
@@ -111,12 +110,12 @@ export default function ConnectClinicianScreen() {
             returnKeyType="go"
             onSubmitEditing={handleConnect}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.connectBtn, connecting && { opacity: 0.6 }]}
             onPress={handleConnect}
             disabled={connecting}
           >
-            {connecting ? <ActivityIndicator color={Colors.white} /> : <Text style={styles.connectBtnText}>Connect</Text>}
+            {connecting ? <DnaLoader color={Colors.white} /> : <Text style={styles.connectBtnText}>Connect</Text>}
           </TouchableOpacity>
         </View>
         <CareValueCard
@@ -129,11 +128,11 @@ export default function ConnectClinicianScreen() {
             <Text style={styles.requestTitle}>Connection request</Text>
             <Text style={styles.requestName}>{req.clinicianName}</Text>
             <View style={styles.requestActions}>
-              <TouchableOpacity style={styles.declineBtn} onPress={() => clinicianService.declineConnectionRequest(user!.uid, req.id)}>
+              <TouchableOpacity accessibilityRole="button" style={styles.declineBtn} onPress={() => clinicianService.declineConnectionRequest(user!.uid, req.id)}>
                 <Text style={styles.declineText}>Decline</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.approveBtn} onPress={() => handleApprove(req)} disabled={responding === req.id}>
-                {responding === req.id ? <ActivityIndicator color={Colors.white} size="small" /> : <Text style={styles.approveText}>Approve</Text>}
+              <TouchableOpacity accessibilityRole="button" style={styles.approveBtn} onPress={() => handleApprove(req)} disabled={responding === req.id}>
+                {responding === req.id ? <DnaLoader color={Colors.white} size="small" /> : <Text style={styles.approveText}>Approve</Text>}
               </TouchableOpacity>
             </View>
           </View>

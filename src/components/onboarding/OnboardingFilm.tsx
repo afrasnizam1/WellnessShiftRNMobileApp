@@ -1,19 +1,26 @@
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Video from 'react-native-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DnaLoader from '../ui/DnaLoader';
 
 /** The Wellness Shift welcome film (rendered at 1080x2340, the iPhone's own shape). */
 const FILM = require('../../assets/video/onboarding-film.mp4');
 export const FILM_BG = '#03040A';
+
+const FILM_SEEN_KEY = 'welcomeFilmSeen';
+/** True once the welcome film has started playing on this device (first open or later). */
+export async function hasSeenWelcomeFilm(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(FILM_SEEN_KEY)) === '1';
+  } catch {
+    return false;
+  }
+}
+function markWelcomeFilmSeen() {
+  AsyncStorage.setItem(FILM_SEEN_KEY, '1').catch(() => {});
+}
 
 type Props = {
   onDone: () => void;
@@ -42,11 +49,14 @@ export default function OnboardingFilm({ onDone, onError, doneLabel = 'Get start
         controls={false}
         playInBackground={false}
         ignoreSilentSwitch="obey"
-        onReadyForDisplay={() => setReady(true)}
+        onReadyForDisplay={() => {
+          setReady(true);
+          markWelcomeFilmSeen();
+        }}
         onEnd={() => setEnded(true)}
         onError={() => (onError ? onError() : onDone())}
       />
-      {!ready ? <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFFFFF" /> : null}
+      {!ready ? <DnaLoader style={StyleSheet.absoluteFill} size="large" /> : null}
       {!ended ? (
         <Pressable
           onPress={onDone}

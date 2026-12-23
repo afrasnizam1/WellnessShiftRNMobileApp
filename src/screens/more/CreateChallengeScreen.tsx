@@ -151,7 +151,7 @@ export default function CreateChallengeScreen() {
           <Text style={styles.label}>Category</Text>
           <View style={styles.categoryGrid}>
             {CATEGORIES.map((category) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={category.id}
                 style={[
                   styles.categoryOption,
@@ -179,7 +179,7 @@ export default function CreateChallengeScreen() {
           <Text style={styles.label}>Duration</Text>
           <View style={styles.durationRow}>
             {DURATIONS.map((duration) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={duration.days}
                 style={[
                   styles.durationOption,
@@ -214,7 +214,7 @@ export default function CreateChallengeScreen() {
             <View style={styles.unitSelector}>
               <Text style={styles.unitLabel}>per</Text>
               {TARGET_UNITS[formData.category as keyof typeof TARGET_UNITS].map((unit) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={unit}
                   style={[
                     styles.unitOption,
@@ -248,7 +248,7 @@ export default function CreateChallengeScreen() {
                 }
               </Text>
             </View>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.toggle,
                 formData.isPrivate && styles.toggleActive,
@@ -293,7 +293,7 @@ export default function CreateChallengeScreen() {
           </View>
         </AppCard>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.createButton, loading && styles.createButtonDisabled]}
           onPress={handleCreateChallenge}
           disabled={loading}

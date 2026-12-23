@@ -141,7 +141,7 @@ export default function BodyMetricsScreen() {
           <Text style={styles.cardTitle}>How this affects you</Text>
           <Text style={styles.cardBody}>
             Sleep and recovery update your sleep category. Strain nudges fitness. Together they
-            move your wellness score, and your biological age estimate on Home.
+            move your wellness score, and your wellness age estimate on Home.
           </Text>
         </AppCard>
 

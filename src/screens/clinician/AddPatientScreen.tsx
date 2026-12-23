@@ -1,17 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Share,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, Share, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
@@ -19,6 +7,7 @@ import { SegmentedControl } from '../../components/ui';
 import { useAppStore } from '../../store';
 import { clinicianService } from '../../services/clinicianService';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Mode = 'Invite code' | 'Email';
 
@@ -122,7 +111,7 @@ export default function AddPatientScreen() {
               </Text>
 
               {loadingCode ? (
-                <ActivityIndicator color={Colors.brand} style={styles.codeLoader} />
+                <DnaLoader color={Colors.brand} style={styles.codeLoader} />
               ) : inviteCode ? (
                 <>
                   <View style={styles.codeBox}>
@@ -173,7 +162,7 @@ export default function AddPatientScreen() {
                 accessibilityRole="button"
               >
                 {sending ? (
-                  <ActivityIndicator color={Colors.white} />
+                  <DnaLoader color={Colors.white} />
                 ) : (
                   <Text style={styles.btnText}>Send connection request</Text>
                 )}

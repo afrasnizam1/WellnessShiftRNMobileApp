@@ -1,10 +1,7 @@
 // src/screens/auth/SignUpScreen.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, TouchableOpacity, KeyboardAvoidingView, ScrollView,
-  Platform, Alert, Modal, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, KeyboardAvoidingView, ScrollView, Platform, Alert, Modal } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -45,6 +42,7 @@ import {
   validateHeightCm,
   validateWeightKg,
 } from '../../utils/bodyMetricsUnits';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function SignUpScreen() {
   const navigation = useNavigation<any>();
@@ -481,7 +479,7 @@ export default function SignUpScreen() {
                   testID="save_plan_apple"
                 >
                   {socialLoading === 'apple' ? (
-                    <ActivityIndicator color={Colors.white} />
+                    <DnaLoader color={Colors.white} />
                   ) : (
                     <>
                       <Ionicons name="logo-apple" size={20} color={Colors.white} />
@@ -501,7 +499,7 @@ export default function SignUpScreen() {
                   testID="save_plan_google"
                 >
                   {socialLoading === 'google' ? (
-                    <ActivityIndicator color={Colors.text} />
+                    <DnaLoader color={Colors.text} />
                   ) : (
                     <>
                       <Ionicons name="logo-google" size={18} color="#4285F4" />
@@ -735,7 +733,7 @@ export default function SignUpScreen() {
               <Text style={styles.disclaimerText}>Medical disclaimer acknowledged</Text>
             </View>
           ) : (
-            <TouchableOpacity style={styles.disclaimer} onPress={() => setShowMedicalModal(true)}>
+            <TouchableOpacity accessibilityRole="button" style={styles.disclaimer} onPress={() => setShowMedicalModal(true)}>
               <Ionicons name="medical-outline" size={16} color={Colors.warning} />
               <Text style={styles.disclaimerText}>
                 Read and acknowledge the medical disclaimer before creating your account.
@@ -801,13 +799,13 @@ function RolePickerModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={modalStyles.overlay}>
-        <TouchableOpacity style={modalStyles.backdrop} activeOpacity={1} onPress={onClose} />
+        <TouchableOpacity accessibilityRole="button" style={modalStyles.backdrop} activeOpacity={1} onPress={onClose} />
         <View style={[modalStyles.sheet, { paddingBottom: safeBottom }]}>
           <View style={modalStyles.handle} />
           <Text style={modalStyles.title}>Choose account type</Text>
           <Text style={modalStyles.subtitle}>We'll personalise your experience</Text>
 
-          <TouchableOpacity style={modalStyles.roleCard} onPress={() => onSelect('patient')}>
+          <TouchableOpacity accessibilityRole="button" style={modalStyles.roleCard} onPress={() => onSelect('patient')}>
             <View style={[modalStyles.roleIcon, { backgroundColor: Colors.primaryBg }]}>
               <Ionicons name="person-outline" size={24} color={Colors.purple} />
             </View>
@@ -818,7 +816,7 @@ function RolePickerModal({
             <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={modalStyles.roleCard} onPress={() => onSelect('clinician')}>
+          <TouchableOpacity accessibilityRole="button" style={modalStyles.roleCard} onPress={() => onSelect('clinician')}>
             <View style={[modalStyles.roleIcon, { backgroundColor: '#FFF0F3' }]}>
               <Ionicons name="medkit-outline" size={24} color={Colors.brand} />
             </View>

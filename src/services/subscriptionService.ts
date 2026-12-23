@@ -154,9 +154,8 @@ export const subscriptionService = {
 
   getLocalizedPrice: (tier: 'growth' | 'pro', period: 'monthly' | 'yearly') => {
     const productId = getProductId(tier, period);
-    const fallback = tier === 'pro'
-      ? period === 'yearly' ? '£79.99' : '£8.99'
-      : period === 'yearly' ? '£59.99' : '£6.99';
+    // One paid plan (Premium); these are shown only until the store returns real prices.
+    const fallback = period === 'yearly' ? '£79.99' : '£8.99';
     return iapService.getLocalizedPrice(productId, fallback);
   },
 

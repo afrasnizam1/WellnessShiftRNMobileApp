@@ -73,6 +73,8 @@ const PLAN_FEATURES: FeatureHighlight[] = [
   { icon: 'stats-chart-outline', color: Colors.physical, title: 'Advanced analytics & trends' },
   { icon: 'clipboard-outline', color: Colors.nutrition, title: 'Wellness year PDF export' },
   { icon: 'game-controller-outline', color: Colors.mental, title: 'Unlimited brain training' },
+  { icon: 'barbell-outline', color: Colors.fitness ?? Colors.primary, title: 'Custom workouts & multi-week programmes' },
+  { icon: 'medkit-outline', color: Colors.primary, title: 'Included free while you are linked to your clinician' },
 ];
 
 export default function PaywallScreen() {
@@ -82,11 +84,10 @@ export default function PaywallScreen() {
   const feature = route.params?.feature ?? 'default';
   const fromOnboarding = route.params?.fromOnboarding === true;
   const context = FEATURE_CONTEXT[feature] ?? FEATURE_CONTEXT.default;
-  const requiresPro = PREMIUM_FEATURES[feature]?.includes('pro') === true
-    && PREMIUM_FEATURES[feature]?.includes('growth') !== true;
 
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly');
-  const [selectedTier, setSelectedTier] = useState<'growth' | 'pro'>(requiresPro ? 'pro' : 'growth');
+  // One paid plan: Premium, monthly or yearly.
+  const selectedTier = 'pro' as const;
   const [loading, setLoading] = useState(false);
   const [pricesLoaded, setPricesLoaded] = useState(false);
   const previousTier = useRef(subscriptionTier);
@@ -94,14 +95,15 @@ export default function PaywallScreen() {
   const effectiveTier = getEffectiveTier(subscriptionTier);
   const alreadyUnlocked = PREMIUM_FEATURES[feature]
     ? canAccessFeature(feature, subscriptionTier)
-    : effectiveTier === 'pro' || (effectiveTier === 'growth' && selectedTier === 'growth' && !requiresPro);
+    : effectiveTier !== 'free';
 
   useEffect(() => {
     subscriptionService.loadStoreProducts().finally(() => setPricesLoaded(true));
   }, []);
 
-  const growthPrice = subscriptionService.getLocalizedPrice('growth', billingPeriod);
   const proPrice = subscriptionService.getLocalizedPrice('pro', billingPeriod);
+  const monthlyPrice = subscriptionService.getLocalizedPrice('pro', 'monthly');
+  const yearlyPrice = subscriptionService.getLocalizedPrice('pro', 'yearly');
   const periodSuffix = billingPeriod === 'monthly' ? '/mo' : '/yr';
   // Free trial (App Store intro offer / Play free-trial phase) for the selected plan, if eligible.
   const [trialDays, setTrialDays] = useState(0);
@@ -208,7 +210,7 @@ export default function PaywallScreen() {
       const restored = await subscriptionService.restore();
       if (restored) {
         setSubscriptionTier(restored.tier);
-        Alert.alert('Restored', `Your ${restored.tier} plan is active.`, [
+        Alert.alert('Restored', 'Your Premium plan is active.', [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
       } else {
@@ -266,51 +268,33 @@ export default function PaywallScreen() {
           <Text style={styles.subtitle}>{context.desc}</Text>
         </View>
 
-        <View style={styles.billingToggle}>
-          <TouchableOpacity
-            style={[styles.billingOption, billingPeriod === 'monthly' && styles.billingOptionActive]}
-            onPress={() => setBillingPeriod('monthly')}
-          >
-            <Text style={[styles.billingText, billingPeriod === 'monthly' && styles.billingTextActive]}>
-              Monthly
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.billingOption, billingPeriod === 'yearly' && styles.billingOptionActive]}
-            onPress={() => setBillingPeriod('yearly')}
-          >
-            <Text style={[styles.billingText, billingPeriod === 'yearly' && styles.billingTextActive]}>
-              Yearly
-            </Text>
-            <View style={styles.savePill}>
-              <Text style={styles.savePillText}>−30%</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
+        {/* One plan, two ways to pay. Yearly first: it's the better deal. */}
         <View style={styles.plans}>
           {([
-            { id: 'growth' as const, name: 'Plus', desc: 'Unlimited coach, full analytics & PDF report', price: growthPrice },
-            { id: 'pro' as const, name: 'Premium', desc: 'Plus + custom workouts & programmes', price: proPrice },
+            { id: 'yearly' as const, name: 'Yearly', desc: 'Best value · save about 30%', price: yearlyPrice, suffix: '/yr' },
+            { id: 'monthly' as const, name: 'Monthly', desc: 'Cancel any time', price: monthlyPrice, suffix: '/mo' },
           ]).map((plan) => {
-            const selected = selectedTier === plan.id;
+            const selected = billingPeriod === plan.id;
             return (
               <TouchableOpacity
                 key={plan.id}
                 style={[styles.planCard, selected && styles.planCardSelected]}
-                onPress={() => setSelectedTier(plan.id)}
+                onPress={() => setBillingPeriod(plan.id)}
                 activeOpacity={0.85}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`Premium ${plan.name}, ${plan.price}${plan.suffix}`}
               >
                 <View style={[styles.radio, selected && styles.radioSelected]}>
                   {selected ? <View style={styles.radioDot} /> : null}
                 </View>
                 <View style={styles.planBody}>
-                  <Text style={styles.planName}>{plan.name}</Text>
+                  <Text style={styles.planName}>Premium · {plan.name}</Text>
                   <Text style={styles.planDesc}>{plan.desc}</Text>
                 </View>
                 <Text style={styles.planPrice}>
                   {pricesLoaded ? plan.price : '…'}
-                  <Text style={styles.planPeriod}>{periodSuffix}</Text>
+                  <Text style={styles.planPeriod}>{plan.suffix}</Text>
                 </Text>
               </TouchableOpacity>
             );
@@ -338,12 +322,12 @@ export default function PaywallScreen() {
         {!alreadyUnlocked && (
           <Text style={styles.trialNote}>
             {trialDays > 0
-              ? `${trialDays} days free, then ${selectedTier === 'pro' ? proPrice : growthPrice}${periodSuffix} for ${selectedTier === 'pro' ? 'Premium' : 'Plus'}. Cancel any time before the trial ends and you won't be charged.\n`
+              ? `${trialDays} days free, then ${proPrice}${periodSuffix} for Premium. Cancel any time before the trial ends and you won't be charged.\n`
               : null}
             {trialDays > 0 ? null : (
               <>
-                {selectedTier === 'pro' ? 'Premium' : 'Plus'} · {billingPeriod === 'yearly' ? '1 year' : '1 month'} ·{' '}
-                {selectedTier === 'pro' ? proPrice : growthPrice}
+                Premium · {billingPeriod === 'yearly' ? '1 year' : '1 month'} ·{' '}
+                {proPrice}
                 {periodSuffix}
                 {'\n'}
               </>

@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, TextInput, ActivityIndicator, Animated, Vibration, KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Animated, Vibration, KeyboardAvoidingView } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { sphereEvents } from '../../components/home/bodyHud/sphereEvents';
 import { useNavigation } from '@react-navigation/native';
@@ -16,6 +13,8 @@ import type { ScoreAward } from '../../services/scoreEngine';
 import ScoreGainBanner from '../../components/wellness/ScoreGainBanner';
 import type { MoodLevel } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const MOODS: { emoji: string; label: string; value: MoodLevel; numeric: number }[] = [
   { emoji: '😢', label: 'Struggling', value: 'veryLow', numeric: 1 },
@@ -120,7 +119,7 @@ export default function CheckInScreen() {
         </Animated.View>
         <Text style={styles.savedTitle}>Check-in done</Text>
         <Text style={styles.savedSub}>
-          {savedStreak > 1 ? `🔥 ${savedStreak}-day streak. Brilliant consistency.` : 'Nice start. Check in again tomorrow to build a streak.'}
+          {savedStreak > 1 ? `${savedStreak}-day streak. Brilliant consistency.` : 'Nice start. Check in again tomorrow to build a streak.'}
         </Text>
         <View style={styles.savedChips}>
           {moodLabel ? <Text style={styles.savedChip}>Mood · {moodLabel}</Text> : null}
@@ -133,7 +132,7 @@ export default function CheckInScreen() {
           </View>
         ) : null}
         <Text style={styles.savedHint}>This feeds your wellness sphere, streak and Coach summary.</Text>
-        <TouchableOpacity style={[styles.saveBtn, styles.doneBtn]} onPress={() => navigation.goBack()}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, styles.doneBtn]} onPress={() => navigation.goBack()}>
           <Text style={styles.saveBtnText}>Back to Home</Text>
         </TouchableOpacity>
       </AppScreen>
@@ -143,7 +142,7 @@ export default function CheckInScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Daily Check-In</Text>
@@ -159,12 +158,12 @@ export default function CheckInScreen() {
         <Text style={styles.sectionLabel}>Mood</Text>
         <View style={styles.optionRow}>
           {MOODS.map((m) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={m.value}
               style={[styles.option, mood === m.value && styles.optionActive]}
               onPress={() => setMood(m.value)}
             >
-              <Text style={styles.optionEmoji}>{m.emoji}</Text>
+              <EmojiIcon emoji={m.emoji} size={44} />
               <Text style={[styles.optionLabel, mood === m.value && styles.optionLabelActive]}>
                 {m.label}
               </Text>
@@ -175,12 +174,12 @@ export default function CheckInScreen() {
         <Text style={styles.sectionLabel}>Energy</Text>
         <View style={styles.optionRow}>
           {ENERGY.map((e) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={e.value}
               style={[styles.option, energy === e.value && styles.optionActive]}
               onPress={() => setEnergy(e.value)}
             >
-              <Text style={styles.optionEmoji}>{e.emoji}</Text>
+              <EmojiIcon emoji={e.emoji} size={44} />
               <Text style={[styles.optionLabel, energy === e.value && styles.optionLabelActive]}>
                 {e.label}
               </Text>
@@ -191,12 +190,12 @@ export default function CheckInScreen() {
         <Text style={styles.sectionLabel}>Stress</Text>
         <View style={styles.optionRow}>
           {STRESS.map((s) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={s.value}
               style={[styles.option, stress === s.value && styles.optionActive]}
               onPress={() => setStress(s.value)}
             >
-              <Text style={styles.optionEmoji}>{s.emoji}</Text>
+              <EmojiIcon emoji={s.emoji} size={44} />
               <Text style={[styles.optionLabel, stress === s.value && styles.optionLabelActive]}>
                 {s.label}
               </Text>
@@ -214,7 +213,7 @@ export default function CheckInScreen() {
           multiline
         />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             styles.saveBtn,
             (mood == null || energy == null || stress == null || saving) && styles.saveBtnDisabled,
@@ -223,7 +222,7 @@ export default function CheckInScreen() {
           disabled={mood == null || energy == null || stress == null || saving}
         >
           {saving ? (
-            <ActivityIndicator color={Colors.white} />
+            <DnaLoader color={Colors.white} />
           ) : (
             <Text style={styles.saveBtnText}>Save Check-In</Text>
           )}

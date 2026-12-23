@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
@@ -10,6 +8,8 @@ import { programService } from '../../services/programService';
 import { PROGRAM_CATALOG } from '../../data/programCatalog';
 import type { ActiveProgram, ProgramCatalogItem } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function ProgramsScreen() {
   const navigation = useNavigation<any>();
@@ -46,7 +46,7 @@ export default function ProgramsScreen() {
   if (loading) {
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
       </AppScreen>
     );
   }
@@ -54,7 +54,7 @@ export default function ProgramsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Programs</Text>
@@ -68,13 +68,13 @@ export default function ProgramsScreen() {
             {active.map((p) => {
               const { progress, daysLeft } = programService.getProgress(p);
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={p.id}
                   style={styles.card}
                   onPress={() => navigation.navigate(Screen.programDetail, { program: p })}
                 >
                   <View style={[styles.cardIcon, { backgroundColor: p.color + '22' }]}>
-                    <Text style={{ fontSize: 28 }}>{p.icon}</Text>
+                    <EmojiIcon emoji={p.icon} size={43} />
                   </View>
                   <View style={styles.cardInfo}>
                     <Text style={styles.cardTitle}>{p.title}</Text>
@@ -106,13 +106,13 @@ export default function ProgramsScreen() {
             {available.map((p) => (
               <View key={p.id} style={styles.catalogCard}>
                 <View style={[styles.cardIcon, { backgroundColor: p.color + '22' }]}>
-                  <Text style={{ fontSize: 28 }}>{p.icon}</Text>
+                  <EmojiIcon emoji={p.icon} size={43} />
                 </View>
                 <View style={styles.cardInfo}>
                   <Text style={styles.cardTitle}>{p.title}</Text>
                   <Text style={styles.cardCat}>{p.category} · {p.durationDays} days</Text>
                   <Text style={styles.catalogDesc} numberOfLines={2}>{p.description}</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.startBtn, starting === p.id && { opacity: 0.6 }]}
                     onPress={() => startProgram(p)}
                     disabled={starting === p.id}
@@ -127,7 +127,7 @@ export default function ProgramsScreen() {
           </>
         ) : null}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.hubLink}
           onPress={() => navigation.getParent()?.navigate(Screen.tabFitness)}
         >

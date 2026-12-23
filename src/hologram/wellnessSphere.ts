@@ -1150,7 +1150,11 @@ function start() {
   const updateFx = (t: number, dt: number) => {
     const key = state.live && (state.live as { key?: string }).key;
     const label = state.live?.label ?? '';
-    const on = !!state.live && (key === 'live_heart' || key === 'live_run' || typeof state.live.bpm === 'number' || /km$/.test(label));
+    // Training FX (shockwaves, comets, embers) are switched off: the Live island on Home now
+    // carries training mode, and the orb just beats at your heart rate.
+    void key;
+    void label;
+    const on = false;
     fxAmt += ((on ? 1 : 0) - fxAmt) * Math.min(1, dt * 2.2);
     fx.visible = fxAmt > 0.01;
     if (!fx.visible) return;
@@ -1366,7 +1370,7 @@ function start() {
     const liveBpm = state.live && typeof state.live.bpm === 'number' && state.live.bpm > 30 ? Math.min(state.live.bpm, 220) : 0;
     beatPhase += dt * (liveBpm ? liveBpm / 60 : 0.8 + 0.4 * pulseVis);
     const beat = beatPhase % 1;
-    const beatAmp = liveBpm ? 0.13 : 0.02 + 0.07 * pulseVis;
+    const beatAmp = liveBpm ? 0.07 : 0.02 + 0.07 * pulseVis;
     const sinceCele = t - celebrateAt;
     const flash = sinceCele >= 0 && sinceCele < 2 ? Math.exp(-sinceCele * 2.4) : 0;
     const sinceRipple = t - rippleAt;

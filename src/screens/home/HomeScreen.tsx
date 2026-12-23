@@ -33,6 +33,9 @@ import CarePlanBanner from '../../components/home/CarePlanBanner';
 import MedicalDisclaimerBanner from '../../components/common/MedicalDisclaimerBanner';
 import { SensitiveCSQMask } from '../../components/common/SensitiveCSQMask';
 import CheckInStreakCard from '../../components/home/CheckInStreakCard';
+import TodaysOneThingCard from '../../components/home/TodaysOneThingCard';
+import WeeklySummaryCard from '../../components/home/WeeklySummaryCard';
+import type { WeekSummary } from '../../utils/weekSummary';
 import StreakRecoveryCard from '../../components/home/StreakRecoveryCard';
 import GoalReminderCard from '../../components/home/GoalReminderCard';
 import WeeklyStepChallenge from '../../components/home/WeeklyStepChallenge';
@@ -64,7 +67,7 @@ import {
   userService,
 } from '../../services/firebase';
 import { checkInService } from '../../services/checkInService';
-import { scoreEngine } from '../../services/scoreEngine';
+import { actionKeyFor, scoreEngine } from '../../services/scoreEngine';
 import { useRecordWellnessAction } from '../../hooks/useRecordWellnessAction';
 import { onboardingStorage } from '../../services/onboardingStorage';
 import type { AppPurpose } from '../../types/onboardingPrefs';
@@ -78,7 +81,7 @@ export default function HomeScreen() {
   // Home design being tried. The palette button next to the date switches it.
   const homeLook = useHomeLook();
   // Date of birth / height / weight entered during onboarding, for accounts whose profile
-  // doesn't have them yet (e.g. Apple or Google sign-ups): keeps the biological age showing.
+  // doesn't have them yet (e.g. Apple or Google sign-ups): keeps the wellness age showing.
   const [baseline, setBaseline] = useState<{ dateOfBirth?: string; heightCm?: number; weightKg?: number } | null>(null);
   const baselineUid = useAppStore((s) => s.user?.uid);
   useEffect(() => {
@@ -177,7 +180,10 @@ export default function HomeScreen() {
   const scoreFeedback = useWellnessScoreChangeFeedback(wellnessScore);
   const [showStartHere, setShowStartHere] = useState(false);
   const [showDayOne, setShowDayOne] = useState(false);
+  const [weekSummary, setWeekSummary] = useState<WeekSummary | null>(null);
   const [showInAppGuide, setShowInAppGuide] = useState(false);
+  // The quick-start tour is decided before anything else opens on a first Home visit.
+  const [tourChecked, setTourChecked] = useState(false);
   const [startHereDone, setStartHereDone] = useState(true);
   const [dayOneDone, setDayOneDone] = useState(true);
   const [appPurpose, setAppPurpose] = useState<AppPurpose | null>(null);
@@ -297,6 +303,10 @@ export default function HomeScreen() {
         .getTodaysActionKeys(currentUser.uid)
         .then((keys) => useAppStore.getState().setTodaysScoreActions(keys))
         .catch(() => {});
+      scoreEngine
+        .getWeekSummary(currentUser.uid)
+        .then((summary) => setWeekSummary(summary))
+        .catch(() => {});
     }
     const currentCarePlan = useAppStore.getState().carePlan;
     if (currentUser && score) {
@@ -343,9 +353,16 @@ export default function HomeScreen() {
     onboardingStorage.hasCompletedDayOneChecklist(user.uid).then((done) => {
       if (!cancelled) setDayOneDone(done);
     });
-    onboardingStorage.shouldShowAppTour(user.uid, user.createdAt).then((show) => {
-      if (!cancelled && show) setShowInAppGuide(true);
-    });
+    setTourChecked(false);
+    onboardingStorage
+      .shouldShowAppTour(user.uid, user.createdAt)
+      .then((show) => {
+        if (!cancelled && show) setShowInAppGuide(true);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setTourChecked(true);
+      });
     (async () => {
       const fromProfile = user.appPurpose as AppPurpose | undefined;
       if (fromProfile) {
@@ -422,7 +439,7 @@ export default function HomeScreen() {
   const handleInAppGuideAction = (destination: InAppGuideDestination) => {
     setShowInAppGuide(false);
     if (user) onboardingStorage.markInAppGuideComplete(user.uid);
-    maybeOfferDayOne();
+    // Only one first-run sheet: the Quick start checklist stays on Home (onDayOne) rather than popping up.
     switch (destination) {
       case 'home':
         navigation.navigate(Screen.tabHome, { screen: Screen.homeDashboard });
@@ -457,7 +474,6 @@ export default function HomeScreen() {
   const dismissInAppGuide = () => {
     setShowInAppGuide(false);
     if (user) onboardingStorage.markInAppGuideComplete(user.uid);
-    maybeOfferDayOne();
   };
 
   const loadPlan = async () => {
@@ -596,7 +612,7 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
-    if (!orbIntroKey || !hasAssessment || !screenFocused) return;
+    if (!orbIntroKey || !hasAssessment || !screenFocused || !tourChecked) return;
     if (showOrbIntro || showDayOne || showStartHere || showInAppGuide) return;
     let cancelled = false;
     AsyncStorage.getItem(orbIntroKey)
@@ -609,7 +625,7 @@ export default function HomeScreen() {
     return () => {
       cancelled = true;
     };
-  }, [orbIntroKey, hasAssessment, screenFocused, showOrbIntro, showDayOne, showStartHere, showInAppGuide]);
+  }, [orbIntroKey, hasAssessment, screenFocused, tourChecked, showOrbIntro, showDayOne, showStartHere, showInAppGuide]);
 
   const closeOrbIntro = useCallback(() => {
     setShowOrbIntro(false);
@@ -630,6 +646,15 @@ export default function HomeScreen() {
     () => getScoreImprovementAdvice(wellnessScore?.categories, 3),
     [wellnessScore?.categories],
   );
+  // Today's one thing: the first recommended module for the lowest area.
+  const oneThing = useMemo(() => {
+    const area = improvementPlan[0];
+    const module = area?.modules[0];
+    return area && module ? { area, module } : null;
+  }, [improvementPlan]);
+  const todaysActions = useAppStore((s) => s.todaysScoreActions);
+  const oneThingDone = !!oneThing &&
+    todaysActions.includes(actionKeyFor({ source: 'module', sourceId: oneThing.module.id }));
 
   return (
     <AppScreen
@@ -734,7 +759,7 @@ export default function HomeScreen() {
             </LinearGradient>
           </AnimatedPressable>
           <View style={styles.greetingText}>
-            <Text style={[styles.greetingLine, PORTAL && styles.greetingLineLt]}>{greeting()} 👋</Text>
+            <Text style={[styles.greetingLine, PORTAL && styles.greetingLineLt]}>{greeting()}</Text>
             <SensitiveCSQMask>
               <Text style={[styles.greetingName, PORTAL && styles.greetingNameLt]}>{nameForGreeting}</Text>
             </SensitiveCSQMask>
@@ -790,6 +815,19 @@ export default function HomeScreen() {
         />
 
         {/* Below the sphere, sorted from most to least important. */}
+        {/* 0. One clear action for today */}
+        {hasAssessment && oneThing ? (
+          <TodaysOneThingCard
+            areaLabel={oneThing.area.categoryLabel}
+            areaColor={oneThing.area.categoryColor}
+            areaScore={oneThing.area.score}
+            moduleTitle={oneThing.module.title}
+            moduleId={oneThing.module.id}
+            done={oneThingDone}
+            onPress={openClinicianModule}
+          />
+        ) : null}
+
         {/* 1. What to do next */}
         <View style={styles.guidanceGroup}>
           {hasAssessment && (
@@ -815,7 +853,7 @@ export default function HomeScreen() {
 
         {scoreImproved && !scoreFeedback && (
           <View style={styles.celebrationBanner}>
-            <Text style={styles.celebrationText}>🎉 Your wellness score is excellent! Keep it up!</Text>
+            <Text style={styles.celebrationText}>Your wellness score is excellent. Keep it up!</Text>
           </View>
         )}
 
@@ -844,7 +882,7 @@ export default function HomeScreen() {
             onGymVisit={handleGymVisit}
           />
         ) : hasAssessment ? (
-          <TouchableOpacity style={styles.planEmptyCTA} onPress={loadPlan}>
+          <TouchableOpacity accessibilityRole="button" style={styles.planEmptyCTA} onPress={loadPlan}>
             <IconBadge name="calendar-outline" color={Colors.primary} size="md" />
             <View>
               <Text style={styles.planEmptyTitle}>No plan yet</Text>
@@ -852,6 +890,11 @@ export default function HomeScreen() {
             </View>
             <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
           </TouchableOpacity>
+        ) : null}
+
+        {/* 3b. Your week */}
+        {hasAssessment && weekSummary ? (
+          <WeeklySummaryCard summary={weekSummary} sharedWithClinician={!!user?.clinicianId} />
         ) : null}
 
         {/* 4. From your clinician */}
@@ -863,7 +906,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* 5. Biological age + virtual twin */}
+        {/* 5. Wellness age + virtual twin */}
         <BiologicalAgeCard
           dateOfBirth={user?.dateOfBirth ?? baseline?.dateOfBirth}
           wellnessScore={wellnessScore}
@@ -968,7 +1011,7 @@ export default function HomeScreen() {
         </ScrollView>
 
         {!healthAvailable && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.hkPrompt}
             onPress={() => navigation.navigate(Screen.healthPermissions)}
           >

@@ -135,7 +135,7 @@ export default function AnatomyLearningScreen() {
   };
 
   const renderModuleCard = (module: LearningModule) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={module.id}
       style={styles.moduleCard}
       onPress={() => handleModulePress(module)}
@@ -179,16 +179,16 @@ export default function AnatomyLearningScreen() {
 
         <View style={styles.moduleActions}>
           {module.progress === 0 ? (
-            <TouchableOpacity style={styles.startButton}>
+            <TouchableOpacity accessibilityRole="button" style={styles.startButton}>
               <Text style={styles.startButtonText}>Start</Text>
             </TouchableOpacity>
           ) : module.progress === 100 ? (
-            <TouchableOpacity style={styles.completedButton}>
+            <TouchableOpacity accessibilityRole="button" style={styles.completedButton}>
               <Ionicons name="checkmark-circle" size={16} color={Colors.white} />
               <Text style={styles.completedButtonText}>Completed</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.continueButton}>
+            <TouchableOpacity accessibilityRole="button" style={styles.continueButton}>
               <Text style={styles.continueButtonText}>Continue</Text>
             </TouchableOpacity>
           )}
@@ -226,7 +226,7 @@ export default function AnatomyLearningScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.categoryTabs}>
               {CATEGORIES.map((category) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={category}
                   style={[
                     styles.categoryTab,

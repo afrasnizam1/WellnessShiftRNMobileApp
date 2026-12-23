@@ -1,7 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { CSQWebView } from '@contentsquare/react-native-bridge';
@@ -18,6 +16,7 @@ import {
   urlForContentsquareWebViewTracking,
 } from '../../utils/contentsquareWebView';
 import { logger } from '../../utils/logger';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type TrackedWebViewRoute = RouteProp<Record<string, WebViewScreenParams>, string>;
 
@@ -69,7 +68,7 @@ export default function TrackedWebViewScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={handleBack} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
@@ -99,7 +98,7 @@ export default function TrackedWebViewScreen() {
 
         {loading ? (
           <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <DnaLoader size="large" color={Colors.primary} />
           </View>
         ) : null}
       </View>

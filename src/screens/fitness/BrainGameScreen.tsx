@@ -41,6 +41,7 @@ import {
   VISUAL_PUZZLE_MAX_LEVEL,
   MENTAL_ROTATION_MAX_LEVEL,
 } from '../../data/brainGameContent';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 type GameId = BrainGameId;
 const GAMES = BRAIN_GAMES;
@@ -50,7 +51,7 @@ function DifficultyPicker({ value, onChange }: { value: Diff; onChange: (d: Diff
   return (
     <View style={styles.tierRow}>
       {(['easy', 'medium', 'hard'] as Diff[]).map((d) => (
-        <TouchableOpacity key={d} style={[styles.tierChip, value === d && styles.tierChipOn]} onPress={() => onChange(d)}>
+        <TouchableOpacity accessibilityRole="button" key={d} style={[styles.tierChip, value === d && styles.tierChipOn]} onPress={() => onChange(d)}>
           <Text style={[styles.tierChipText, value === d && styles.tierChipTextOn]}>{d}</Text>
         </TouchableOpacity>
       ))}
@@ -71,7 +72,7 @@ function EndScreen({
     <View style={styles.gameWrap}>
       <Text style={styles.doneMsg}>{title}</Text>
       {subtitle ? <Text style={styles.benefitText}>{subtitle}</Text> : null}
-      <TouchableOpacity style={styles.mathBtn} onPress={onNewGame}>
+      <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={onNewGame}>
         <Text style={styles.mathBtnText}>New Game</Text>
       </TouchableOpacity>
     </View>
@@ -159,7 +160,7 @@ function MemoryMatch({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🏆 Complete! Moves: ${moves}`}
+        title={`Complete! Moves: ${moves}`}
         subtitle={`${deck.name} deck · ${pairCount} pairs`}
         onNewGame={() => reset(difficulty)}
       />
@@ -174,13 +175,13 @@ function MemoryMatch({ onScore }: { onScore: (s: number) => void }) {
       </Text>
       <View style={styles.memGrid}>
         {cards.map((c, i) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={c.id}
             style={[styles.memCard, c.matched && styles.memCardDone, c.flipped && styles.memCardFlipped]}
             onPress={() => flip(i)}
           >
             {c.flipped || c.matched ? (
-              <Text style={styles.memCardText}>{c.emoji}</Text>
+              <EmojiIcon emoji={c.emoji} size={30} bare />
             ) : (
               <Ionicons name="sparkles" size={18} color="rgba(255,255,255,0.88)" />
             )}
@@ -265,7 +266,7 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
     const summary = reactionFeedback(avg);
     return (
       <EndScreen
-        title="⚡ Session complete"
+        title="Session complete"
         subtitle={`Average: ${avg}ms · Best: ${best}ms, ${summary.label}`}
         onNewGame={() => start(difficulty)}
       />
@@ -276,8 +277,8 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
     return (
       <View style={styles.gameWrap}>
         <DifficultyPicker value={difficulty} onChange={setDifficulty} />
-        <TouchableOpacity style={[styles.reactionBox, { backgroundColor: Colors.primary }]} onPress={() => start()} activeOpacity={0.9}>
-          <Text style={styles.reactionEmoji}>👆</Text>
+        <TouchableOpacity accessibilityRole="button" style={[styles.reactionBox, { backgroundColor: Colors.primary }]} onPress={() => start()} activeOpacity={0.9}>
+          <EmojiIcon emoji="👆" size={88} style={styles.reactionEmoji} />
           <Text style={styles.reactionLabel}>Tap to start · {trialsTarget} trials</Text>
         </TouchableOpacity>
       </View>
@@ -285,12 +286,12 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
   }
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={[styles.reactionBox, { backgroundColor: BG }]}
       onPress={phase === 'result' ? startNextTrial : tap}
       activeOpacity={0.9}
     >
-      <Text style={styles.reactionEmoji}>{phase === 'go' ? '⚡' : phase === 'ready' ? '⏳' : '👆'}</Text>
+      <EmojiIcon emoji={phase === 'go' ? '⚡' : phase === 'ready' ? '⏳' : '👆'} size={88} style={styles.reactionEmoji} />
       <Text style={styles.reactionLabel}>
         {phase === 'ready'
           ? `Trial ${trial + 1}/${trialsTarget}, wait for green…`
@@ -300,7 +301,7 @@ function ReactionTime({ onScore }: { onScore: (s: number) => void }) {
       </Text>
       {phase === 'result' && <Text style={styles.gameStat}>{feedback.tip}</Text>}
       {phase === 'result' && (
-        <TouchableOpacity style={styles.retryBtn} onPress={startNextTrial}>
+        <TouchableOpacity accessibilityRole="button" style={styles.retryBtn} onPress={startNextTrial}>
           <Text style={styles.retryBtnText}>Next trial →</Text>
         </TouchableOpacity>
       )}
@@ -354,7 +355,7 @@ function QuickMath({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🔢 ${score}/${maxRounds} correct`}
+        title={`${score}/${maxRounds} correct`}
         subtitle={score >= maxRounds * 0.7 ? 'Strong arithmetic fluency!' : 'Keep practising, try Easy for a warm-up'}
         onNewGame={() => restart()}
       />
@@ -383,7 +384,7 @@ function QuickMath({ onScore }: { onScore: (s: number) => void }) {
         returnKeyType="done"
         onSubmitEditing={check}
       />
-      <TouchableOpacity style={[styles.mathBtn, !input && { opacity: 0.4 }]} onPress={check} disabled={!input}>
+      <TouchableOpacity accessibilityRole="button" style={[styles.mathBtn, !input && { opacity: 0.4 }]} onPress={check} disabled={!input}>
         <Text style={styles.mathBtnText}>Submit</Text>
       </TouchableOpacity>
     </View>
@@ -433,7 +434,7 @@ function ColorMatch({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🎨 ${score}/${maxRounds} correct`}
+        title={`${score}/${maxRounds} correct`}
         subtitle={score >= maxRounds * 0.75 ? 'Strong inhibition. Stroop mastered!' : 'Focus on ink colour only, ignore the word'}
         onNewGame={() => restart()}
       />
@@ -455,10 +456,10 @@ function ColorMatch({ onScore }: { onScore: (s: number) => void }) {
         ) : null}
       </View>
       <View style={styles.colorBtns}>
-        <TouchableOpacity style={[styles.colorBtn, { backgroundColor: Colors.success }]} onPress={() => answer(true)}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.colorBtn, { backgroundColor: Colors.success }]} onPress={() => answer(true)}>
           <Text style={styles.colorBtnText}>Yes ✓</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.colorBtn, { backgroundColor: Colors.error }]} onPress={() => answer(false)}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.colorBtn, { backgroundColor: Colors.error }]} onPress={() => answer(false)}>
           <Text style={styles.colorBtnText}>No ✗</Text>
         </TouchableOpacity>
       </View>
@@ -519,7 +520,7 @@ function WordRecall({ onScore }: { onScore: (s: number) => void }) {
           Memorise these words ({idx + 1}/{words.length})
         </Text>
         <Text style={styles.recallWord}>{words[idx]}</Text>
-        <TouchableOpacity style={styles.mathBtn} onPress={nextWord}>
+        <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={nextWord}>
           <Text style={styles.mathBtnText}>{idx < words.length - 1 ? 'Next word →' : 'Start recall'}</Text>
         </TouchableOpacity>
       </View>
@@ -542,7 +543,7 @@ function WordRecall({ onScore }: { onScore: (s: number) => void }) {
           returnKeyType="done"
           onSubmitEditing={checkWord}
         />
-        <TouchableOpacity style={[styles.mathBtn, !input && { opacity: 0.4 }]} onPress={checkWord} disabled={!input}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.mathBtn, !input && { opacity: 0.4 }]} onPress={checkWord} disabled={!input}>
           <Text style={styles.mathBtnText}>Submit</Text>
         </TouchableOpacity>
       </View>
@@ -552,7 +553,7 @@ function WordRecall({ onScore }: { onScore: (s: number) => void }) {
   return (
     <View style={styles.gameWrap}>
       <Text style={styles.doneMsg}>
-        ✅ {correct} of {words.length} correct
+        {correct} of {words.length} correct
       </Text>
       <Text style={styles.benefitText}>
         {correct === words.length ? 'Perfect recall, try Hard next!' : 'Tip: link words into a vivid mental story'}
@@ -565,7 +566,7 @@ function WordRecall({ onScore }: { onScore: (s: number) => void }) {
           <Text style={styles.resultWord}>{w}</Text>
         </View>
       ))}
-      <TouchableOpacity style={styles.mathBtn} onPress={() => restart(tier)}>
+      <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={() => restart(tier)}>
         <Text style={styles.mathBtnText}>New Game</Text>
       </TouchableOpacity>
     </View>
@@ -636,7 +637,7 @@ function PatternRecognition({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🔷 ${score}/${maxRounds} correct`}
+        title={`${score}/${maxRounds} correct`}
         subtitle="Visual pattern memory session complete"
         onNewGame={() => restart()}
       />
@@ -658,7 +659,7 @@ function PatternRecognition({ onScore }: { onScore: (s: number) => void }) {
       ) : (
         <View style={styles.patternOptions}>
           {options.map((opt, oi) => (
-            <TouchableOpacity key={oi} style={styles.patternOption} onPress={() => pick(opt)}>
+            <TouchableOpacity accessibilityRole="button" key={oi} style={styles.patternOption} onPress={() => pick(opt)}>
               <View style={styles.patternGridSmall}>
                 {opt.map((c, i) => (
                   <View key={i} style={[styles.patternCellSmall, c === 1 && styles.patternCellOn]} />
@@ -717,7 +718,7 @@ function NumberSequence({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🔟 ${score}/${maxRounds} correct`}
+        title={`${score}/${maxRounds} correct`}
         onNewGame={() => restart()}
       />
     );
@@ -740,7 +741,7 @@ function NumberSequence({ onScore }: { onScore: (s: number) => void }) {
         placeholderTextColor={Colors.textTertiary}
         onSubmitEditing={check}
       />
-      <TouchableOpacity style={styles.mathBtn} onPress={check}>
+      <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={check}>
         <Text style={styles.mathBtnText}>Submit</Text>
       </TouchableOpacity>
     </View>
@@ -779,7 +780,7 @@ function AttentionSwitch({ onScore }: { onScore: (s: number) => void }) {
   if (done) {
     return (
       <EndScreen
-        title={`🔄 ${score}/${maxRounds} correct`}
+        title={`${score}/${maxRounds} correct`}
         onNewGame={() => restart()}
       />
     );
@@ -794,10 +795,10 @@ function AttentionSwitch({ onScore }: { onScore: (s: number) => void }) {
       <Text style={styles.domainChip}>{prompt.rule}</Text>
       <Text style={styles.recallWord}>{prompt.question}</Text>
       <View style={styles.colorBtns}>
-        <TouchableOpacity style={[styles.colorBtn, { backgroundColor: Colors.success }]} onPress={() => answer(true)}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.colorBtn, { backgroundColor: Colors.success }]} onPress={() => answer(true)}>
           <Text style={styles.colorBtnText}>Yes</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.colorBtn, { backgroundColor: Colors.error }]} onPress={() => answer(false)}>
+        <TouchableOpacity accessibilityRole="button" style={[styles.colorBtn, { backgroundColor: Colors.error }]} onPress={() => answer(false)}>
           <Text style={styles.colorBtnText}>No</Text>
         </TouchableOpacity>
       </View>
@@ -857,7 +858,7 @@ function SpeedReading({ onScore }: { onScore: (s: number) => void }) {
   if (phase === 'done') {
     return (
       <EndScreen
-        title={`📖 ${correct} of ${session.length} correct`}
+        title={`${correct} of ${session.length} correct`}
         subtitle={session[session.length - 1]?.insight}
         onNewGame={() => restart()}
       />
@@ -872,7 +873,7 @@ function SpeedReading({ onScore }: { onScore: (s: number) => void }) {
           Passage {idx + 1}/{session.length} · {passage.title}
         </Text>
         <Text style={styles.passageText}>{passage.text}</Text>
-        <TouchableOpacity style={styles.mathBtn} onPress={finishReading}>
+        <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={finishReading}>
           <Text style={styles.mathBtnText}>Done reading</Text>
         </TouchableOpacity>
       </View>
@@ -884,7 +885,7 @@ function SpeedReading({ onScore }: { onScore: (s: number) => void }) {
       <Text style={styles.gameStat}>{wpm > 0 ? `~${wpm} WPM` : ''}</Text>
       <Text style={styles.recallWord}>{passage.q}</Text>
       {passage.options.map((o) => (
-        <TouchableOpacity key={o} style={styles.gameCard} onPress={() => pick(passage.options.indexOf(o))}>
+        <TouchableOpacity accessibilityRole="button" key={o} style={styles.gameCard} onPress={() => pick(passage.options.indexOf(o))}>
           <Text style={styles.gameCardTitle}>{o}</Text>
         </TouchableOpacity>
       ))}
@@ -969,7 +970,7 @@ function FocusTraining({ onScore }: { onScore: (s: number) => void }) {
         <Text style={styles.gameStat}>
           Tap blue targets · Avoid red distractions · {FOCUS_SECONDS[difficulty]}s
         </Text>
-        <TouchableOpacity style={styles.mathBtn} onPress={() => start()}>
+        <TouchableOpacity accessibilityRole="button" style={styles.mathBtn} onPress={() => start()}>
           <Text style={styles.mathBtnText}>Start</Text>
         </TouchableOpacity>
       </View>
@@ -977,7 +978,7 @@ function FocusTraining({ onScore }: { onScore: (s: number) => void }) {
   }
 
   if (phase === 'done') {
-    return <EndScreen title={`🎯 Score: ${score}`} onNewGame={() => start()} />;
+    return <EndScreen title={`Score: ${score}`} onNewGame={() => start()} />;
   }
 
   return (
@@ -987,7 +988,7 @@ function FocusTraining({ onScore }: { onScore: (s: number) => void }) {
       </Text>
       <View style={styles.focusArena}>
         {targets.map((t) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={t.id}
             style={[
               styles.focusTarget,
@@ -1002,7 +1003,7 @@ function FocusTraining({ onScore }: { onScore: (s: number) => void }) {
             ]}
             onPress={() => tap(t)}
           >
-            <Text style={styles.focusGlyph}>{t.type === 'primary' ? '🎯' : '⚡️'}</Text>
+            <EmojiIcon emoji={t.type === 'primary' ? '🎯' : '⚡️'} size={20} bare />
           </TouchableOpacity>
         ))}
       </View>
@@ -1098,7 +1099,7 @@ function VisualPuzzle({ onScore }: { onScore: (s: number) => void }) {
     <View style={styles.gameWrap}>
       <DifficultyPicker value={difficulty} onChange={(d) => restart(d)} />
       <Text style={styles.gameStat}>
-        Level {level}/{maxLevel} · Score: {score} · Lives: {'❤️'.repeat(lives)}
+        Level {level}/{maxLevel} · Score: {score} · Lives: {'♥'.repeat(lives)}
       </Text>
       <Text style={styles.mathFeedback}>{phase === 'memorise' ? `${msg} (${timer}s)` : msg}</Text>
       <View style={styles.visualGrid}>
@@ -1107,7 +1108,7 @@ function VisualPuzzle({ onScore }: { onScore: (s: number) => void }) {
             {Array.from({ length: gridSize }).map((__, c) => {
               const on = phase === 'memorise' ? target[r][c] : user[r][c];
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={c}
                   style={[styles.visualCell, on && styles.visualCellOn]}
                   onPress={() => toggle(r, c)}
@@ -1120,13 +1121,13 @@ function VisualPuzzle({ onScore }: { onScore: (s: number) => void }) {
       </View>
       {phase === 'build' && (
         <View style={styles.colorBtns}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.colorBtn, { backgroundColor: Colors.textTertiary }]}
             onPress={() => setUser((u) => u.map((row) => row.map(() => false)))}
           >
             <Text style={styles.colorBtnText}>Clear</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.colorBtn, { backgroundColor: Colors.primary }]} onPress={submit}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.colorBtn, { backgroundColor: Colors.primary }]} onPress={submit}>
             <Text style={styles.colorBtnText}>Submit</Text>
           </TouchableOpacity>
         </View>
@@ -1247,14 +1248,14 @@ function MentalRotation({ onScore }: { onScore: (s: number) => void }) {
     <View style={styles.gameWrap}>
       <DifficultyPicker value={difficulty} onChange={(d) => restart(d)} />
       <Text style={styles.gameStat}>
-        Level {level}/{maxLevel} · Score: {score} · Lives: {'❤️'.repeat(lives)}
+        Level {level}/{maxLevel} · Score: {score} · Lives: {'♥'.repeat(lives)}
       </Text>
       <Text style={styles.gameStat}>{msg}</Text>
       <Text style={styles.gameStat}>Target shape</Text>
       <ShapePreview points={base} color={Colors.primary} />
       <View style={styles.rotationOptions}>
         {options.map((opt, i) => (
-          <TouchableOpacity key={i} style={styles.rotationOption} onPress={() => pick(i)}>
+          <TouchableOpacity accessibilityRole="button" key={i} style={styles.rotationOption} onPress={() => pick(i)}>
             <ShapePreview points={opt} color="#9B59B6" />
             <Text style={styles.gameStat}>{i + 1}</Text>
           </TouchableOpacity>
@@ -1366,9 +1367,9 @@ export default function BrainGameScreen() {
             12 games targeting memory, attention, speed, and reasoning, backed by cognitive science
           </Text>
           {GAMES.map((g) => (
-            <TouchableOpacity key={g.id} style={styles.gameCard} onPress={() => startGame(g.id)}>
+            <TouchableOpacity accessibilityRole="button" key={g.id} style={styles.gameCard} onPress={() => startGame(g.id)}>
               <View style={[styles.gameCardIcon, { backgroundColor: g.color + '18' }]}>
-                <Text style={styles.gameCardEmoji}>{g.icon}</Text>
+                <EmojiIcon emoji={g.icon} size={44} />
               </View>
               <View style={styles.gameCardInfo}>
                 <Text style={styles.gameCardTitle}>{g.title}</Text>
@@ -1389,7 +1390,7 @@ export default function BrainGameScreen() {
           {activeInfo ? (
             <View style={styles.gameIntro}>
               <Text style={styles.benefitText}>{activeInfo.benefit}</Text>
-              <Text style={styles.tipText}>💡 {activeInfo.sessionTip}</Text>
+              <Text style={styles.tipText}>{activeInfo.sessionTip}</Text>
             </View>
           ) : null}
           <ScoreGainBanner award={award} />
@@ -1530,7 +1531,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.md,
   },
-  reactionEmoji: { fontSize: 64 },
+  reactionEmoji: { marginBottom: 8 },
   reactionLabel: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.white, textAlign: 'center' },
   retryBtn: {
     marginTop: Spacing.md,

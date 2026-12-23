@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { format, parseISO } from 'date-fns';
@@ -12,6 +10,8 @@ import { programService } from '../../services/programService';
 import { getProgramDayLesson, getTodayProgramDay } from '../../data/programDayContent';
 import type { MoreStackParamList } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Route = RouteProp<MoreStackParamList, typeof Screen.programDetail>;
 
@@ -62,7 +62,7 @@ export default function ProgramDetailScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{program.title}</Text>
@@ -71,7 +71,7 @@ export default function ProgramDetailScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.hero, { backgroundColor: program.color + '18' }]}>
-          <Text style={styles.heroIcon}>{program.icon}</Text>
+          <EmojiIcon emoji={program.icon} size={72} />
           <Text style={styles.heroCat}>{program.category}</Text>
           <Text style={styles.heroProgress}>{Math.round(progress * 100)}% complete</Text>
         </View>
@@ -117,13 +117,13 @@ export default function ProgramDetailScreen() {
           {program.status === 'paused' ? ' · Paused' : ''}
         </Text>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.primaryBtn, (doneToday || program.status === 'paused') && styles.btnDisabled]}
           onPress={completeToday}
           disabled={busy || doneToday || program.status === 'paused'}
         >
           {busy ? (
-            <ActivityIndicator color={Colors.white} />
+            <DnaLoader color={Colors.white} />
           ) : (
             <Text style={styles.primaryBtnText}>
               {doneToday ? 'Completed for today ✓' : 'Complete today\'s session'}
@@ -131,7 +131,7 @@ export default function ProgramDetailScreen() {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.secondaryBtn} onPress={togglePause} disabled={busy}>
+        <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={togglePause} disabled={busy}>
           <Text style={styles.secondaryBtnText}>
             {program.status === 'paused' ? 'Resume program' : 'Pause program'}
           </Text>

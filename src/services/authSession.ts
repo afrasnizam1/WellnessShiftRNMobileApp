@@ -22,6 +22,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Clears Firebase, Google, analytics identity, and all local session state. */
+/** Device-wide AsyncStorage keys that hold one person's data (meal plan, flexibility result, analytics layout). */
+export const DEVICE_LEVEL_PERSONAL_KEYS = [
+  'wellnessShift.mealPlanWeek',
+  'wellnessShift.mealPlanTargetCal',
+  'flexibilityCheckLatest',
+  'analytics_customization_v1',
+];
+
 export async function signOutCurrentUser(user?: UserProfile | null): Promise<void> {
   const profile = user ?? useAppStore.getState().user;
 
@@ -55,6 +63,10 @@ export async function signOutCurrentUser(user?: UserProfile | null): Promise<voi
     import('./pendingOnboardingStorage').then((m) => m.pendingOnboardingStorage.clear()),
     import('./subscriptionService').then((m) => m.subscriptionService.clearCachedTier()),
     import('./localNotifications').then((m) => m.localNotificationService.cancelAll()),
+    // Personal data kept for the whole device (not per user): don't show it to the next account.
+    import('@react-native-async-storage/async-storage').then((m) =>
+      m.default.multiRemove(DEVICE_LEVEL_PERSONAL_KEYS),
+    ),
   ]).catch(() => {});
 
   contentsquareService.clearUserIdentity();

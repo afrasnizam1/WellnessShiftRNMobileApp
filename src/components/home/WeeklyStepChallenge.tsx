@@ -34,7 +34,7 @@ export default function WeeklyStepChallenge({ weeklySteps, goal = 50000 }: Props
       </View>
       <View style={styles.footer}>
         <Text style={styles.hint}>
-          {progress >= 1 ? '🎉 Goal hit! Great work.' : `${pct}% complete, keep going!`}
+          {progress >= 1 ? 'Goal hit! Great work.' : `${pct}% complete, keep going!`}
         </Text>
         <Text style={styles.pct}>{pct}%</Text>
       </View>

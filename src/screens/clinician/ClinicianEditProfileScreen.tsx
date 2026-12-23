@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import {
-  View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { useAppStore } from '../../store';
 import { clinicianService } from '../../services/clinicianService';
 import AppScreen from '../../components/common/AppScreen';
 import { PROFESSIONAL_SPECIALTIES } from '../../types/onboardingPrefs';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const SPECIALTIES = PROFESSIONAL_SPECIALTIES;
 
@@ -57,7 +56,7 @@ export default function ClinicianEditProfileScreen() {
   if (!loaded) {
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <ActivityIndicator color={Colors.primary} size="large" />
+        <DnaLoader color={Colors.primary} size="large" />
       </AppScreen>
     );
   }
@@ -65,7 +64,7 @@ export default function ClinicianEditProfileScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Edit Profile</Text>
@@ -86,7 +85,7 @@ export default function ClinicianEditProfileScreen() {
           <Text style={styles.label}>Specialty</Text>
           <View style={styles.chipRow}>
             {SPECIALTIES.map((s) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={s}
                 style={[styles.chip, specialty === s && styles.chipOn]}
                 onPress={() => setSpecialty(s)}
@@ -106,13 +105,13 @@ export default function ClinicianEditProfileScreen() {
             autoCapitalize="characters"
           />
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.saveBtn, (!clinicName.trim() || saving) && styles.btnDisabled]}
             onPress={save}
             disabled={!clinicName.trim() || saving}
           >
             {saving
-              ? <ActivityIndicator color={Colors.white} />
+              ? <DnaLoader color={Colors.white} />
               : <Text style={styles.saveBtnText}>Save Changes</Text>
             }
           </TouchableOpacity>

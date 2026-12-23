@@ -113,7 +113,7 @@ export default function ActivityDashboardScreen() {
           </View>
         </AppCard>
 
-        <AnimatedPressable onPress={() => navigation.navigate(Screen.tabAiInsights, { screen: Screen.aiHealthCoach })}>
+        <AnimatedPressable accessibilityRole="button" accessibilityLabel="Get AI insight" onPress={() => navigation.navigate(Screen.tabAiInsights, { screen: Screen.aiHealthCoach })}>
           <AppCard style={styles.coachCard}>
             <ListRow
               title="Wellness Coach"
@@ -151,7 +151,7 @@ export default function ActivityDashboardScreen() {
         <Text style={styles.sectionLabel}>DATA</Text>
 
         {!healthConnected && (
-          <TouchableOpacity onPress={() => navigation.navigate(Screen.healthPermissions)}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(Screen.healthPermissions)}>
             <AppCard style={styles.banner}>
               <Text style={styles.bannerText}>
                 Connect {getHealthPlatformName()} to see live activity from your iPhone and Apple Watch.

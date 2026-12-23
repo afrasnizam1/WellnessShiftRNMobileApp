@@ -1,9 +1,6 @@
 // src/screens/more/MessagesScreen.tsx
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  View, Text, StyleSheet, FlatList, TextInput,
-  TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, TabBarMetrics, useTabBarLayout } from '../../theme';
 import { useAppStore } from '../../store';
@@ -12,6 +9,8 @@ import { clinicianService } from '../../services/clinicianService';
 import { format } from 'date-fns';
 import type { Message, MessageThread } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 interface ClinicianInfo {
   clinicianId: string;
@@ -103,7 +102,7 @@ export default function MessagesScreen() {
   if (loadingClinician) {
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
       </AppScreen>
     );
   }
@@ -112,14 +111,14 @@ export default function MessagesScreen() {
     return (
       <AppScreen style={styles.safe}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Text style={styles.backText}>‹</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Messages</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.emptyState}>
-          <Text style={styles.emptyEmoji}>💬</Text>
+          <EmojiIcon emoji="💬" size={72} style={styles.emptyEmoji} />
           <Text style={styles.emptyTitle}>No clinician connected</Text>
           <Text style={styles.emptySub}>Connect with a clinician to receive messages.</Text>
         </View>
@@ -136,7 +135,7 @@ export default function MessagesScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <View style={styles.headerCenter}>
@@ -192,13 +191,13 @@ export default function MessagesScreen() {
               maxLength={500}
               editable={!sending}
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.sendBtn, (!input.trim() || sending) && styles.sendBtnDisabled]}
               onPress={sendMessage}
               disabled={!input.trim() || sending}
             >
               {sending ? (
-                <ActivityIndicator color={Colors.white} size="small" />
+                <DnaLoader color={Colors.white} size="small" />
               ) : (
                 <Text style={styles.sendBtnText}>↑</Text>
               )}
@@ -276,7 +275,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.md, padding: Spacing.xl },
-  emptyEmoji: { fontSize: 56 },
+  emptyEmoji: { marginBottom: 8 },
   emptyTitle: { fontSize: Typography.size.xl, fontWeight: '700', color: Colors.text },
   emptySub: { fontSize: Typography.size.sm, color: Colors.textSecondary, textAlign: 'center' },
 });

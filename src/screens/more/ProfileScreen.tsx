@@ -1,8 +1,6 @@
 // src/screens/more/ProfileScreen.tsx
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Alert, ActivityIndicator, Switch, Share,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Alert, Switch, Share } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -14,6 +12,7 @@ import { deleteCurrentUserAccount } from '../../services/accountDeletion';
 import { appConfig } from '../../config/appConfig';
 import { contentsquareService } from '../../services/contentsquareService';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
@@ -203,7 +202,7 @@ export default function ProfileScreen() {
             <View style={styles.analyticsRow}>
               <Text style={styles.dataRowText}>Allow analytics</Text>
               {analyticsLoading ? (
-                <ActivityIndicator size="small" color={Colors.primary} />
+                <DnaLoader size="small" color={Colors.primary} />
               ) : (
                 <Switch
                   value={analyticsEnabled}

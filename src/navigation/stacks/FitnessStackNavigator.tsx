@@ -3,6 +3,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { FitnessStackParamList } from '../../types';
 import FitnessHubScreen from '../../screens/fitness/FitnessHubScreen';
+import FormCoachScreen from '../../screens/fitness/FormCoachScreen';
+import FormCoachLiveScreen from '../../screens/fitness/FormCoachLiveScreen';
 import ModuleDetailScreen from '../../screens/fitness/ModuleDetailScreen';
 import BreathingExerciseScreen from '../../screens/fitness/BreathingExerciseScreen';
 import MeditationTimerScreen from '../../screens/fitness/MeditationTimerScreen';
@@ -42,6 +44,12 @@ export default function FitnessStackNavigator() {
       screenListeners={carePlanReturnListeners}
     >
       <Stack.Screen name={Screen.fitnessHub} component={FitnessHubScreen} />
+      <Stack.Screen name={Screen.formCoach} component={FormCoachScreen} />
+      <Stack.Screen
+        name={Screen.formCoachLive}
+        component={FormCoachLiveScreen}
+        options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+      />
       <Stack.Screen name={Screen.moduleDetail} component={ModuleDetailScreen} />
       <Stack.Screen name={Screen.breathingExercise} component={BreathingExerciseScreen} />
       <Stack.Screen name={Screen.meditationTimer} component={MeditationTimerScreen} />

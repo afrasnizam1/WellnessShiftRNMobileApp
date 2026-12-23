@@ -74,6 +74,11 @@ export default function MoreStackNavigator() {
         component={LegalDocumentScreen}
         initialParams={{ document: 'health' }}
       />
+      <Stack.Screen
+        name={Screen.credits}
+        component={LegalDocumentScreen}
+        initialParams={{ document: 'credits' }}
+      />
       <Stack.Screen name={Screen.dataRights} component={DataRightsScreen} />
       <Stack.Screen name={Screen.womensHealth} component={WomensHealthHubScreen} />
       <Stack.Screen name={Screen.menstrualCycle} component={MenstrualCycleScreen} />

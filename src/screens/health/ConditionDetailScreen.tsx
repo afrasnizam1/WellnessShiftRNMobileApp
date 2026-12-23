@@ -101,7 +101,7 @@ export default function ConditionDetailScreen() {
           <Text style={styles.sectionTitle}>Related Conditions</Text>
           <View style={styles.relatedList}>
             {condition.relatedConditions.map((related, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={index}
                 style={styles.relatedItem}
                 onPress={() => navigation.navigate(Screen.conditionDetail, { conditionId: related })}
@@ -262,7 +262,7 @@ export default function ConditionDetailScreen() {
         <Text style={styles.sectionTitle}>Resources & Support</Text>
         <View style={styles.resourcesList}>
           {content.resources.map((resource, index) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={index}
               style={styles.resourceItem}
               onPress={() => handleResourcePress(resource)}
@@ -289,7 +289,7 @@ export default function ConditionDetailScreen() {
         <Text style={styles.emergencyText}>
           If you're experiencing severe symptoms or a medical emergency, call emergency services immediately or visit the nearest emergency room.
         </Text>
-        <TouchableOpacity style={styles.emergencyButton}>
+        <TouchableOpacity accessibilityRole="button" style={styles.emergencyButton}>
           <Text style={styles.emergencyButtonText}>Call Emergency Services</Text>
         </TouchableOpacity>
       </AppCard>
@@ -310,7 +310,7 @@ export default function ConditionDetailScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity 
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" 
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
@@ -339,7 +339,7 @@ export default function ConditionDetailScreen() {
 
         <View style={styles.tabsContainer}>
           {(['overview', 'symptoms', 'treatment', 'lifestyle', 'resources'] as const).map((tab) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={tab}
               style={[
                 styles.tab,

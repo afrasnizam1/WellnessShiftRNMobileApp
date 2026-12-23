@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'rea
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../theme';
 import AppScreen from '../../components/common/AppScreen';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 const ACTIONS = [
   { id: 'message', icon: '💬', title: 'Send bulk message', desc: 'Message all selected patients' },
@@ -31,7 +32,7 @@ export default function ClinicianBulkActionsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Bulk Actions</Text>
@@ -40,12 +41,12 @@ export default function ClinicianBulkActionsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.intro}>Select actions to apply to multiple linked patients at once.</Text>
         {ACTIONS.map((a) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={a.id}
             style={[styles.card, selected.includes(a.id) && styles.cardSelected]}
             onPress={() => toggle(a.id)}
           >
-            <Text style={styles.icon}>{a.icon}</Text>
+            <EmojiIcon emoji={a.icon} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{a.title}</Text>
               <Text style={styles.desc}>{a.desc}</Text>
@@ -53,10 +54,10 @@ export default function ClinicianBulkActionsScreen() {
             <Text style={styles.check}>{selected.includes(a.id) ? '✓' : '○'}</Text>
           </TouchableOpacity>
         ))}
-        <TouchableOpacity style={styles.runBtn} onPress={run}>
+        <TouchableOpacity accessibilityRole="button" style={styles.runBtn} onPress={run}>
           <Text style={styles.runBtnText}>Run selected actions</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate(Screen.clinicianTabs, { screen: Screen.patients })}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(Screen.clinicianTabs, { screen: Screen.patients })}>
           <Text style={styles.link}>Select patients from list →</Text>
         </TouchableOpacity>
       </ScrollView>

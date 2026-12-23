@@ -150,19 +150,19 @@ export default function VirtualTwinScreen() {
       {
         title: 'Metabolic health',
         score: metabolic,
-        why: 'How nutrition, movement, and body composition (including BMI when logged) support blood sugar, lipids, and energy. Metabolic strain is one of the strongest lifestyle links to faster biological ageing.',
+        why: 'How nutrition, movement, and body composition (including BMI when logged) support blood sugar, lipids, and energy. Metabolic strain is one of the strongest lifestyle links to faster wellness ageing.',
         improve: 'Prioritise protein and fibre, keep a regular meal pattern, and mix strength with walking. Log height and weight in Profile if BMI is missing.',
       },
       {
         title: 'Chronic inflammation (lifestyle)',
         score: inflammation,
-        why: 'This is a lifestyle estimate, not a blood test (such as CRP). Poor sleep, high stress, ultra-processed eating patterns, and low recovery can keep low-grade inflammation running, which is linked with older biological age.',
+        why: 'This is a lifestyle estimate, not a blood test (such as CRP). Poor sleep, high stress, ultra-processed eating patterns, and low recovery can keep low-grade inflammation running, which is linked with older wellness age.',
         improve: 'Protect 7–9 hours of sleep, cut late caffeine, add plants and oily fish, and use short daily stress-down routines (walk, breathwork, mindfulness).',
       },
       {
         title: 'Sleep & circadian rhythm',
         score: cats.sleep ?? overall,
-        why: 'Sleep is when DNA repair, hormone reset, and metabolic cleanup happen. Short or irregular sleep is consistently tied to higher biological age.',
+        why: 'Sleep is when DNA repair, hormone reset, and metabolic cleanup happen. Short or irregular sleep is consistently tied to higher wellness age.',
         improve: 'Fixed wake time, dim evenings, and a wind-down before bed.',
       },
       {
@@ -174,13 +174,13 @@ export default function VirtualTwinScreen() {
       {
         title: 'Fitness & muscle',
         score: avg([cats.fitness, cats.physical]),
-        why: 'VO₂ capacity and muscle mass are among the best predictors of healthier ageing. Inactivity raises biological age even if weight is stable.',
+        why: 'VO₂ capacity and muscle mass are among the best predictors of healthier ageing. Inactivity raises wellness age even if weight is stable.',
         improve: 'Two strength sessions and regular zone-2 movement each week.',
       },
       {
         title: 'Nutrition quality',
         score: cats.nutrition ?? overall,
-        why: 'Diet quality drives metabolic health and inflammatory tone. High sugar and low micronutrients push biological age up.',
+        why: 'Diet quality drives metabolic health and inflammatory tone. High sugar and low micronutrients push wellness age up.',
         improve: 'Build meals around plants, protein, and colour; keep ultra-processed snacks occasional.',
       },
       {
@@ -237,7 +237,7 @@ export default function VirtualTwinScreen() {
         <View style={styles.stage}>
           <View style={styles.metricsCol}>
             <MetricCard
-              title="Biological age"
+              title="Wellness age"
               value={result ? String(Number.isInteger(result.biologicalAge) ? result.biologicalAge : result.biologicalAge.toFixed(1)) : null}
               progress={result?.gaugeProgress ?? null}
               colors={['#B8E0FF', '#5B4CFF']}
@@ -269,7 +269,7 @@ export default function VirtualTwinScreen() {
         <Text style={styles.body}>
           Your twin is an estimate from your wellness assessment, age, and body metrics, not a
           medical diagnosis or lab test. Metabolic health, chronic inflammation, sleep, stress,
-          fitness, and environment all shift biological age in the same direction as your habits.
+          fitness, and environment all shift wellness age in the same direction as your habits.
         </Text>
         {result ? <Text style={styles.linkLine}>{result.scoreLinkSummary}</Text> : null}
         {bmi != null ? (
@@ -278,17 +278,17 @@ export default function VirtualTwinScreen() {
           <Text style={styles.body}>Add height and weight in Profile to include BMI in metabolic health.</Text>
         )}
 
-        <Text style={styles.sectionTitle}>What can move biological age</Text>
+        <Text style={styles.sectionTitle}>What can move wellness age</Text>
         {factors.map((factor) => (
           <FactorCard key={factor.title} factor={factor} />
         ))}
 
         {needsDeeperCheckIn ? (
           <View style={styles.refineBox}>
-            <Text style={styles.refineTitle}>Want a more accurate biological age?</Text>
+            <Text style={styles.refineTitle}>Want a more accurate wellness age?</Text>
             <Text style={styles.refineBody}>
               Your twin is based on 10 starter questions. Answer 10 more and we merge them with
-              your first answers, that is what makes wellness score and biological age more accurate.
+              your first answers, that is what makes wellness score and wellness age more accurate.
             </Text>
             <BrandButton label="Answer 10 more questions" onPress={openQuiz} />
           </View>

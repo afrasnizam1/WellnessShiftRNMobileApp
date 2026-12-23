@@ -7,6 +7,7 @@ import { checkInService } from './checkInService';
 import { wellnessService } from './firebase';
 import { healthKitService } from './healthkit';
 import type { ActivitySnapshot, WellnessReportSnapshot, WellnessScore } from '../types';
+import { formatScore } from '../utils/formatScore';
 
 const DISCLAIMER =
   'For personal records only, not a medical document. Consult a healthcare professional for medical advice.';
@@ -48,11 +49,11 @@ export async function buildWellnessReportSnapshot(
   }));
 
   const sorted = [...categoryScores].sort((a, b) => b.score - a.score);
-  const strengths = sorted.slice(0, 3).map((c) => `${c.label}: ${c.score.toFixed(1)}/10`);
+  const strengths = sorted.slice(0, 3).map((c) => `${c.label}: ${formatScore(c.score)}/10`);
   const areasForImprovement = [...sorted]
     .reverse()
     .slice(0, 3)
-    .map((c) => `${c.label}: ${c.score.toFixed(1)}/10`);
+    .map((c) => `${c.label}: ${formatScore(c.score)}/10`);
 
   const insightLines = buildInsightLines(scoreHistory, wellnessScore, '90 days');
   if (streak > 0) {

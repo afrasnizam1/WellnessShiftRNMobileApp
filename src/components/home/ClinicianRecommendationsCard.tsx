@@ -36,7 +36,7 @@ export default function ClinicianRecommendationsCard({
           </Text>
         </View>
         {onViewAll && (
-          <TouchableOpacity onPress={onViewAll}>
+          <TouchableOpacity accessibilityRole="button" onPress={onViewAll}>
             <Text style={styles.viewAll}>Fitness Hub →</Text>
           </TouchableOpacity>
         )}

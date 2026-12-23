@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  TouchableOpacity,
-  Platform,
-  type ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, type ViewStyle } from 'react-native';
 import { Colors, Typography, Radius } from '../../theme';
 import AnimatedPressable from './AnimatedPressable';
+import DnaLoader from './DnaLoader';
 
 type Props = {
   label: string;
@@ -43,7 +36,7 @@ export default function BrandButton({
       >
         <View style={[styles.outlineBtn, compact && styles.btnCompact, isDisabled && styles.disabled]}>
           {loading ? (
-            <ActivityIndicator color={Colors.text} size="small" />
+            <DnaLoader color={Colors.text} size="small" />
           ) : (
             <Text style={[styles.outlineLabel, compact && styles.labelCompact]}>{label}</Text>
           )}
@@ -67,7 +60,7 @@ export default function BrandButton({
       <View style={[styles.btn, { backgroundColor: fill }, compact && styles.btnCompact]}>
         <View style={styles.labelWrap} pointerEvents="none">
           {loading ? (
-            <ActivityIndicator color={Colors.white} size="small" />
+            <DnaLoader color={Colors.white} size="small" />
           ) : (
             <Text
               style={[styles.label, compact && styles.labelCompact]}

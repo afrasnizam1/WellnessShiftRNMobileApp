@@ -1,5 +1,6 @@
 import type { WellnessScore } from '../types';
 import { ageFromDateOfBirth, parseDateOfBirth } from './dateOfBirth';
+import { formatScore } from './formatScore';
 
 export type BiologicalAgeComparison = 'younger' | 'aligned' | 'older';
 
@@ -39,7 +40,7 @@ function bandFromProgress(progress: number): { band: BiologicalAgeBand; bandLabe
 }
 
 /**
- * Estimate biological age from chronological age + wellness assessment.
+ * Estimate wellness age from chronological age + wellness assessment.
  * Wellness overall is 0–10; ~7 is treated as age-aligned. Sleep, stress, fitness,
  * and optional BMI nudge the result. Cap shift at ±12 years.
  */
@@ -107,10 +108,10 @@ export function computeBiologicalAge(input: {
 
   const scoreLinkSummary =
     scoreImpactYears <= -0.5
-      ? `Wellness score ${overall.toFixed(1)}/10 is pulling your biological age down`
+      ? `Wellness score ${formatScore(overall)}/10 is pulling your wellness age down`
       : scoreImpactYears >= 0.5
-        ? `Wellness score ${overall.toFixed(1)}/10 is raising your biological age, improve habits to reverse it`
-        : `Wellness score ${overall.toFixed(1)}/10 is keeping biological age close to your real age`;
+        ? `Wellness score ${formatScore(overall)}/10 is raising your wellness age, improve habits to reverse it`
+        : `Wellness score ${formatScore(overall)}/10 is keeping wellness age close to your real age`;
 
   return {
     chronologicalAge,

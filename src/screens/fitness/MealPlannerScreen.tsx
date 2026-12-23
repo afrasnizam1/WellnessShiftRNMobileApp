@@ -15,6 +15,7 @@ import {
 import AppScreen from '../../components/common/AppScreen';
 import ModuleCompleteButton from '../../components/wellness/ModuleCompleteButton';
 import { Screen } from '../../navigation/screenNames';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 const STORAGE_KEY = 'wellnessShift.mealPlanWeek';
 const TARGET_KEY = 'wellnessShift.mealPlanTargetCal';
@@ -86,7 +87,7 @@ export default function MealPlannerScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Meal Planner</Text>
@@ -113,7 +114,7 @@ export default function MealPlannerScreen() {
             </Text>
             <View style={styles.actionRow}>
               <BrandButton label="Generate balanced week" onPress={handleGenerate} style={{ flex: 1 }} />
-              <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
+              <TouchableOpacity accessibilityRole="button" style={styles.resetBtn} onPress={handleReset}>
                 <Text style={styles.resetText}>Reset</Text>
               </TouchableOpacity>
             </View>
@@ -140,13 +141,13 @@ export default function MealPlannerScreen() {
                 {MEAL_SLOTS.map((slot, index) => {
                   const meal = getMealById(slot.key, plan[day][slot.key]);
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={slot.key}
                       style={[styles.mealRow, index < MEAL_SLOTS.length - 1 && styles.mealRowBorder]}
                       onPress={() => setPicker({ day, slot: slot.key })}
                       activeOpacity={0.7}
                     >
-                      <Text style={styles.mealIcon}>{slot.icon}</Text>
+                      <EmojiIcon emoji={slot.icon} size={34} />
                       <View style={styles.mealInfo}>
                         <Text style={styles.mealSlot}>{slot.label}</Text>
                         <Text style={styles.mealName} numberOfLines={1}>{meal?.name ?? 'Select meal'}</Text>
@@ -183,7 +184,7 @@ export default function MealPlannerScreen() {
       </KeyboardAvoidingView>
 
       <Modal visible={!!picker} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setPicker(null)}>
+        <TouchableOpacity accessibilityRole="button" style={styles.modalOverlay} activeOpacity={1} onPress={() => setPicker(null)}>
             <View style={[styles.modalSheet, { paddingBottom: sheetBottom }]} onStartShouldSetResponder={() => true}>
             <View style={styles.modalHandle} />
             <View style={styles.modalHeaderRow}>
@@ -198,7 +199,7 @@ export default function MealPlannerScreen() {
               {picker && MEAL_OPTIONS[picker.slot].map((option) => {
                 const selected = plan[picker.day][picker.slot] === option.id;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={option.id}
                     style={[styles.optionRow, selected && styles.optionRowSelected]}
                     onPress={() => selectMeal(option.id)}

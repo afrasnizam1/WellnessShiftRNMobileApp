@@ -39,7 +39,8 @@ const FRIEND: DailyWellnessBoost = {
   icon: 'call-outline',
   title: 'Call or message a friend',
   subtitle: 'A real check-in beats scrolling',
-  destination: { tab: Screen.tabMore, screen: Screen.socialHub },
+  // v1: Social Hub is hidden (public challenges need report/block first), so this is an off-app tip.
+  destination: null,
   when: 'any',
 };
 

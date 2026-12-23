@@ -16,6 +16,8 @@ import { format } from 'date-fns';
 import AppScreen from '../../components/common/AppScreen';
 import { BackButton, IconBadge } from '../../components/ui';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { formatScore } from '../../utils/formatScore';
+import EmojiIcon from '../../components/ui/EmojiIcon';
 
 export default function DailyPlanScreen() {
   const navigation = useNavigation<any>();
@@ -77,7 +79,7 @@ export default function DailyPlanScreen() {
           <Text style={styles.emptySub}>
             Complete your wellness assessment to generate a personalised daily plan.
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.quizBtn}
             onPress={() => {
               if (navigationRef.isReady()) navigationRef.navigate(Screen.wellnessQuiz);
@@ -129,13 +131,13 @@ export default function DailyPlanScreen() {
           return (
             <View key={task.id} style={[styles.taskCard, task.status === 'complete' && styles.taskCardDone]}>
               <View style={styles.taskTop}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.checkbox, task.status === 'complete' && styles.checkboxDone]}
                   onPress={() => task.status !== 'complete' && handleComplete(task.id)}
                 >
                   {task.status === 'complete' && <Text style={styles.checkmark}>✓</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.taskInfo}
                   onPress={() => navigation.navigate(Screen.taskDetail, { task })}
                 >
@@ -143,7 +145,7 @@ export default function DailyPlanScreen() {
                     <Text style={[styles.taskTitle, task.status === 'complete' && styles.taskTitleDone]}>
                       {task.title}
                     </Text>
-                    {task.isFromClinicianPlan && <Text>🩺</Text>}
+                    {task.isFromClinicianPlan && <EmojiIcon emoji="🩺" size={15} bare />}
                   </View>
                   <Text style={styles.taskSubtitle}>{task.subtitle}</Text>
                   {task.whyThisMatters && (
@@ -152,7 +154,7 @@ export default function DailyPlanScreen() {
                 </TouchableOpacity>
                 {cat && (
                   <View style={[styles.catPill, { backgroundColor: cat.color + '22' }]}>
-                    <Text style={{ fontSize: 12 }}>{cat.icon}</Text>
+                    <EmojiIcon emoji={cat.icon} name={cat.ionIcon} color={cat.color} size={14} bare />
                   </View>
                 )}
               </View>
@@ -163,12 +165,12 @@ export default function DailyPlanScreen() {
                   <Text style={styles.taskDuration}>{task.durationMinutes} min</Text>
                 </View>
                 {task.linkedModule && (
-                  <TouchableOpacity onPress={() => navigateToLinkedModule(navigation, task.linkedModule)}>
+                  <TouchableOpacity accessibilityRole="button" onPress={() => navigateToLinkedModule(navigation, task.linkedModule)}>
                     <Text style={styles.taskLink}>• {task.linkedModule} →</Text>
                   </TouchableOpacity>
                 )}
                 {task.status !== 'complete' && (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.completeBtn, isCompleting && { opacity: 0.6 }]}
                     onPress={() => handleComplete(task.id)}
                     disabled={isCompleting}
@@ -189,7 +191,7 @@ export default function DailyPlanScreen() {
         {wellnessScore && (
           <View style={styles.scoreHint}>
             <Text style={styles.scoreHintText}>
-              Current wellness score: {wellnessScore.overall.toFixed(1)}/10
+              Current wellness score: {formatScore(wellnessScore.overall)}/10
             </Text>
           </View>
         )}

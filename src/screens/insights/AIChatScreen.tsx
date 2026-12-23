@@ -1,19 +1,7 @@
 // src/screens/insights/AIChatScreen.tsx
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, FlatList, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -28,6 +16,7 @@ import { format } from 'date-fns';
 import AppScreen from '../../components/common/AppScreen';
 import BackButton from '../../components/ui/BackButton';
 import AnimatedPressable from '../../components/ui/AnimatedPressable';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const FREE_MESSAGE_LIMIT = 5;
 
@@ -73,7 +62,7 @@ export default function AIChatScreen() {
   const promptUpgrade = () => {
     Alert.alert(
       'Free limit reached',
-      'Upgrade to Plus or Premium for unlimited Wellness Coach messages.',
+      'Upgrade to Premium for unlimited Wellness Coach messages.',
       [
         { text: 'Not now', style: 'cancel' },
         { text: 'Upgrade', onPress: () => navigation.navigate(Screen.subscriptionPaywall, { feature: 'aiChat' }) },
@@ -195,7 +184,7 @@ export default function AIChatScreen() {
             </View>
           </View>
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={clearChat}
           style={styles.clearBtn}
           hitSlop={8}
@@ -206,7 +195,7 @@ export default function AIChatScreen() {
       </View>
 
       {!canChat && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.tierBanner, isLimited && styles.tierBannerLimited]}
           onPress={() => navigation.navigate(Screen.subscriptionPaywall, { feature: 'aiChat' })}
           activeOpacity={0.85}
@@ -250,7 +239,7 @@ export default function AIChatScreen() {
                   </LinearGradient>
                 </View>
                 <View style={styles.typingBubble}>
-                  <ActivityIndicator color={Colors.brand} size="small" />
+                  <DnaLoader color={Colors.brand} size="small" />
                   <Text style={styles.typingText}>Thinking…</Text>
                 </View>
               </View>
@@ -298,7 +287,7 @@ export default function AIChatScreen() {
               underlineColorAndroid="transparent"
               accessibilityLabel="Message input"
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.sendBtn, !canSend && !isLimited && styles.sendBtnDisabled]}
               onPress={onSendPress}
               disabled={!canSend && !isLimited}

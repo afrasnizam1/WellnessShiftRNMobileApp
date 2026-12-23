@@ -31,7 +31,7 @@ export default function ClinicianLegalScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Legal & Disclaimers</Text>
@@ -44,7 +44,7 @@ export default function ClinicianLegalScreen() {
             <Text style={styles.body}>{s.body}</Text>
           </View>
         ))}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => navigation.navigate(Screen.website, {
             url: appConfig.privacyPolicyUrl,
             title: 'Privacy Policy',
@@ -52,7 +52,7 @@ export default function ClinicianLegalScreen() {
         >
           <Text style={styles.link}>Privacy Policy →</Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => navigation.navigate(Screen.website, {
             url: appConfig.termsOfServiceUrl,
             title: 'Terms of Service',

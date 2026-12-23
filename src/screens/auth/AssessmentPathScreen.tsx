@@ -72,7 +72,7 @@ export default function AssessmentPathScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Wellness assessment</Text>
         <Text style={styles.subtitle}>
-          20 questions across 10 categories, about 5 minutes. Your answers power your
+          20 quick questions, about 5 minutes. Your answers power your
           wellness score and personalised plan.
         </Text>
 

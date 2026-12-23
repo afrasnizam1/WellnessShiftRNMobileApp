@@ -453,9 +453,16 @@ function applyPreset(root: THREE.Object3D, kind: Preset) {
 }
 
 async function load() {
+  if (params.get('pending') === '1') {
+    // The model pack is still downloading from Google Play; the app reloads this page when it lands.
+    statusEl.textContent = 'Downloading 3D models… This only happens once.';
+    return;
+  }
   statusEl.textContent = 'Loading 3D model…';
   const loader = new USDLoader();
-  const url = `./models/${encodeURIComponent(modelFile)}.usdz`;
+  // Android passes where the models live: inside the APK (./models/) or the Play asset pack.
+  const base = params.get('modelBase') || './models/';
+  const url = `${base}${encodeURIComponent(modelFile)}.usdz`;
   try {
     const loaded: any = await loader.loadAsync(url);
     const root: THREE.Object3D = loaded?.scene ?? loaded;

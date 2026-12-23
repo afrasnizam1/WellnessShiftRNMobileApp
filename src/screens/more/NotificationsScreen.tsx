@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Switch, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Switch, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import {
@@ -9,6 +9,7 @@ import {
   type NotificationPrefs,
 } from '../../services/notifications';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type ToggleKey = 'dailyPlan' | 'careplan' | 'insights' | 'checkin' | 'milestone' | 'inactivity';
 
@@ -49,7 +50,7 @@ export default function NotificationsScreen() {
   if (loading) {
     return (
       <AppScreen style={[styles.safe, styles.centered]}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <DnaLoader size="large" color={Colors.primary} />
       </AppScreen>
     );
   }
@@ -57,7 +58,7 @@ export default function NotificationsScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>

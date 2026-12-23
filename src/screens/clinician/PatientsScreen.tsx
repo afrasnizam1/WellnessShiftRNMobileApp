@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -22,6 +13,7 @@ import type { ClinicianStackParamList, ClinicianTabParamList } from '../../types
 import AppScreen from '../../components/common/AppScreen';
 import ClinicianHeroHeader from '../../components/clinician/ClinicianHeroHeader';
 import ClinicianPatientCard from '../../components/clinician/ClinicianPatientCard';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 type Nav = NativeStackNavigationProp<ClinicianStackParamList>;
 type PatientsRoute = RouteProp<ClinicianTabParamList, typeof Screen.patients>;
@@ -66,7 +58,7 @@ export default function PatientsScreen() {
   if (loading) {
     return (
       <AppScreen mesh={false} backgroundColor={Colors.background} style={styles.loading}>
-        <ActivityIndicator size="large" color={ClinicianTheme.accent} />
+        <DnaLoader size="large" color={ClinicianTheme.accent} />
       </AppScreen>
     );
   }
@@ -104,7 +96,7 @@ export default function PatientsScreen() {
             clearButtonMode="while-editing"
           />
           {search.length > 0 ? (
-            <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearch('')} hitSlop={8}>
               <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
             </TouchableOpacity>
           ) : null}
@@ -146,7 +138,7 @@ export default function PatientsScreen() {
                     : 'Share your invite code from the dashboard to link patients.'}
               </Text>
               {!search && !attentionOnly ? (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.emptyBtn}
                   onPress={() => navigation.navigate(Screen.addPatient)}
                   activeOpacity={0.85}

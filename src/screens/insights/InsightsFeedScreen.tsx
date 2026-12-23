@@ -2,9 +2,7 @@
 import { getEffectiveTier } from '../../services/iap';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Pressable,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -19,6 +17,7 @@ import { getInsightsPersonalizationNote } from '../../services/insightRecommenda
 import { navigateToLinkedModule } from '../../utils/fitnessNavigation';
 import type { AIInsight, InsightType, WellnessCategoryKey } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const FILTER_TABS: { key: InsightType | 'All'; label: string }[] = [
   { key: 'All', label: 'All' },
@@ -195,7 +194,7 @@ export default function InsightsFeedScreen() {
 
       {loading ? (
         <View style={styles.loadingWrap}>
-          <ActivityIndicator color={Colors.primary} size="large" />
+          <DnaLoader color={Colors.primary} size="large" />
           <Text style={styles.loadingText}>Analysing your wellness data…</Text>
         </View>
       ) : (
@@ -283,7 +282,7 @@ export default function InsightsFeedScreen() {
               accessibilityRole="button"
             >
               {summarising ? (
-                <ActivityIndicator size="small" color={Colors.white} />
+                <DnaLoader size="small" color={Colors.white} />
               ) : (
                 <Ionicons name="sparkles" size={15} color={Colors.white} />
               )}
@@ -411,7 +410,7 @@ function InsightCard({
 
   return (
     <View style={[styles.insightCard, insight.isComplete && styles.insightCardDone]}>
-      <TouchableOpacity style={styles.insightHeader} onPress={onToggle} activeOpacity={0.7}>
+      <TouchableOpacity accessibilityRole="button" style={styles.insightHeader} onPress={onToggle} activeOpacity={0.7}>
         <View style={[styles.insightIconWrap, { backgroundColor: `${cat?.color ?? Colors.primary}1F` }]}>
           <Ionicons
             name={(insight.isComplete ? 'checkmark' : cat?.ionIcon ?? 'bulb-outline') as any}
@@ -510,17 +509,17 @@ function InsightCard({
           <View style={styles.insightFooter}>
             <View style={styles.insightLinks}>
               {cat && (
-                <TouchableOpacity onPress={onNavigate}>
+                <TouchableOpacity accessibilityRole="button" onPress={onNavigate}>
                   <Text style={[styles.insightLink, { color: cat.color }]}>{cat.label}</Text>
                 </TouchableOpacity>
               )}
               {insight.linkedModule ? (
-                <TouchableOpacity onPress={onOpenModule}>
+                <TouchableOpacity accessibilityRole="button" onPress={onOpenModule}>
                   <Text style={styles.moduleLink}>Open {insight.linkedModule} →</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.completeBtn, insight.isComplete && styles.completeBtnDone]}
               onPress={onComplete}
               disabled={insight.isComplete}

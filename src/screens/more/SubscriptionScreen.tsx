@@ -1,17 +1,16 @@
 // src/screens/more/SubscriptionScreen.tsx
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
 import { subscriptionService } from '../../services/subscriptionService';
-import { getEffectiveTier, getProductId, iapService, isPurchaseCancelled, STORE_UNAVAILABLE } from '../../services/iap';
+import { getEffectiveTier, getProductId, iapService, isClinicianLinkedPatient, isPurchaseCancelled, STORE_UNAVAILABLE } from '../../services/iap';
 import { appConfig } from '../../config/appConfig';
 import type { SubscriptionTier } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const PLANS = [
   {
@@ -28,9 +27,9 @@ const PLANS = [
     ],
   },
   {
-    tier: 'growth' as const,
-    name: 'Plus',
-    color: Colors.primary,
+    tier: 'pro' as const,
+    name: 'Premium',
+    color: Colors.accent,
     popular: true,
     features: [
       'Everything in Free',
@@ -40,18 +39,11 @@ const PLANS = [
       'Meal planning tools',
       'Unlimited brain games and meditation',
       'All health calculators',
-    ],
-  },
-  {
-    tier: 'pro' as const,
-    name: 'Premium',
-    color: Colors.accent,
-    features: [
-      'Everything in Plus',
       'Custom workouts and the full workout library',
       'Structured multi-week programmes',
       'Advanced brain training',
       'Early access to new features',
+      'Free while you are linked to your clinician',
     ],
   },
 ];
@@ -106,7 +98,7 @@ export default function SubscriptionScreen() {
       const restored = await subscriptionService.restore();
       if (restored) {
         setSubscriptionTier(restored.tier);
-        Alert.alert('Restored', `Your ${restored.tier} subscription is active.`);
+        Alert.alert('Restored', 'Your Premium subscription is active.');
       } else {
         setSubscriptionTier('free');
         Alert.alert('No subscription found', 'No active subscription was found for this Apple/Google account.');
@@ -124,7 +116,7 @@ export default function SubscriptionScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Subscription</Text>
@@ -135,17 +127,17 @@ export default function SubscriptionScreen() {
         <LinearGradient colors={[Colors.primary, Colors.primaryDark]} style={styles.currentBanner}>
           <Text style={styles.currentLabel}>Current Plan</Text>
           <Text style={styles.currentTier}>
-            {effectiveTier.charAt(0).toUpperCase() + effectiveTier.slice(1)}
+            {effectiveTier === 'free' ? 'Free' : isClinicianLinkedPatient() ? 'Premium · via your clinician' : 'Premium'}
           </Text>
           {effectiveTier === 'free' && (
             <Text style={styles.currentHint}>
-              Billing is through Apple or Google. No App Store intro offer is configured in this build.
+              Billing is through Apple or Google. Linked to a clinician? Premium is included free.
             </Text>
           )}
         </LinearGradient>
 
         <View style={styles.billingToggle}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.billingBtn, billingPeriod === 'monthly' && styles.billingBtnActive]}
             onPress={() => setBillingPeriod('monthly')}
           >
@@ -153,7 +145,7 @@ export default function SubscriptionScreen() {
               Monthly
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.billingBtn, billingPeriod === 'yearly' && styles.billingBtnActive]}
             onPress={() => setBillingPeriod('yearly')}
           >
@@ -224,13 +216,13 @@ export default function SubscriptionScreen() {
               </View>
 
               {canUpgrade && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.subscribeBtn, { backgroundColor: plan.color }, loading && styles.btnDisabled]}
                   onPress={() => handleSubscribe(plan.tier)}
                   disabled={loading}
                 >
                   {loading
-                    ? <ActivityIndicator color={Colors.white} />
+                    ? <DnaLoader color={Colors.white} />
                     : <Text style={styles.subscribeBtnText}>
                         {`Upgrade to ${plan.name}`}
                       </Text>
@@ -242,12 +234,12 @@ export default function SubscriptionScreen() {
         })}
 
         {effectiveTier !== 'free' && (
-          <TouchableOpacity style={styles.manageBtn} onPress={subscriptionService.openManageSubscriptions}>
+          <TouchableOpacity accessibilityRole="button" style={styles.manageBtn} onPress={subscriptionService.openManageSubscriptions}>
             <Text style={styles.manageBtnText}>Manage subscription in App Store</Text>
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={styles.restoreBtn} onPress={handleRestore} disabled={loading}>
+        <TouchableOpacity accessibilityRole="button" style={styles.restoreBtn} onPress={handleRestore} disabled={loading}>
           <Text style={styles.restoreBtnText}>Restore Purchases</Text>
         </TouchableOpacity>
 

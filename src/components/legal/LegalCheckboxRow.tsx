@@ -19,7 +19,7 @@ export default function LegalCheckboxRow({
   style,
 }: Props) {
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={[styles.row, checked && styles.rowChecked, style]}
       onPress={onToggle}
       activeOpacity={0.85}

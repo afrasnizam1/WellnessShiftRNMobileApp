@@ -22,13 +22,16 @@ import { logger } from '../utils/logger';
 import { useAppStore } from '../store';
 
 export const PRODUCT_IDS = {
+  /** Legacy Plus products: no longer sold. Kept so a past purchase is still recognised (as Premium). */
   growthMonthly: 'com.wellnessshift.growth.monthly',
   growthYearly: 'com.wellnessshift.growth.yearly',
+  /** Wellness Shift Premium — the only paid plan. */
   proMonthly: 'com.wellnessshift.pro.monthly',
   proYearly: 'com.wellnessshift.pro.yearly',
 } as const;
 
-export const ALL_PRODUCT_IDS = Object.values(PRODUCT_IDS);
+/** Products the app asks the stores for: one Premium plan, monthly or yearly. */
+export const ALL_PRODUCT_IDS = [PRODUCT_IDS.proMonthly, PRODUCT_IDS.proYearly] as const;
 
 /** Thrown by subscribe() when the store has not returned the plan (products not set up, offline). */
 export const STORE_UNAVAILABLE = 'store-unavailable';
@@ -41,33 +44,18 @@ export function isPurchaseCancelled(error: unknown): boolean {
 
 export const SUBSCRIPTION_PRODUCTS = [
   {
-    productId: PRODUCT_IDS.growthMonthly,
-    tier: 'growth' as SubscriptionTier,
-    period: 'monthly' as const,
-    /** Fallback only — UI must prefer store-localized price via getLocalizedPrice() */
-    price: '£6.99',
-    title: 'Growth Monthly',
-  },
-  {
-    productId: PRODUCT_IDS.growthYearly,
-    tier: 'growth' as SubscriptionTier,
-    period: 'yearly' as const,
-    price: '£59.99',
-    title: 'Growth Yearly',
-  },
-  {
     productId: PRODUCT_IDS.proMonthly,
     tier: 'pro' as SubscriptionTier,
     period: 'monthly' as const,
     price: '£8.99',
-    title: 'Pro Monthly',
+    title: 'Premium Monthly',
   },
   {
     productId: PRODUCT_IDS.proYearly,
     tier: 'pro' as SubscriptionTier,
     period: 'yearly' as const,
     price: '£79.99',
-    title: 'Pro Yearly',
+    title: 'Premium Yearly',
   },
 ];
 
@@ -92,11 +80,9 @@ export function getTierFromProductId(productId: string): SubscriptionTier {
   return 'free';
 }
 
-export function getProductId(tier: 'growth' | 'pro', period: 'monthly' | 'yearly'): string {
-  if (tier === 'pro') {
-    return period === 'yearly' ? PRODUCT_IDS.proYearly : PRODUCT_IDS.proMonthly;
-  }
-  return period === 'yearly' ? PRODUCT_IDS.growthYearly : PRODUCT_IDS.growthMonthly;
+/** One paid plan: every purchase is Premium. The tier argument is kept for older call sites. */
+export function getProductId(_tier: 'growth' | 'pro', period: 'monthly' | 'yearly'): string {
+  return period === 'yearly' ? PRODUCT_IDS.proYearly : PRODUCT_IDS.proMonthly;
 }
 
 function productSku(product: ProductSubscription): string {
@@ -375,8 +361,21 @@ export function isMaxPlanAccount(email?: string | null): boolean {
   return !!e && appConfig.maxPlanEmails.includes(e);
 }
 
+/** Patients linked to a clinician get Premium free while they stay linked. */
+export function isClinicianLinkedPatient(): boolean {
+  const user = useAppStore.getState().user;
+  return !!user && user.role !== 'clinician' && !!user.clinicianId;
+}
+
 export function getEffectiveTier(storeTier: SubscriptionTier): SubscriptionTier {
   if (isMaxPlanAccount(useAppStore.getState().user?.email)) {
+    return 'pro';
+  }
+  if (isClinicianLinkedPatient()) {
+    return 'pro';
+  }
+  // Plus is no longer sold: anyone who bought it gets Premium.
+  if (storeTier === 'growth') {
     return 'pro';
   }
   if (appConfig.enableDevSubscriptionBypass) {

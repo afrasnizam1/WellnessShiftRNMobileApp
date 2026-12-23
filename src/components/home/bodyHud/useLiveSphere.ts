@@ -21,17 +21,36 @@ const POLL_MS = 15_000;
 /** Ignore heart rate readings older than this. */
 const HR_FRESH_MS = 3 * 60 * 1000;
 
+/**
+ * Development only: set true to preview training mode (Live island) in the Simulator,
+ * which has no Apple Watch heart rate. Ignored in release builds.
+ */
+const DEV_DEMO_TRAINING = false;
+
 const fmt = (n: number) => Math.round(n).toLocaleString('en-GB');
 
 /** Training zone from % of estimated max heart rate. */
-function zoneFor(bpm: number, maxHr: number): { label: string; color: string } {
+export function zoneFor(bpm: number, maxHr: number): { label: string; color: string; zone: number; name: string } {
   const pct = bpm / maxHr;
-  if (pct >= 0.9) return { label: 'Zone 5 · max effort', color: '#FF4D4D' };
-  if (pct >= 0.8) return { label: 'Zone 4 · hard', color: '#FF7A45' };
-  if (pct >= 0.7) return { label: 'Zone 3 · cardio', color: '#F0A04A' };
-  if (pct >= 0.6) return { label: 'Zone 2 · fat burn', color: '#5BE3A8' };
-  return { label: 'Zone 1 · easy', color: '#3DCCF5' };
+  if (pct >= 0.9) return { label: 'Zone 5 · max effort', color: '#FF4D4D', zone: 5, name: 'Max effort' };
+  if (pct >= 0.8) return { label: 'Zone 4 · hard', color: '#FF7A45', zone: 4, name: 'Hard' };
+  if (pct >= 0.7) return { label: 'Zone 3 · cardio', color: '#F0A04A', zone: 3, name: 'Cardio' };
+  if (pct >= 0.6) return { label: 'Zone 2 · fat burn', color: '#5BE3A8', zone: 2, name: 'Fat burn' };
+  return { label: 'Zone 1 · easy', color: '#3DCCF5', zone: 1, name: 'Easy' };
 }
+
+/** What the Live island on Home shows while you train. */
+export type LiveWorkout = {
+  /** Live heart rate, when a fresh reading exists (needs an Apple Watch). */
+  bpm?: number;
+  /** 1–5, only with a heart rate. */
+  zone?: number;
+  zoneName?: string;
+  kcal: number;
+  km: number;
+  /** When training mode started on this phone (ms). */
+  startedAt: number;
+};
 
 export function buildLiveFact(
   now: LiveVitals,
@@ -51,7 +70,7 @@ export function buildLiveFact(
     return {
       key: 'live_heart',
       icon: 'heart',
-      color: zone.color,
+      color: '#F56389',
       label: String(now.heartRate),
       bpm: now.heartRate!,
       caption: `Training mode · ${now.heartRate} bpm live · ${zone.label}${kcal}`,
@@ -67,7 +86,7 @@ export function buildLiveFact(
       return {
         key: 'live_run',
         icon: 'bolt',
-        color: '#FFD166',
+        color: '#E8833A',
         label: `${km}km`,
         caption: `Training mode · Running · ${km} km today · ${Math.round(perMin)} steps a minute`,
       };
@@ -76,7 +95,7 @@ export function buildLiveFact(
       return {
         key: 'live_walk',
         icon: 'steps',
-        color: '#3DCCF5',
+        color: '#C18BD6',
         label: `${km}km`,
         caption: `Active · Walking · ${km} km today · ${fmt(now.steps)} steps`,
       };
@@ -88,6 +107,8 @@ export function buildLiveFact(
 export function useLiveSphere(focused: boolean, opts: { restingHr?: number; age?: number }) {
   const [live, setLive] = useState<OrbFact | null>(null);
   const [burstKey, setBurstKey] = useState(0);
+  const [workout, setWorkout] = useState<LiveWorkout | null>(null);
+  const startedAt = useRef<number | null>(null);
   const prev = useRef<{ steps: number; at: number } | null>(null);
   const goalCelebrated = useRef(false);
   const optsRef = useRef(opts);
@@ -95,6 +116,12 @@ export function useLiveSphere(focused: boolean, opts: { restingHr?: number; age?
 
   useEffect(() => {
     if (!focused) return;
+    if (__DEV__ && DEV_DEMO_TRAINING) {
+      const t0 = Date.now() - (18 * 60 + 42) * 1000;
+      setLive({ key: 'live_heart', icon: 'heart', color: '#F56389', label: '142', bpm: 142, caption: 'Training mode · 142 bpm live · Zone 3 · cardio · 312 kcal burned today' });
+      setWorkout({ bpm: 142, zone: 3, zoneName: 'Cardio', kcal: 312, km: 2.4, startedAt: t0 });
+      return;
+    }
     let cancelled = false;
     let goalTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -117,7 +144,26 @@ export function useLiveSphere(focused: boolean, opts: { restingHr?: number; age?
         });
         goalTimer = setTimeout(() => setLive(null), 12_000);
       } else {
-        setLive(buildLiveFact(v, p, { ...optsRef.current, nowMs }));
+        const fact = buildLiveFact(v, p, { ...optsRef.current, nowMs });
+        setLive(fact);
+        const training = fact?.key === 'live_heart' || fact?.key === 'live_run';
+        if (training) {
+          if (startedAt.current == null) startedAt.current = nowMs;
+          const o = optsRef.current;
+          const maxHr = 220 - (o.age && o.age > 10 && o.age < 100 ? o.age : 35);
+          const z = fact?.bpm ? zoneFor(fact.bpm, maxHr) : null;
+          setWorkout({
+            bpm: fact?.bpm,
+            zone: z?.zone,
+            zoneName: z?.name,
+            kcal: v.activeKcal,
+            km: v.distanceKm,
+            startedAt: startedAt.current,
+          });
+        } else {
+          startedAt.current = null;
+          setWorkout(null);
+        }
       }
       prev.current = { steps: v.steps, at: nowMs };
     };
@@ -131,5 +177,5 @@ export function useLiveSphere(focused: boolean, opts: { restingHr?: number; age?
     };
   }, [focused]);
 
-  return { live, burstKey };
+  return { live, burstKey, workout };
 }

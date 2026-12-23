@@ -6,6 +6,7 @@ import { AnimatedPressable } from '../ui';
 import { shortCategoryLabel, scoreLabel, scoreLabelColor } from './chartInteraction';
 import type { ChartTapContext } from './chartTapAnalytics';
 import { chartTapA11yProps, trackChartCategoryTap } from './chartTapAnalytics';
+import { formatScore } from '../../utils/formatScore';
 
 type Props = {
   categories?: WellnessCategoryScores;
@@ -92,7 +93,7 @@ export default function CategoryBalanceBars({
           <View style={styles.detailBody}>
             <Text style={styles.detailTitle}>{selected.label}</Text>
             <Text style={[styles.detailScore, { color: selected.color }]}>
-              {selected.score.toFixed(1)}/10 · {scoreLabel(selected.score)}
+              {formatScore(selected.score)}/10 · {scoreLabel(selected.score)}
             </Text>
           </View>
           <AnimatedPressable onPress={() => onCategoryPress?.(null)} hitSlop={8}>

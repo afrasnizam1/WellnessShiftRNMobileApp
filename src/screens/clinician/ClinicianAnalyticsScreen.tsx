@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { ClinicianLayout, ClinicianTheme } from '../../theme/clinicianTheme';
@@ -16,6 +9,7 @@ import { clinicianService } from '../../services/clinicianService';
 import AppScreen from '../../components/common/AppScreen';
 import ClinicianHeroHeader from '../../components/clinician/ClinicianHeroHeader';
 import { Screen } from '../../navigation/screenNames';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function ClinicianAnalyticsScreen() {
   const navigation = useNavigation<any>();
@@ -39,7 +33,7 @@ export default function ClinicianAnalyticsScreen() {
   if (loading) {
     return (
       <AppScreen mesh={false} backgroundColor={Colors.background} style={styles.loading}>
-        <ActivityIndicator size="large" color={ClinicianTheme.accent} />
+        <DnaLoader size="large" color={ClinicianTheme.accent} />
       </AppScreen>
     );
   }

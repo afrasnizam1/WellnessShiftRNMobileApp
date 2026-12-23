@@ -39,19 +39,19 @@ export default function AppConsentModal({ visible, onClose, onAccept }: Props) {
       <View style={styles.safe}>
         <View style={styles.toolbar}>
           <Text style={styles.navTitle}>Consent</Text>
-          <TouchableOpacity onPress={handleClose} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" onPress={handleClose} hitSlop={8}>
             <Text style={styles.close}>Close</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.tabRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tab, tab === 'terms' && styles.tabActive]}
             onPress={() => setTab('terms')}
           >
             <Text style={[styles.tabText, tab === 'terms' && styles.tabTextActive]}>Terms & Conditions</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tab, tab === 'privacy' && styles.tabActive]}
             onPress={() => setTab('privacy')}
           >

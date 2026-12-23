@@ -6,6 +6,7 @@ import AnalyticsDashboardScreen from '../../screens/analytics/AnalyticsDashboard
 import ProgressTrackingScreen from '../../screens/analytics/ProgressTrackingScreen';
 import WellnessExportScreen from '../../screens/analytics/WellnessExportScreen';
 import CategoryDetailScreen from '../../screens/analytics/CategoryDetailScreen';
+import WellnessLabsScreen from '../../screens/analytics/WellnessLabsScreen';
 import { Screen } from '../screenNames';
 
 const Stack = createNativeStackNavigator<AnalyticsStackParamList>();
@@ -17,6 +18,7 @@ export default function AnalyticsStackNavigator() {
       <Stack.Screen name={Screen.progressTracking} component={ProgressTrackingScreen} />
       <Stack.Screen name={Screen.wellnessExport} component={WellnessExportScreen} />
       <Stack.Screen name={Screen.categoryDetail} component={CategoryDetailScreen} />
+      <Stack.Screen name={Screen.wellnessLabs} component={WellnessLabsScreen} />
     </Stack.Navigator>
   );
 }

@@ -13,6 +13,7 @@ import type { ScoreChangeFeedback } from '../../hooks/useWellnessScoreChangeFeed
 import type { WellnessCategoryKey } from '../../types';
 import { chartTapA11yProps } from '../analytics/chartTapAnalytics';
 import type { ChartTapContext } from '../analytics/chartTapAnalytics';
+import { formatScore } from '../../utils/formatScore';
 
 interface CategoryMeta {
   key: string;
@@ -113,7 +114,7 @@ export default memo(function CategoryScoreRow({
           scoreStyle,
         ]}
       >
-        {score}/10
+        {formatScore(score)}/10
       </Animated.Text>
     </AnimatedPressable>
   );

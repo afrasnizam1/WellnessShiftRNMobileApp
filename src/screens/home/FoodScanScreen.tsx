@@ -197,7 +197,7 @@ export default function FoodScanScreen() {
                     {e.macros.fatG}g
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                   onPress={async () => {
                     if (!user) return;
                     await foodLogService.remove(user.uid, e.id);

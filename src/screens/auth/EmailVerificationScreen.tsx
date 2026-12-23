@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ActivityIndicator, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import auth from '@react-native-firebase/auth';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { firebaseAuth, userService } from '../../services/firebase';
@@ -13,6 +10,7 @@ import { deleteCurrentUserAccount } from '../../services/accountDeletion';
 import { useAppStore } from '../../store';
 import AppScreen from '../../components/common/AppScreen';
 import { IconBadge } from '../../components/ui';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -158,20 +156,20 @@ export default function EmailVerificationScreen() {
             accessibilityLabel="Change email address"
           >
             {changingEmail ? (
-              <ActivityIndicator color={Colors.primary} />
+              <DnaLoader color={Colors.primary} />
             ) : (
               <Text style={styles.wrongEmailBtnText}>Change email address</Text>
             )}
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.primaryBtn, (resending || cooldown > 0) && styles.btnDisabled]}
           onPress={handleResend}
           disabled={busy || cooldown > 0}
         >
           {resending ? (
-            <ActivityIndicator color={Colors.white} />
+            <DnaLoader color={Colors.white} />
           ) : cooldown > 0 ? (
             <Text style={styles.primaryBtnText}>Resend in {cooldown}s</Text>
           ) : (
@@ -179,19 +177,19 @@ export default function EmailVerificationScreen() {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.secondaryBtn}
           onPress={handleCheckVerified}
           disabled={busy}
         >
           {checking ? (
-            <ActivityIndicator color={Colors.primary} />
+            <DnaLoader color={Colors.primary} />
           ) : (
             <Text style={styles.secondaryBtnText}>I've verified, continue</Text>
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut} disabled={busy}>
+        <TouchableOpacity accessibilityRole="button" style={styles.signOutBtn} onPress={handleSignOut} disabled={busy}>
           <Text style={styles.signOutText}>I'll verify later, sign out</Text>
         </TouchableOpacity>
       </View>

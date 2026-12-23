@@ -3,6 +3,7 @@
  * wellness score the score card uses, so both always show the same numbers.
  */
 import type { WellnessCategoryKey, WellnessCategoryScores } from '../../../types';
+import { formatScore } from '../../../utils/formatScore';
 
 export type HudRing = {
   id: string;
@@ -61,7 +62,7 @@ export function buildCategoryHudRings(
       name: categoryHudLabel(cat.label),
       color: cat.color,
       pct: hasData ? score / 10 : 0,
-      valueLabel: hasData ? score.toFixed(1) : '—',
+      valueLabel: hasData ? formatScore(score) : '—',
       goalLabel: 'of 10',
       hasData,
     };

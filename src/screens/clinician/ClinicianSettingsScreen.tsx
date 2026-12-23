@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Share, Switch,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share, Switch } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius } from '../../theme';
 import { ClinicianLayout, ClinicianTheme } from '../../theme/clinicianTheme';
 import { useAppStore } from '../../store';
 import { signOutCurrentUser } from '../../services/authSession';
+import { deleteCurrentUserAccount } from '../../services/accountDeletion';
 import { clinicianService } from '../../services/clinicianService';
 import { clinicianTriageStorage } from '../../services/clinicianTriageStorage';
 import type { ClinicianProfileDoc } from '../../types';
 import AppScreen from '../../components/common/AppScreen';
 import ClinicianHeroHeader from '../../components/clinician/ClinicianHeroHeader';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('');
@@ -28,6 +28,7 @@ export default function ClinicianSettingsScreen() {
   const [lowScoreThreshold, setLowScoreThreshold] = useState(5);
   const [inactivityDays, setInactivityDays] = useState(7);
   const [messageAlerts, setMessageAlerts] = useState(true);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -53,6 +54,31 @@ export default function ClinicianSettingsScreen() {
     await clinicianTriageStorage.save(next);
   };
 
+  // Apple 5.1.1(v): every account created in the app must be deletable in the app.
+  const deleteAccount = () => {
+    Alert.alert(
+      'Delete account',
+      'This permanently deletes your clinician account, your patient links, care plans you created, messages and invite codes. Your patients keep their own accounts and data. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              await deleteCurrentUserAccount();
+            } catch (error: any) {
+              Alert.alert('Could not delete account', error?.message ?? 'Please try again.');
+            } finally {
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const signOut = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
@@ -73,7 +99,7 @@ export default function ClinicianSettingsScreen() {
   if (loading) {
     return (
       <AppScreen style={styles.loading}>
-        <ActivityIndicator color={ClinicianTheme.accent} size="large" />
+        <DnaLoader color={ClinicianTheme.accent} size="large" />
       </AppScreen>
     );
   }
@@ -102,7 +128,7 @@ export default function ClinicianSettingsScreen() {
                 {profile?.clinicName ? ` · ${profile.clinicName}` : ''}
               </Text>
             </View>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
               style={styles.editBtn}
               onPress={() => navigation.navigate(Screen.editClinicianProfile)}
             >
@@ -113,7 +139,7 @@ export default function ClinicianSettingsScreen() {
           {inviteCode ? (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Invite code</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.codeCard}
                 onPress={() => Share.share({ message: `Join my care team on Wellness Shift. Use invite code: ${inviteCode}` })}
               >
@@ -198,7 +224,7 @@ export default function ClinicianSettingsScreen() {
             </View>
           ) : null}
 
-          <TouchableOpacity style={styles.linkRow} onPress={() => navigation.navigate(Screen.clinicianHelp)}>
+          <TouchableOpacity accessibilityRole="button" style={styles.linkRow} onPress={() => navigation.navigate(Screen.clinicianHelp)}>
             <View style={styles.linkIcon}>
               <Ionicons name="help-circle-outline" size={20} color={ClinicianTheme.accent} />
             </View>
@@ -206,9 +232,19 @@ export default function ClinicianSettingsScreen() {
             <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.signOutBtn} onPress={signOut}>
+          <TouchableOpacity accessibilityRole="button" style={styles.signOutBtn} onPress={signOut}>
             <Ionicons name="log-out-outline" size={18} color={Colors.error} />
             <Text style={styles.signOutText}>Sign out</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            style={styles.deleteBtn}
+            onPress={deleteAccount}
+            disabled={deleting}
+          >
+            {deleting ? <DnaLoader size="small" /> : <Text style={styles.deleteText}>Delete account</Text>}
           </TouchableOpacity>
 
           <View style={{ height: ClinicianLayout.tabBarBottomInset }} />
@@ -225,11 +261,11 @@ function StepperRow({
     <View style={styles.stepperRow}>
       <Text style={styles.stepperLabel}>{label}</Text>
       <View style={styles.stepper}>
-        <TouchableOpacity style={styles.stepperBtn} onPress={onDec}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Decrease ${label}`} style={styles.stepperBtn} onPress={onDec}>
           <Ionicons name="remove" size={18} color={Colors.text} />
         </TouchableOpacity>
         <Text style={styles.stepperValue}>{value}</Text>
-        <TouchableOpacity style={styles.stepperBtn} onPress={onInc}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Increase ${label}`} style={styles.stepperBtn} onPress={onInc}>
           <Ionicons name="add" size={18} color={Colors.text} />
         </TouchableOpacity>
       </View>
@@ -346,4 +382,6 @@ const styles = StyleSheet.create({
     borderColor: Colors.error + '30',
   },
   signOutText: { color: Colors.error, fontSize: Typography.size.base, fontWeight: '700' },
+  deleteBtn: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.md, marginTop: Spacing.xs },
+  deleteText: { color: Colors.textSecondary, fontSize: Typography.size.sm, fontWeight: '600', textDecorationLine: 'underline' },
 });

@@ -32,6 +32,8 @@ import { pulseHeadline, type TodayPulse } from '../../../utils/todayPulse';
 import { useAppStore } from '../../../store';
 import { buildOrbFacts } from './sphereFacts';
 import { useLiveSphere } from './useLiveSphere';
+import { formatScore } from '../../../utils/formatScore';
+import { LiveIsland, LiveTiles } from './LiveIsland';
 
 type Props = {
   uid?: string | null;
@@ -148,7 +150,7 @@ function BodyHudCard({
   // Live mode: while you're exercising or walking, the dots show your heart rate / distance now.
   const dob = useAppStore((s) => s.user?.dateOfBirth);
   const age = dob ? Math.floor((Date.now() - Date.parse(dob)) / (365.25 * 864e5)) : undefined;
-  const { live: liveReading, burstKey } = useLiveSphere(focused, { restingHr: activity?.restingHeartRate, age });
+  const { live: liveReading, burstKey, workout } = useLiveSphere(focused, { restingHr: activity?.restingHeartRate, age });
 
   // Celebrations (score up a point, check-in done): explosion + a "Well done" message in the dots.
   const [explodeKey, setExplodeKey] = useState(0);
@@ -185,7 +187,7 @@ function BodyHudCard({
             label: `+${up.toFixed(1)}`,
             icon: 'star',
             color: '#F7B267',
-            caption: `Well done! Your wellness score is up ${up.toFixed(1)} to ${overall.toFixed(1)}. Keep it going!`,
+            caption: `Well done! Your wellness score is up ${up.toFixed(1)} to ${formatScore(overall)}. Keep it going!`,
           });
           AsyncStorage.setItem(key, String(overall)).catch(() => {});
         }
@@ -210,7 +212,7 @@ function BodyHudCard({
         ? live?.caption ?? null
         : factIdx < 0
         ? hasScore
-          ? `Wellness score ${overall.toFixed(1)} / 10`
+          ? `Wellness score ${formatScore(overall)} / 10`
           : null
         : facts[factIdx]?.caption ?? null;
   const captionOpacity = useRef(new Animated.Value(0)).current;
@@ -284,10 +286,13 @@ function BodyHudCard({
         onLayout={onStageLayout}
       >
         {/* Always-visible overall wellness score (the sphere's centre cycles through facts). Its own row, so it never covers the orb. */}
+        {training && workout ? (
+          <LiveIsland workout={workout} light={portal} />
+        ) : (
         <View style={[styles.scoreBadge, portal && [styles.scoreBadgeCentered, styles.scoreBadgeLight]]} pointerEvents="none" testID="body_hud_overall_score">
           <Text style={[styles.scoreBadgeLabel, portal && styles.ltMuted]}>WELLNESS SCORE</Text>
           <View style={styles.scoreBadgeRow}>
-            <Text style={[styles.scoreBadgeValue, portal && styles.ltText]}>{hasScore ? overall.toFixed(1) : '—'}</Text>
+            <Text style={[styles.scoreBadgeValue, portal && styles.ltText]}>{hasScore ? formatScore(overall) : '—'}</Text>
             <Text style={[styles.scoreBadgeOf, portal && styles.ltMuted]}>/ 10</Text>
             {hasScore && delta != null && Math.abs(delta) >= 0.05 ? (
               <Text style={[styles.scoreBadgeDelta, { color: delta > 0 ? '#5BE3A8' : '#FF8A8A' }]}>
@@ -296,6 +301,7 @@ function BodyHudCard({
             ) : null}
           </View>
         </View>
+        )}
         <View
           style={[
             styles.sphereSlot,
@@ -307,7 +313,7 @@ function BodyHudCard({
           accessibilityRole="image"
           accessibilityLabel={`3D wellness sphere. ${rings
             .map((r) => `${r.name} ${r.hasData ? r.valueLabel : 'no score'} out of 10`)
-            .join(', ')}. Wellness score ${hasScore ? overall.toFixed(1) : 'not set'} out of 10.`}
+            .join(', ')}. Wellness score ${hasScore ? formatScore(overall) : 'not set'} out of 10.`}
         >
           <View
             style={
@@ -327,7 +333,7 @@ function BodyHudCard({
               onReplay={onSphereReplay}
               pulse={todayPulse?.level ?? 0}
               fill={fill}
-              scoreLabel={hasScore ? overall.toFixed(1) : ''}
+              scoreLabel={hasScore ? formatScore(overall) : ''}
               facts={facts}
               onFact={onFact}
               live={live}
@@ -335,10 +341,10 @@ function BodyHudCard({
               explodeKey={explodeKey}
             />
           </View>
-          {training || activeMode ? (
-            <View style={styles.modeBadge} pointerEvents="none" accessibilityLabel={training ? 'Training mode' : 'Active'}>
-              <View style={[styles.modeDot, { backgroundColor: training ? '#FF4D6D' : '#3DCCF5' }]} />
-              <Text style={styles.modeText}>{training ? 'TRAINING MODE' : 'ACTIVE'}</Text>
+          {activeMode ? (
+            <View style={styles.modeBadge} pointerEvents="none" accessibilityLabel="Active">
+              <View style={[styles.modeDot, { backgroundColor: '#C18BD6' }]} />
+              <Text style={styles.modeText}>ACTIVE</Text>
             </View>
           ) : null}
           {showPulse && todayPulse ? (
@@ -418,6 +424,9 @@ function BodyHudCard({
 
         <View style={sheet ? styles.sheetTop : null} pointerEvents="none">
         {sheet ? <View style={styles.sheetHandle} /> : null}
+        {training && workout ? (
+          <LiveTiles workout={workout} score={hasScore ? formatScore(overall) : '—'} delta={delta} light={lightStats} />
+        ) : (
         <View style={styles.stats}>
           <Stat
             light={lightStats}
@@ -430,6 +439,7 @@ function BodyHudCard({
           <View style={[styles.statSep, lightStats && styles.ltSep]} />
           <Stat light={lightStats} value={`${closed}/${rings.length}`} label="At 10" />
         </View>
+        )}
         </View>
       </View>
 

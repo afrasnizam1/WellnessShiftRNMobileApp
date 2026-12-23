@@ -120,7 +120,7 @@ export default function WorkoutDetailScreen() {
     <AppScreen style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" 
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
@@ -207,7 +207,7 @@ export default function WorkoutDetailScreen() {
           </AppCard>
         </View>
 
-        <TouchableOpacity style={styles.startButton} onPress={handleStartWorkout}>
+        <TouchableOpacity accessibilityRole="button" style={styles.startButton} onPress={handleStartWorkout}>
           <Ionicons name="play-circle" size={24} color={Colors.white} />
           <Text style={styles.startButtonText}>Start Workout</Text>
         </TouchableOpacity>

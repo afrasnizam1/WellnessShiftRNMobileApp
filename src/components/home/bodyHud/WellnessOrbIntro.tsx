@@ -8,7 +8,7 @@ import { Modal, View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensio
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import WellnessSphereView from './WellnessSphereView';
-import OnboardingFilm from '../../onboarding/OnboardingFilm';
+import OnboardingFilm, { hasSeenWelcomeFilm } from '../../onboarding/OnboardingFilm';
 import { HUD_CATEGORY_COUNT, buildCategoryHudRings } from './bodyHudRings';
 import { WELLNESS_CATEGORIES } from '../../../theme';
 import type { WellnessCategoryKey, WellnessScore } from '../../../types';
@@ -53,8 +53,9 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
   const { height: winH } = useWindowDimensions();
   const orbHeight = Math.min(340, Math.round(winH * 0.4));
   const [step, setStep] = useState(0);
-  // The welcome film plays first each time the intro opens, then the walkthrough.
-  const [cinematic, setCinematic] = useState(true);
+  // The welcome film plays first only if it hasn't played on this device yet (it normally
+  // played on first open), then the walkthrough. null = still checking.
+  const [cinematic, setCinematic] = useState<boolean | null>(null);
   const [sel, setSel] = useState(0);
   const [fill, setFill] = useState<{ index: number; n: number; label: string } | null>(null);
 
@@ -84,7 +85,8 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
   // Start fresh each time it opens.
   useEffect(() => {
     if (visible) {
-      setCinematic(true);
+      setCinematic(null);
+      hasSeenWelcomeFilm().then((seen) => setCinematic(!seen));
       setStep(0);
       setSel(0);
       setFill(null);
@@ -120,9 +122,8 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
       body: (
         <>
           <Text style={styles.body}>
-            Each coloured slice is one area of your wellness. The more of a slice that's lit, the
-            higher your score there, out of 10. Tap any slice: it fills to 100%, then settles at
-            your score while the dots spell the number.
+            Each coloured slice is one area of your wellness. The more of it that's lit, the higher
+            your score there, out of 10. Tap a slice or a name to see it.
           </Text>
           <View style={styles.legend}>
             {rings.map((r, i) => (
@@ -159,7 +160,7 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
       body: (
         <View style={styles.assistList}>
           <Text style={[styles.body, styles.assistIntro]}>
-            Connect Apple Health (and an Apple Watch for heart rate) and the orb watches over you all day:
+            Connect Apple Health and an Apple Watch, and the orb watches over you all day:
           </Text>
           {ASSISTANT.map((a) => (
             <View key={a.title} style={styles.assistRow}>
@@ -195,6 +196,11 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
     },
   ];
   const last = step === steps.length - 1;
+  // The slices step lists all 8 areas, so the orb shrinks there to keep everything on one screen.
+  const compact = step === 1;
+  // The assistant step is a list: no orb there, so every line fits on one screen.
+  const noOrb = step === 3;
+  const orbH = noOrb ? 0 : compact ? Math.min(230, Math.round(winH * 0.26)) : orbHeight;
 
   return (
     <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
@@ -208,21 +214,21 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
           </Pressable>
         </View>
 
-        <View style={[styles.orb, { height: orbHeight, marginTop: orbHeight < 300 ? 12 : 28 }]}>
+        <View style={[styles.orb, { height: orbH, marginTop: noOrb ? 0 : compact ? 4 : orbHeight < 300 ? 12 : 28 }, noOrb && styles.orbHidden]}>
           <WellnessSphereView
             pcts={pcts}
             colors={colors}
             selected={sel}
             paused={false}
-            active={visible && !cinematic}
+            active={visible && cinematic === false}
             onPick={highlight}
             fill={fill}
             scoreLabel={overall}
           />
         </View>
 
-        <ScrollView style={styles.flex} contentContainerStyle={styles.copy}>
-          <Text style={styles.title}>{steps[step].title}</Text>
+        <ScrollView style={styles.flex} contentContainerStyle={[styles.copy, noOrb && styles.copyTop]}>
+          <Text style={[styles.title, (compact || noOrb) && styles.titleCompact]}>{steps[step].title}</Text>
           {steps[step].body}
         </ScrollView>
 
@@ -246,6 +252,7 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
             <Text style={styles.btnMainText}>{last ? 'Start exploring' : 'Next'}</Text>
           </Pressable>
         </View>
+        {cinematic === null ? <View style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]} /> : null}
         {cinematic ? (
           <OnboardingFilm onDone={() => setCinematic(false)} doneLabel="Meet your orb" />
         ) : null}
@@ -255,19 +262,19 @@ export default function WellnessOrbIntro({ visible, wellnessScore, onClose }: Pr
 }
 
 const styles = StyleSheet.create({
-  assistList: { gap: 10 },
+  assistList: { gap: 7 },
   assistIntro: { marginBottom: 2 },
   assistRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   assistIcon: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
     borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  assistTitle: { color: '#F5F7FA', fontSize: 15, fontWeight: '700' },
-  assistText: { color: '#A3ACB9', fontSize: 13, lineHeight: 18, marginTop: 1 },
+  assistTitle: { color: '#F5F7FA', fontSize: 14, fontWeight: '700' },
+  assistText: { color: '#A3ACB9', fontSize: 12, lineHeight: 16, marginTop: 1 },
   root: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
   flex: { flex: 1 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -277,17 +284,21 @@ const styles = StyleSheet.create({
   orb: { height: 340, marginTop: 28 },
   // Text sits in the middle of the space between the orb and the buttons.
   // Text sits right under the orb instead of floating mid-way down.
-  copy: { flexGrow: 1, justifyContent: 'flex-start', paddingTop: 2, paddingBottom: 12, gap: 12 },
+  copy: { flexGrow: 1, justifyContent: 'center', paddingTop: 8, paddingBottom: 12, gap: 12 },
+  copyTop: { justifyContent: 'center', paddingTop: 4, gap: 10 },
+  orbHidden: { overflow: 'hidden', opacity: 0 },
   title: { color: C.text, fontSize: 26, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
   body: { color: C.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  titleCompact: { fontSize: 23 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 7 },
   legendItem: {
     width: '48.5%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 7,
+    minHeight: 40,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: C.line,

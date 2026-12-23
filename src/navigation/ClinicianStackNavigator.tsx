@@ -12,6 +12,9 @@ import ClinicianEditProfileScreen from '../screens/clinician/ClinicianEditProfil
 import HelpScreen from '../screens/more/HelpScreen';
 import ClinicianTemplatesScreen from '../screens/clinician/ClinicianTemplatesScreen';
 import ClinicianScheduleScreen from '../screens/clinician/ClinicianScheduleScreen';
+import ClinicianCareSetupScreen from '../screens/clinician/ClinicianCareSetupScreen';
+import CareAppointmentScreen from '../screens/care/CareAppointmentScreen';
+import CareVideoCallScreen from '../screens/care/CareVideoCallScreen';
 import ClinicianConversationStartersScreen from '../screens/clinician/ClinicianConversationStartersScreen';
 import ClinicianBetweenVisitsScreen from '../screens/clinician/ClinicianBetweenVisitsScreen';
 import ClinicianAuditLogScreen from '../screens/clinician/ClinicianAuditLogScreen';
@@ -41,6 +44,9 @@ export function ClinicianStackNavigator() {
       <Stack.Screen name={Screen.clinicianHelp} component={HelpScreen} />
       <Stack.Screen name={Screen.messageTemplates} component={ClinicianTemplatesScreen} />
       <Stack.Screen name={Screen.clinicianSchedule} component={ClinicianScheduleScreen} />
+      <Stack.Screen name={Screen.clinicianCareSetup} component={ClinicianCareSetupScreen} />
+      <Stack.Screen name={Screen.careAppointment} component={CareAppointmentScreen} />
+      <Stack.Screen name={Screen.careVideoCall} component={CareVideoCallScreen} options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
       <Stack.Screen name={Screen.conversationStarters} component={ClinicianConversationStartersScreen} />
       <Stack.Screen name={Screen.betweenVisits} component={ClinicianBetweenVisitsScreen} />
       <Stack.Screen name={Screen.auditLog} component={ClinicianAuditLogScreen} />

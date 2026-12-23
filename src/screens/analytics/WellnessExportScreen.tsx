@@ -1,9 +1,7 @@
 // src/screens/analytics/WellnessExportScreen.tsx
 import React, { useState } from 'react';
 import { Screen } from '../../navigation/screenNames';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Colors, Typography, Spacing, Radius, Shadow, WELLNESS_CATEGORIES, tabBarScrollPadding } from '../../theme';
 import { useAppStore } from '../../store';
@@ -11,6 +9,9 @@ import { canAccessFeature } from '../../services/iap';
 import { buildWellnessReportSnapshot } from '../../services/wellnessReportAssembler';
 import { exportWellnessReport } from '../../services/wellnessReportPdf';
 import AppScreen from '../../components/common/AppScreen';
+import { formatScore } from '../../utils/formatScore';
+import EmojiIcon from '../../components/ui/EmojiIcon';
+import DnaLoader from '../../components/ui/DnaLoader';
 
 export default function WellnessExportScreen() {
   const navigation = useNavigation<any>();
@@ -49,7 +50,7 @@ export default function WellnessExportScreen() {
   return (
     <AppScreen style={styles.safe}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Export Report</Text>
@@ -63,7 +64,7 @@ export default function WellnessExportScreen() {
 
           <View style={styles.previewScoreRow}>
             <Text style={styles.previewScoreLabel}>Overall Score</Text>
-            <Text style={styles.previewScore}>{wellnessScore?.overall.toFixed(1) ?? '—'}/10</Text>
+            <Text style={styles.previewScore}>{formatScore(wellnessScore?.overall)}/10</Text>
           </View>
 
           <View style={styles.previewCategories}>
@@ -71,7 +72,7 @@ export default function WellnessExportScreen() {
               const score = wellnessScore?.categories?.[cat.key as keyof typeof wellnessScore.categories] ?? 0;
               return (
                 <View key={cat.key} style={styles.previewCatRow}>
-                  <Text style={styles.previewCatIcon}>{cat.icon}</Text>
+                  <EmojiIcon emoji={cat.icon} name={cat.ionIcon} color={cat.color} size={16} bare style={styles.previewCatIcon} />
                   <Text style={styles.previewCatLabel}>{cat.label}</Text>
                   <View style={styles.previewBarTrack}>
                     <View style={[styles.previewBarFill, { width: `${score * 10}%`, backgroundColor: cat.color }]} />
@@ -89,20 +90,20 @@ export default function WellnessExportScreen() {
 
         {!canExport && (
           <View style={styles.lockBanner}>
-            <Text style={styles.lockIcon}>🔒</Text>
+            <EmojiIcon emoji="🔒" size={32} />
             <Text style={styles.lockText}>PDF export is part of Plus and Premium</Text>
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.exportBtn, exporting && styles.btnDisabled]}
           onPress={handleExport}
           disabled={exporting}
         >
           {exporting
-            ? <ActivityIndicator color={Colors.white} />
+            ? <DnaLoader color={Colors.white} />
             : <Text style={styles.exportBtnText}>
-                {canExport ? '⬆  Export as PDF' : '🔒  Upgrade to Export'}
+                {canExport ? 'Export as PDF' : 'Upgrade to Export'}
               </Text>
           }
         </TouchableOpacity>

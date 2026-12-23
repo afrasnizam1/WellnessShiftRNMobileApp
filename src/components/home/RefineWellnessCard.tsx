@@ -16,17 +16,17 @@ export default function RefineWellnessCard({ onStart, onLater }: Props) {
         <Ionicons name="sparkles" size={14} color={Colors.primary} />
         <Text style={styles.kicker}>More accurate score & age</Text>
       </View>
-      <Text style={styles.title}>Want a more accurate wellness score and biological age?</Text>
+      <Text style={styles.title}>Want a more accurate wellness score and wellness age?</Text>
       <Text style={styles.body}>
         Your current numbers come from 10 starter questions. Answer 10 more to refine every
         category, sleep, stress, fitness, and the rest. That combined picture is what updates
-        your wellness score and biological age.
+        your wellness score and wellness age.
       </Text>
       <AnimatedPressable
         style={styles.cta}
         onPress={onStart}
         accessibilityRole="button"
-        accessibilityLabel="Answer 10 more questions for a more accurate wellness score and biological age"
+        accessibilityLabel="Answer 10 more questions for a more accurate wellness score and wellness age"
       >
         <Text style={styles.ctaText}>Answer 10 more questions</Text>
         <Ionicons name="arrow-forward" size={16} color={Colors.white} />
