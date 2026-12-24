@@ -37,7 +37,6 @@ const CORE_MODULES: FitnessModule[] = [
   { id: 'heart-conduction-system', title: 'Heart & Bronchial Airways', subtitle: 'Heart with bronchial tree in 3D',       category: 'anatomy',      icon: '💓',  color: '#E74C3C',         isPremium: false },
   { id: 'brain-model',        title: 'Brain Hologram Tutor',      subtitle: '3D brain anatomy explorer',                   category: 'anatomy',      icon: '🧠',  color: '#9B59B6',         isPremium: false },
   { id: 'lung-model',         title: 'Lung Hologram',             subtitle: 'Respiratory system in 3D',                    category: 'anatomy',      icon: '🫁',  color: '#3498DB',         isPremium: false },
-  { id: 'stomach-model',      title: 'Stomach Hologram',          subtitle: 'Digestive system anatomy',                    category: 'anatomy',      icon: '🫃',  color: '#27AE60',         isPremium: false },
   { id: 'skeleton-model',     title: 'Skeleton Hologram',         subtitle: 'Full skeletal system viewer',                  category: 'anatomy',      icon: '💀',  color: '#95A5A6',         isPremium: false },
   { id: 'muscle-model',       title: 'Ecorche Hologram',          subtitle: 'Full-body muscle anatomy study',              category: 'anatomy',      icon: '💪',  color: '#E67E22',         isPremium: false },
   { id: 'anatomy-study',      title: 'Anatomy Study Hologram',    subtitle: 'Écorché anatomy study figure',                category: 'anatomy',      icon: '🧍',  color: '#E67E22',         isPremium: false },

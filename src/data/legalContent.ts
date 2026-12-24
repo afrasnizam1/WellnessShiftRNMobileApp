@@ -19,7 +19,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     title: '5. Payments & Subscriptions (In-App Purchase)',
-    body: 'Paid Growth and Pro subscriptions are sold as auto-renewable in-app purchases through Apple App Store or Google Play. Prices shown in the app are loaded from the store when available. Payment is charged to your Apple ID or Google account at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in your store account settings. Refunds are handled by Apple or Google under their policies. Any complimentary in-app preview period is granted by Wellness Shift inside the app and is not an App Store or Play introductory offer unless the store itself displays one at purchase.',
+    body: 'Wellness Shift Premium is sold as an auto-renewable subscription, bought in the app through the Apple App Store or Google Play. Prices shown in the app are loaded from the store when available. Payment is charged to your Apple ID or Google account at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in your store account settings. Refunds are handled by Apple or Google under their policies. Any complimentary in-app preview period is granted by Wellness Shift inside the app and is not an App Store or Play introductory offer unless the store itself displays one at purchase.',
   },
   {
     title: '6. Account Termination',
@@ -58,7 +58,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '5. In-App Purchases & Subscriptions',
-    body: 'Purchase receipts and subscription status are processed by Apple or Google and synced to your Wellness Shift account so we can unlock Growth or Pro features. We do not store full payment card details. Store account identifiers needed for restore / entitlement checks may be processed securely.',
+    body: 'Purchase receipts and subscription status are processed by Apple or Google and synced to your Wellness Shift account so we can unlock Premium features. We do not store full payment card details. Store account identifiers needed for restore / entitlement checks may be processed securely.',
   },
   {
     title: '6. Crash reporting (Firebase Crashlytics)',
@@ -179,6 +179,22 @@ export const CREDITS_SECTIONS: LegalSection[] = [
   {
     title: 'Anatomy models in the welcome film',
     body: 'Organ and blood-vessel models are based on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan (creativecommons.org/licenses/by-sa/2.1/jp). The models were simplified and restyled for the film.',
+  },
+  {
+    title: '3D anatomy holograms (CC BY 4.0)',
+    body: [
+      'These models are licensed under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0) and come from sketchfab.com:',
+      '“Beating-heart” by jalmer',
+      '“adult heart and lungs” by Education Resource Fund',
+      '“adult heart and bronchial airways” by Education Resource Fund',
+      '“Free Pack - Human Skeleton” by PolyOne Studio',
+      '“Male Full Body Ecorche” by Diego Luján García',
+      '“Ecorche - Anatomy study” by Beatriz Gomez Santamaria',
+    ].join('\n'),
+  },
+  {
+    title: '3D anatomy holograms (Sketchfab Standard licence)',
+    body: '“Brain hologram” by oxterium and “Struktur Paru-Paru Manusia 3D Model” (lungs) by Fadilah Putri P., from sketchfab.com.',
   },
   {
     title: 'Fonts and icons',

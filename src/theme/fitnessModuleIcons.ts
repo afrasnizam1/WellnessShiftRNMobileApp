@@ -40,7 +40,6 @@ const MODULE_OVERRIDES: Record<string, IoniconName> = {
   'eye-model': 'eye-outline',
   'kidney-model': 'water-outline',
   'liver-model': 'nutrition-outline',
-  'stomach-model': 'nutrition-outline',
   'spine-model': 'body-outline',
   'skeleton-model': 'skull-outline',
   'muscle-model': 'barbell-outline',

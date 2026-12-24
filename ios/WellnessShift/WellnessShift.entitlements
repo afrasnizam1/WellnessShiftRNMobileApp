@@ -19,12 +19,6 @@
     <string>Default</string>
   </array>
 
-  <!-- ── Associated Domains (universal links) ──────────────────────────── -->
-  <key>com.apple.developer.associated-domains</key>
-  <array>
-    <string>applinks:wellnesshift.co.uk</string>
-  </array>
-
   <!-- ── Firebase App Check (App Attest) ──────────────────────────────── -->
   <key>com.apple.developer.devicecheck.appattest-environment</key>
   <string>production</string>

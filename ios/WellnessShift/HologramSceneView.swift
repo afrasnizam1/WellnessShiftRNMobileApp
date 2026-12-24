@@ -190,7 +190,6 @@ enum HologramLoader {
     "Ecorche_-_Anatomy_study",
     "Free_Pack_-_Human_Skeleton",
     "Male_Full_Body_Ecorche",
-    "Realistic_Human_Stomach",
     "Struktur_Paru-Paru_Manusia_3D_Model",
     "adult_heart_and_bronchial_airways",
     "adult_heart_and_lungs",

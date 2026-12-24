@@ -183,7 +183,7 @@ What you can do:
 
 Wellness Shift is education and wellness support. It does not diagnose, treat, or replace advice from your GP. In an emergency call 999.
 
-Subscriptions: Growth and Pro unlock more of the plan and learning. Prices are shown in the app before you confirm with Apple or Google. You can restore purchases from the paywall.
+Subscriptions: Wellness Shift Premium unlocks more of the plan and learning. Prices are shown in the app before you confirm with Apple or Google. You can restore purchases from the paywall.
 
 **Privacy nutrition (App Store Connect)** — Data used to track you: none. Tracking: off.
 
@@ -210,7 +210,7 @@ Analytics and session replay are collected only if the user turns on Allow analy
 - Messages: collected when the user messages a linked clinician.
 - App activity: collected. Product analytics only if the user opts in.
 - Device or other IDs and crash logs: collected for diagnostics. Crash logs are not used for ads.
-- Financial info: purchase history, so Growth or Pro can be restored.
+- Financial info: purchase history, so Premium can be restored.
 - Photos: the food scan can read an image the user picks. Do not declare photos as collected on a server unless that upload is enabled.
 
 **Screenshots**

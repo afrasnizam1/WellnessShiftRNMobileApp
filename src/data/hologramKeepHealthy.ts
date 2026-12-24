@@ -124,35 +124,6 @@ const LUNGS: HologramKeepHealthyGuide = {
   ],
 };
 
-const STOMACH: HologramKeepHealthyGuide = {
-  organName: 'Stomach & digestion',
-  howToKeepHealthy:
-    'The stomach likes rhythm: regular meals, slow chewing, and not lying down right after eating. Fibre, plants, and calm mealtimes help more than harsh “cleanses”. Protect the lining by going easy on alcohol, smoking, and frequent painkillers unless a clinician advises otherwise.',
-  foods: [
-    'Fibre from oats, beans, fruit, and vegetables',
-    'Yoghurt, kefir, or other fermented foods if you tolerate them',
-    'Lean protein and whole grains',
-    'Ginger and cooked vegetables if raw salads bother you',
-    'Limit very spicy, very fatty, or late heavy meals if they trigger reflux',
-  ],
-  fluids: [
-    'Water between meals more than huge gulps with food',
-    'Herbal teas such as ginger or peppermint (skip peppermint if you reflux)',
-    'Go easy on coffee, fizzy drinks, and alcohol',
-  ],
-  exercise: [
-    'A 10–15 minute walk after meals aids emptying',
-    'Regular moderate cardio most days',
-    'Core and posture work without straining after a big meal',
-    'Avoid intense workouts on a full stomach',
-  ],
-  rest: [
-    'Leave 2–3 hours between the last meal and bed',
-    'Sleep slightly elevated if you get night reflux',
-    'Eat in a calm setting, stress tightens the gut',
-    'Keep meal times roughly consistent',
-  ],
-};
 
 const BONES: HologramKeepHealthyGuide = {
   organName: 'Bones & skeleton',
@@ -250,7 +221,6 @@ export const HOLOGRAM_KEEP_HEALTHY: Record<string, HologramKeepHealthyGuide> = {
   'heart-conduction-system': HEART_LUNGS,
   'brain-model': BRAIN,
   'lung-model': LUNGS,
-  'stomach-model': STOMACH,
   'skeleton-model': BONES,
   'muscle-model': MUSCLES,
   'anatomy-study': WHOLE_BODY,

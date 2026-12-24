@@ -5,7 +5,6 @@ import type { IoniconName } from '../theme/icons';
 export type HologramPreset =
   | 'brain'
   | 'lung'
-  | 'stomach'
   | 'anatomy'
   | 'skeleton'
   | 'ecorche'
@@ -89,19 +88,6 @@ export const ANATOMY_MODELS: Record<string, AnatomyModelMeta> = {
     ],
     usdzFile: 'Struktur_Paru-Paru_Manusia_3D_Model',
     preset: 'lung',
-  },
-  'stomach-model': {
-    title: 'Stomach Hologram',
-    icon: 'nutrition-outline',
-    color: '#27AE60',
-    description: 'Realistic isolated stomach with surface detail, curvature, fundus, and pyloric region in 3D.',
-    funFacts: [
-      'Produces up to 3 L of gastric acid daily',
-      'Mucosal lining renews every 3–4 days',
-      'Three muscle layers churn food (peristalsis)',
-    ],
-    usdzFile: 'Realistic_Human_Stomach',
-    preset: 'stomach',
   },
   'skeleton-model': {
     title: 'Skeleton Hologram',

@@ -108,7 +108,6 @@ Models in Fitness / Anatomy:
 | Heart & Bronchial Airways | `adult_heart_and_bronchial_airways` | `heartBronchial` |
 | Brain | `Brain_hologram` | `brain` |
 | Lungs | `Struktur_Paru-Paru_Manusia_3D_Model` | `lung` |
-| Stomach | `Realistic_Human_Stomach` | `stomach` |
 | Skeleton | `Free_Pack_-_Human_Skeleton` | `skeleton` |
 | Écorché | `Male_Full_Body_Ecorche` | `ecorche` |
 | Anatomy study | `Ecorche_-_Anatomy_study` | `anatomy` |
